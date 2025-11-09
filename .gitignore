@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+
+# Database
+*.sqlite3
+*.db
+
+# macOS
+.DS_Store
+
+# Media files (optional)
+media/audio/
