@@ -764,6 +764,64 @@
                 margin-left: 0;
             }
         }
+
+.conversation-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 4px;
+}
+
+.conversation-title {
+    flex: 1;
+    cursor: pointer;
+    font-weight: 500;
+    margin-bottom: 4px;
+    color: #333;
+    font-size: 14px;
+    padding: 4px 0;
+}
+
+.delete-conversation-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    opacity: 0.6;
+    transition: all 0.3s ease;
+    margin-left: 8px;
+}
+
+.delete-conversation-btn:hover {
+    opacity: 1;
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+}
+
+.conversation-item {
+    padding: 15px;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    border-radius: 12px;
+    margin-bottom: 6px;
+    background: rgba(255, 255, 255, 0.7);
+}
+
+.conversation-item:hover {
+    background: rgba(102, 126, 234, 0.08);
+    transform: translateX(5px);
+}
+
+.conversation-item.active {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.12), rgba(118, 75, 162, 0.12));
+    transform: translateX(5px);
+}
+
+
+
+        
     </style>
 </head>
 
@@ -821,28 +879,41 @@
                     <h3>学习对话</h3>
                     <button class="new-chat-btn" id="newChatBtn">+ 新对话</button>
                 </div>
-                <div class="conversation-list" id="conversationList">
-                    {% for conversation in conversations %}
-                    <div class="conversation-item {% if forloop.first %}active{% endif %}" 
-                         data-id="{{ conversation.id }}" 
-                         onclick="chatInterface.loadConversation({{ conversation.id }})">
-                        <div class="conversation-title">{{ conversation.title }}</div>
-                        <div class="conversation-time">{{ conversation.updated_at|date:"m-d H:i" }}</div>
-                    </div>
-                    {% empty %}
-                    <div class="empty-state">
-                        <div class="icon">💬</div>
-                        <p>暂无对话记录</p>
-                    </div>
-                    {% endfor %}
-                </div>
+
+
+<div class="conversation-list" id="conversationList">
+    {% for conversation in conversations %}
+    <!-- 确保这一行没有 onclick 事件 -->
+    <div class="conversation-item {% if current_conversation and current_conversation.id == conversation.id %}active{% elif not current_conversation and forloop.first %}active{% endif %}" 
+         data-id="{{ conversation.id }}">
+        <div class="conversation-header">
+            <!-- 只保留这个 onclick -->
+            <div class="conversation-title" onclick="chatInterface.loadConversation({{ conversation.id }}, event)">
+                {{ conversation.title }}
+            </div>
+            <button class="delete-conversation-btn" onclick="chatInterface.deleteConversation({{ conversation.id }}, this)">
+                🗑️
+            </button>
+        </div>
+        <div class="conversation-time">{{ conversation.updated_at|date:"m-d H:i" }}</div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <div class="icon">💬</div>
+        <p>暂无对话记录</p>
+    </div>
+    {% endfor %}
+</div>
+
+
+
             </div>
             
             <!-- 聊天界面 -->
             <div class="chat-interface">
 
                 <!-- 视频通话区域 -->
-<div class="video-call-section" id="videoCallSection">
+ {% comment %} <div class="video-call-section" id="videoCallSection">
     <!-- 视频容器单独一行 -->
     <div class="video-container">
         <div class="video-wrapper" id="localVideoWrapper">
@@ -878,6 +949,45 @@
     
     <!-- 状态单独一行 -->
     <div class="call-status" id="callStatus">准备连接数字人视频通话...</div>
+</div>  {% endcomment %}
+
+<div class="video-call-section" id="videoCallSection">
+    <!-- 视频容器单独一行 -->
+    <div class="video-container">
+        <div class="video-wrapper" id="localVideoWrapper">
+            <div class="video-label">📹 您</div>
+            <div class="video-placeholder">
+                <div class="icon">📹</div>
+                <div>等待视频连接</div>
+            </div>
+        </div>
+        <div class="video-wrapper" id="digitalHumanVideoWrapper">
+            <div class="video-label">👩💖 Live2D智能助手</div>
+            <div id="digital-human-video" class="video-element">
+                <!-- 保持占位符，启动时替换为 Live2D -->
+                <div class="video-placeholder">
+                    <div class="icon">👩💻</div>
+                    <div>等待Live2D助手连接</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 控制按钮单独一行 - 完全不变 -->
+    <div class="call-controls">
+        <button class="call-btn video-call-btn" onclick="startDigitalHumanVideoCall()">
+            <span>📹</span>视频通话
+        </button>
+        <button class="call-btn voice-call-btn" onclick="startDigitalHumanVoiceCall()">
+            <span>🎤</span>语音通话
+        </button>
+        <button class="call-btn end-call-btn" onclick="endDigitalHumanCall()" style="display: none;" id="endCallBtn">
+            <span>📞</span>结束通话
+        </button>
+    </div>
+    
+    <!-- 状态单独一行 -->
+    <div class="call-status" id="callStatus">准备连接Live2D数字人视频通话...</div>
 </div>
 
 
@@ -888,8 +998,9 @@
 
 
 
+
                 <!-- 消息显示区域 -->
-                <div class="chat-messages" id="chatMessages">
+                {% comment %} <div class="chat-messages" id="chatMessages">
                     {% if conversations %}
                         {% with first_conversation=conversations.first %}
                             {% for message in first_conversation.messages.all %}
@@ -915,7 +1026,45 @@
                         <p>开始与数字学伴对话吧！</p>
                     </div>
                     {% endif %}
-                </div>
+                </div> {% endcomment %}
+
+
+                <!-- 消息显示区域 -->
+<!-- 消息显示区域 -->
+<div class="chat-messages" id="chatMessages">
+    {% if current_conversation and current_messages %}
+        {% for message in current_messages %}
+        <div class="message {% if message.message_type == 'user' %}user-message{% else %}assistant-message{% endif %}">
+            <div class="message-content">{{ message.content }}</div>
+            {% if message.message_type == 'assistant' and message.audio_url %}
+            <div class="message-actions">
+                <button class="play-audio-btn" onclick="chatInterface.playSpecificAudio('{{ message.content }}')">
+                    🔊 播放
+                </button>
+                <button class="copy-btn" onclick="chatInterface.copyToClipboard('{{ message.content }}')">
+                    📋 复制
+                </button>
+            </div>
+            {% elif message.message_type == 'assistant' %}
+            <div class="message-actions">
+                <button class="play-audio-btn" onclick="chatInterface.playSpecificAudio('{{ message.content }}')">
+                    🔊 播放
+                </button>
+                <button class="copy-btn" onclick="chatInterface.copyToClipboard('{{ message.content }}')">
+                    📋 复制
+                </button>
+            </div>
+            {% endif %}
+            <div class="message-time">{{ message.timestamp|date:"H:i" }}</div>
+        </div>
+        {% endfor %}
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">🎯</div>
+        <p>开始与数字学伴对话吧！</p>
+    </div>
+    {% endif %}
+</div>
                 
                 <!-- 快速操作 -->
                 <div class="quick-actions">
@@ -947,13 +1096,15 @@
 
 
 
-    
-    <!-- 引入TRTC SDK -->
-   <!-- 在现有的script标签前添加这个 -->
-<script src="https://cdn.jsdelivr.net/npm/trtc-js-sdk@latest/trtc.min.js"></script>
-    <!-- 替换原来的TRTC SDK引用 -->
 
+
+
+
+
+ 
     <script>
+
+
         // 数字人视频通话核心类
 
         class DigitalHumanVideoCall {
@@ -1522,15 +1673,294 @@
         // 保持您原有的ChatInterface类不变
         class ChatInterface {
             constructor() {
-                this.currentConversationId = {% if conversations.first %}{{ conversations.first.id }}{% else %}null{% endif %};
-                this.isRecording = false;
-                this.isThinking = false;
-                this.lastAudioContent = '';
-                this.initializeElements();
-                this.attachEventListeners();
-                this.setupTextareaAutoResize();
-            }
+    this.currentConversationId = {% if current_conversation %}{{ current_conversation.id }}{% elif conversations.first %}{{ conversations.first.id }}{% else %}null{% endif %};
+    this.isRecording = false;
+    this.isThinking = false;
+    this.lastAudioContent = '';
+    this.initializeElements();
+    this.attachEventListeners();
+    this.setupTextareaAutoResize();
+}
             
+// 在 ChatInterface 类中添加这些方法
+// 修复删除对话方法 - 移除确认提示
+async deleteConversation(conversationId, buttonElement) {
+    try {
+        // 显示加载状态
+        const originalHtml = buttonElement.innerHTML;
+        buttonElement.innerHTML = '⏳';
+        buttonElement.disabled = true;
+        
+        const response = await fetch('/chat/delete_conversation/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': this.getCsrfToken()
+            },
+            body: JSON.stringify({
+                conversation_id: conversationId
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            this.showToast('对话删除成功', 'success');
+            
+            // 从界面移除对话项
+            const conversationItem = buttonElement.closest('.conversation-item');
+            if (conversationItem) {
+                conversationItem.style.opacity = '0';
+                conversationItem.style.transform = 'translateX(-100%)';
+                setTimeout(() => {
+                    conversationItem.remove();
+                    
+                    // 如果删除的是当前对话，清空消息区域
+                    if (this.currentConversationId == conversationId) {
+                        this.chatMessages.innerHTML = `
+                            <div class="empty-state">
+                                <div class="icon">🎯</div>
+                                <p>请选择一个对话或开始新对话</p>
+                            </div>
+                        `;
+                        this.currentConversationId = null;
+                    }
+                    
+                    // 如果没有对话了，显示空状态
+                    const remainingItems = document.querySelectorAll('.conversation-item');
+                    if (remainingItems.length === 0) {
+                        this.conversationList.innerHTML = `
+                            <div class="empty-state">
+                                <div class="icon">💬</div>
+                                <p>暂无对话记录</p>
+                            </div>
+                        `;
+                    } else {
+                        // 自动选择第一个对话
+                        const firstItem = document.querySelector('.conversation-item');
+                        if (firstItem) {
+                            const firstConversationId = firstItem.dataset.id;
+                            this.loadConversation(firstConversationId);
+                        }
+                    }
+                }, 300);
+            }
+        } else {
+            throw new Error(data.error || '删除失败');
+        }
+        
+    } catch (error) {
+        console.error('删除对话失败:', error);
+        this.showToast('删除失败: ' + error.message, 'error');
+        
+        // 恢复按钮状态
+        buttonElement.innerHTML = '🗑️';
+        buttonElement.disabled = false;
+    }
+}
+
+// 修改 loadConversation 方法，使其在主页加载而不是跳转
+// 只修改这个方法，添加 event.preventDefault()
+loadConversation(conversationId, event) {
+    // 添加这一行
+    if (event) event.preventDefault();
+    
+    // 原来的代码保持不变
+    this.currentConversationId = conversationId;
+    
+    document.querySelectorAll('.conversation-item').forEach(item => {
+        item.classList.remove('active');
+        if (item.dataset.id == conversationId) {
+            item.classList.add('active');
+        }
+    });
+    
+    this.loadConversationMessages(conversationId);
+}
+
+// 添加加载对话消息的方法
+// 修复加载对话消息的方法
+async loadConversationMessages(conversationId) {
+    try {
+        this.showToast('加载对话中...', 'info');
+        
+        const response = await fetch(`/chat/get_conversation/${conversationId}/`);
+        const data = await response.json();
+        
+        if (data.success) {
+            // 清空当前消息区域
+            this.chatMessages.innerHTML = '';
+            
+            // 添加所有消息到界面
+            data.messages.forEach(message => {
+                const messageElement = this.addMessage(message.content, message.message_type, message.message_type === 'assistant');
+                
+                // 如果有音频URL，添加播放按钮
+                if (message.audio_url) {
+                    this.addAudioButtonToMessage(messageElement, message.audio_url, message.content);
+                }
+            });
+            
+            this.showToast('对话加载成功', 'success');
+            console.log(`✅ 加载对话 ${conversationId}，共 ${data.messages.length} 条消息`);
+        } else {
+            throw new Error(data.error || '加载失败');
+        }
+        
+    } catch (error) {
+        console.error('加载对话失败:', error);
+        this.showToast('加载失败: ' + error.message, 'error');
+    }
+}
+
+// 修复添加消息方法，确保正确显示历史消息
+addMessage(content, type, showActions = false) {
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${type}-message`;
+    
+    const timestamp = new Date().toLocaleTimeString('zh-CN', { 
+        hour: '2-digit', 
+        minute: '2-digit' 
+    });
+    
+    if (type === 'assistant' && showActions) {
+        messageDiv.innerHTML = `
+            <div class="message-content">${content}</div>
+            <div class="message-actions">
+                <button class="play-audio-btn" onclick="chatInterface.playSpecificAudio('${this.escapeHtml(content)}')">
+                    🔊 播放
+                </button>
+                <button class="copy-btn" onclick="chatInterface.copyToClipboard('${this.escapeHtml(content)}')">
+                    📋 复制
+                </button>
+            </div>
+            <div class="message-time">${timestamp}</div>
+        `;
+    } else {
+        messageDiv.innerHTML = `
+            <div class="message-content">${content}</div>
+            <div class="message-time">${timestamp}</div>
+        `;
+    }
+    
+    this.chatMessages.appendChild(messageDiv);
+    this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+    
+    return messageDiv; // 返回元素引用以便后续操作
+}
+
+// 修改 sendMessage 方法，确保使用当前对话ID
+async sendMessage() {
+    const message = this.messageInput.value.trim();
+    if (!message) {
+        this.showToast('请输入消息内容', 'warning');
+        return;
+    }
+    
+    this.sendBtn.disabled = true;
+    this.sendBtn.textContent = '发送中...';
+    
+    // 立即显示用户消息
+    this.addMessage(message, 'user');
+    this.messageInput.value = '';
+    this.messageInput.style.height = 'auto';
+    
+    this.showThinkingState();
+    
+    try {
+        const response = await fetch('/chat/send_message/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': this.getCsrfToken()
+            },
+            body: JSON.stringify({
+                conversation_id: this.currentConversationId,
+                message: message,
+                use_voice: true
+            })
+        });
+        
+        const data = await response.json();
+        
+        this.hideThinkingState();
+        
+        if (data.success) {
+            this.currentConversationId = data.conversation_id;
+            
+            // 立即显示AI回复（不带语音按钮）
+            const messageElement = this.addMessage(data.assistant_message, 'assistant', false);
+            
+            // 异步请求语音
+            this.requestAudioForMessage(data.assistant_message, messageElement);
+            
+            this.updateConversationList(data.conversation_id, message);
+            
+            this.showToast('回复已收到', 'success');
+        } else {
+            this.addMessage('抱歉，出现了错误：' + data.error, 'assistant');
+            this.showToast('发送失败: ' + data.error, 'error');
+        }
+        
+    } catch (error) {
+        this.hideThinkingState();
+        this.addMessage('网络错误，请稍后重试', 'assistant');
+        this.showToast('网络错误，请检查连接', 'error');
+        console.error('发送消息失败:', error);
+    } finally {
+        this.sendBtn.disabled = false;
+        this.sendBtn.textContent = '发送';
+    }
+}
+
+// 异步请求语音
+async requestAudioForMessage(text, messageElement) {
+    try {
+        const response = await fetch('/chat/text_to_speech/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': this.getCsrfToken()
+            },
+            body: JSON.stringify({
+                text: text
+            })
+        });
+        
+        const data = await response.json();
+        if (data.success && data.audio_url) {
+            // 添加语音播放按钮到消息
+            this.addAudioButtonToMessage(messageElement, data.audio_url, text);
+            this.showToast('语音已生成', 'info');
+        }
+    } catch (error) {
+        console.error('语音生成请求失败:', error);
+        // 静默失败，不影响用户体验
+    }
+}
+
+// 为消息添加语音按钮
+addAudioButtonToMessage(messageElement, audioUrl, text) {
+    const actionsDiv = document.createElement('div');
+    actionsDiv.className = 'message-actions';
+    actionsDiv.innerHTML = `
+        <button class="play-audio-btn" onclick="chatInterface.playAudio('${audioUrl}')">
+            🔊 播放
+        </button>
+        <button class="copy-btn" onclick="chatInterface.copyToClipboard('${this.escapeHtml(text)}')">
+            📋 复制
+        </button>
+    `;
+    
+    // 插入到消息内容后面
+    const contentElement = messageElement.querySelector('.message-content');
+    if (contentElement) {
+        contentElement.parentNode.insertBefore(actionsDiv, contentElement.nextSibling);
+    }
+}
+
+
+
             // ... 保持您原有的所有ChatInterface方法不变 ...
             initializeElements() {
                 this.messageInput = document.getElementById('messageInput');
@@ -1812,30 +2242,34 @@
                 });
             }
             
-            async createNewChat() {
-                try {
-                    this.showToast('创建新对话中...', 'info');
-                    
-                    const response = await fetch('/chat/new_chat/', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRFToken': this.getCsrfToken()
-                        }
-                    });
-                    
-                    const data = await response.json();
-                    if (data.success) {
-                        window.location.href = data.redirect_url;
-                    } else {
-                        this.showToast('创建失败: ' + data.error, 'error');
-                    }
-                } catch (error) {
-                    console.error('创建新对话失败:', error);
-                    this.showToast('创建新对话失败', 'error');
-                }
+async createNewChat() {
+    try {
+        this.showToast('创建新对话中...', 'info');
+        
+        const response = await fetch('/chat/new_chat/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': this.getCsrfToken()
             }
-            
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            // 直接刷新页面到新对话
+            window.location.reload();
+        } else {
+            this.showToast('创建失败: ' + data.error, 'error');
+        }
+    } catch (error) {
+        console.error('创建新对话失败:', error);
+        this.showToast('创建新对话失败', 'error');
+    }
+}     
+
+
+
+
             loadConversation(conversationId) {
                 window.location.href = `/chat/${conversationId}/`;
             }
@@ -1845,14 +2279,22 @@
                 this.sendMessage();
             }
             
-            updateConversationList(conversationId, message) {
-                document.querySelectorAll('.conversation-item').forEach(item => {
-                    item.classList.remove('active');
-                    if (item.dataset.id == conversationId) {
-                        item.classList.add('active');
-                    }
-                });
+updateConversationList(conversationId, message) {
+    // 更新对话列表的活跃状态
+    document.querySelectorAll('.conversation-item').forEach(item => {
+        item.classList.remove('active');
+        if (item.dataset.id == conversationId) {
+            item.classList.add('active');
+            
+            // 更新对话标题
+            const titleElement = item.querySelector('.conversation-title');
+            if (titleElement && message) {
+                const newTitle = message.length > 25 ? message.substring(0, 25) + '...' : message;
+                titleElement.textContent = newTitle;
             }
+        }
+    });
+}
             
             showToast(message, type = 'info') {
                 const toast = document.createElement('div');
@@ -1889,6 +2331,171 @@
         document.addEventListener('DOMContentLoaded', () => {
             chatInterface = new ChatInterface();
         });
+
+
+
+
+
+
+    // ==================== Live2D 集成 - 仅追加，不修改原有代码 ====================
+
+class Live2DManager {
+    constructor() {
+        this.app = null;
+        this.model = null;
+        this.isActive = false;
+    }
+
+    async initializeLive2D() {
+        try {
+            // 动态加载 Live2D 库
+            await this.loadScript('/static/digital_human/js/live2dcubismcore.min.js');
+            await this.loadScript('/static/digital_human/js/live2d.min.js');
+            await this.loadScript('/static/digital_human/js/pixi.min.js');
+            await this.loadScript('/static/digital_human/js/cubism4.min.js');
+            
+            // 初始化 PixiJS
+            this.app = new PIXI.Application({
+                view: document.getElementById('live2d-canvas'),
+                autoStart: true,
+                transparent: true,
+                resizeTo: document.getElementById('digital-human-video')
+            });
+
+            // 加载模型
+            const modelPath = '/static/digital_human/assets/kei_vowels_pro/kei_vowels_pro.model3.json';
+            this.model = await PIXI.live2d.Live2DModel.from(modelPath);
+            this.app.stage.addChild(this.model);
+            
+            // 调整模型大小
+            this.fitModelToContainer();
+            
+            console.log('Live2D 初始化成功');
+            return true;
+            
+        } catch (error) {
+            console.error('Live2D 初始化失败:', error);
+            return false;
+        }
+    }
+
+    async loadScript(src) {
+        return new Promise((resolve, reject) => {
+            if (document.querySelector(`script[src="${src}"]`)) {
+                resolve();
+                return;
+            }
+            
+            const script = document.createElement('script');
+            script.src = src;
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.appendChild(script);
+        });
+    }
+
+fitModelToContainer() {
+    const container = document.getElementById('digital-human-video');
+    
+    const scale = Math.min(
+        container.clientWidth / this.model.width, 
+        container.clientHeight / this.model.height
+    ) * 0.8;
+    
+    this.model.scale.set(scale);
+    
+    // 更激进地向左上角移动
+    this.model.x = container.clientWidth * 0.2;  // 更向左
+    this.model.y = container.clientHeight * 0.2; // 更向上
+    
+    console.log('Live2D 激进左上角移动');
+}
+
+    speak() {
+        if (this.model) {
+            this.model.motion("Tap");
+        }
+    }
+
+    cleanup() {
+        if (this.app) {
+            this.app.destroy(true);
+            this.app = null;
+            this.model = null;
+        }
+    }
+}
+
+// Live2D 集成到现有数字人系统
+const live2dManager = new Live2DManager();
+
+// 重写 initialize3DBeauty 方法为 Live2D 版本
+const originalInitialize3DBeauty = DigitalHumanVideoCall.prototype.initialize3DBeauty;
+DigitalHumanVideoCall.prototype.initialize3DBeauty = async function() {
+    console.log('初始化Live2D数字人...');
+    
+    const container = document.getElementById('digital-human-video');
+    const wrapper = document.getElementById('digitalHumanVideoWrapper');
+    
+    container.innerHTML = '';
+    container.style.background = 'transparent';
+    container.style.borderRadius = '15px';
+    container.style.display = 'flex';
+    container.style.alignItems = 'center';
+    container.style.justifyContent = 'center';
+    container.style.position = 'relative';
+    container.style.overflow = 'hidden';
+    
+    // 创建 Live2D 画布
+    const canvas = document.createElement('canvas');
+    canvas.id = 'live2d-canvas';
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    canvas.style.display = 'block';
+    container.appendChild(canvas);
+    
+    // 初始化 Live2D
+    const success = await live2dManager.initializeLive2D();
+    
+    if (success) {
+        wrapper.classList.add('call-active');
+        console.log('Live2D数字人界面初始化完成');
+    } else {
+        // 如果 Live2D 失败，回退到原来的 3D 美女
+        originalInitialize3DBeauty.call(this);
+    }
+};
+
+// 重写 update3DBeautyState 方法，在说话时让 Live2D 动起来
+const originalUpdate3DBeautyState = DigitalHumanVideoCall.prototype.update3DBeautyState;
+DigitalHumanVideoCall.prototype.update3DBeautyState = function(state, message = '') {
+    // 如果是说话状态，让 Live2D 动起来
+    if (state === 'speaking' && live2dManager.model) {
+        live2dManager.speak();
+    }
+    
+    // 调用原来的方法（如果存在）
+    if (originalUpdate3DBeautyState) {
+        originalUpdate3DBeautyState.call(this, state, message);
+    }
+};
+
+// 重写 endCall 方法，清理 Live2D 资源
+const originalEndCall = DigitalHumanVideoCall.prototype.endCall;
+DigitalHumanVideoCall.prototype.endCall = async function() {
+    // 清理 Live2D 资源
+    live2dManager.cleanup();
+    
+    // 调用原来的方法
+    if (originalEndCall) {
+        await originalEndCall.call(this);
+    }
+};
+
+console.log('Live2D 集成已加载 - 仅追加代码，未修改原有逻辑');
     </script>
+
+
+
 </body>
 </html>

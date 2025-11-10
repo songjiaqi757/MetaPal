@@ -32,6 +32,9 @@
     // const cubism4Model = "./assets/March 7th/March 7th.model3.json";
     // const cubism4Model = "./assets/haru/haru_greeter_t03.model3.json";
 
+    // Django 后端配置
+    const DJANGO_BASE_URL = 'http://localhost:8000';  // Django 后端地址
+    const AUDIO_API_URL = `${DJANGO_BASE_URL}/chat/api/generate-audio/`;
 
     const live2d = PIXI.live2d;
     (async function main() {
@@ -86,23 +89,77 @@
                 alert("请输入内容");
                 return false;
             }
+            
             $("#start").prop("disabled", true);
-            axios.get("http://127.0.0.1:2020/dealAudio?file_name=test.mp3&voice=xiaoxiao&text=" + text)
-                .then(response => {
-                    console.log(response.data);
-                    const audioUrl = response.data + "?v=" + new Date().getTime();
+            $("#start").text("生成中...");
+            
+            // 调用 Django 后端生成音频
+            generateAudioFromDjango(text)
+                .then(audioUrl => {
+                    console.log("生成的音频URL:", audioUrl);
                     talk(model4, audioUrl);
-                    $("#start").prop("disabled", false);
                 })
                 .catch(error => {
-                    console.error('请求接口失败:', error);
+                    console.error('生成音频失败:', error);
+                    alert('音频生成失败: ' + error.message);
+                    // 降级方案：使用原始接口
+                    fallbackToOriginalAPI(text, model4);
+                })
+                .finally(() => {
                     $("#start").prop("disabled", false);
+                    $("#start").text("开始说话");
                 });
         });
 
-
     })();
 
+    /**
+     * 调用 Django 后端生成音频
+     */
+    async function generateAudioFromDjango(text) {
+        try {
+            console.log('调用 Django 后端生成音频:', text);
+            
+            const response = await axios.post(AUDIO_API_URL, {
+                text: text,
+                voice: 'zh-CN-XiaoxiaoNeural'
+            }, {
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                timeout: 30000  // 30秒超时
+            });
+
+            console.log('Django 后端响应:', response.data);
+
+            if (response.data.success) {
+                // 返回完整的音频 URL
+                return `${DJANGO_BASE_URL}${response.data.audio_url}`;
+            } else {
+                throw new Error(response.data.error || '音频生成失败');
+            }
+        } catch (error) {
+            console.error('Django 后端调用失败:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * 降级方案：使用原始接口
+     */
+    function fallbackToOriginalAPI(text, model) {
+        console.log('使用降级方案调用原始接口');
+        axios.get("http://127.0.0.1:2020/dealAudio?file_name=test.mp3&voice=xiaoxiao&text=" + encodeURIComponent(text))
+            .then(response => {
+                console.log("原始接口响应:", response.data);
+                const audioUrl = response.data + "?v=" + new Date().getTime();
+                talk(model, audioUrl);
+            })
+            .catch(error => {
+                console.error('原始接口也失败了:', error);
+                alert('所有音频生成方式都失败了，请检查服务状态');
+            });
+    }
 
     function talk(model, audio) {
         var audio_link = audio;  //[Optional arg, can be null or empty] [relative or full url path] [mp3 or wav file] "./Keira.wav"
@@ -111,18 +168,20 @@
         var resetExpression = true; // [Optional arg, can be null or empty] [true|false] [default: true] [if true, expression will be reset to default after animation is over]
         var crossOrigin = "anonymous"; // [Optional arg, to use not same-origin audios] [DEFAULT: null]
 
+        console.log('播放音频:', audio_link);
+        
         model.speak(audio_link, {
             volume: volume,
             expression: expression,
             resetExpression: resetExpression,
             crossOrigin: crossOrigin
-        })
-        model.speak(audio_link)
-        model.speak(audio_link, {volume: volume})
-        model.speak(audio_link, {expression: expression, resetExpression: resetExpression})
-
+        });
+        
+        // 原有的多种调用方式保持不动
+        model.speak(audio_link);
+        model.speak(audio_link, {volume: volume});
+        model.speak(audio_link, {expression: expression, resetExpression: resetExpression});
     }
-
 
     function draggable(model) {
         model.buttonMode = true;
@@ -142,7 +201,6 @@
     }
 
 </script>
-
 
 <style>
     #control {

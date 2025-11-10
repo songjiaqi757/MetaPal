@@ -2,6 +2,7 @@
 
 ```
 ├── Hiecho.png
+├── PROJECT_STRUCTURE.md
 ├── chat
 │   ├── __init__.py
 │   ├── __pycache__
@@ -35,8 +36,8 @@
 │   ├── tests.py
 │   ├── urls.py
 │   └── views.py
+├── cookies.txt
 ├── db.sqlite3
-├── directory_structure.txt
 ├── generate-tree.js
 ├── hiecho
 │   ├── __init__.py
@@ -134,13 +135,119 @@
 │       ├── c1e8d693-7399-4e83-b246-25335bab79b2.mp3
 │       ├── d6756386-3922-4a4a-8de2-894f1f2fc0ec.mp3
 │       ├── e260ac25-c7cb-4f69-bc71-2568cbf672f5.mp3
-│       └── e70213e2-4968-4488-b090-f1badb058bb1.mp3
-├── project_structure.txt
+│       ├── e70213e2-4968-4488-b090-f1badb058bb1.mp3
+│       ├── tts_30e82bda9cba9f2ccaba001d201cf619.mp3
+│       ├── tts_365569555d38f54cbe4238674a92010e.mp3
+│       ├── tts_410ef6088977847c358bdf992a75003f.mp3
+│       ├── tts_4778c4feb864fa8a6f2d85877774fbdf.mp3
+│       ├── tts_50d4cb07533255c6dbcb59fcac68c43b.mp3
+│       ├── tts_77beabcfc75ce451c59d1f133c8a8736.mp3
+│       ├── tts_8ab0d0cafdea50cbeaa88690a3fd4b60.mp3
+│       ├── tts_9259b9aae816b16e735ad39a6a115295.mp3
+│       ├── tts_acac1bc3a8322574ba6c01545914e26f.mp3
+│       ├── tts_b3ba955188b96a997126bc10db1e5fc9.mp3
+│       ├── tts_beeb64338059f7cd6a9c4d578dc76301.mp3
+│       ├── tts_c1d7895dfb16396d44f0e0e2afc5ca83.mp3
+│       ├── tts_c5bd27e4.mp3
+│       ├── tts_d107c3c7d9665e8884a3e785bf0ce238.mp3
+│       ├── tts_d2a8f752b53e2c9738a3f3750dad4876.mp3
+│       ├── tts_df3dfeaeacac302ea48074f10b208f0b.mp3
+│       ├── tts_ed6c0f43.mp3
+│       └── tts_fa57dd81213a75549abb0b0780c2d6fe.mp3
 ├── readme.txt
 ├── start.sh
 ├── static
 │   ├── css
+│   ├── digital_human
+│   │   ├── assets
+│   │   │   ├── Hiyori
+│   │   │   ├── March 7th
+│   │   │   ├── haru
+│   │   │   ├── kei_vowels_pro
+│   │   │   └── shizuku
+│   │   └── js
+│   │       ├── cubism4.min.js
+│   │       ├── jquery-3.1.1.min.js
+│   │       ├── live2d.min.js
+│   │       ├── live2dcubismcore.min.js
+│   │       └── pixi.min.js
 │   ├── images
+│   └── js
+│       └── digital-human-video.js
+├── staticfiles
+│   ├── admin
+│   │   ├── css
+│   │   │   ├── autocomplete.css
+│   │   │   ├── base.css
+│   │   │   ├── changelists.css
+│   │   │   ├── dark_mode.css
+│   │   │   ├── dashboard.css
+│   │   │   ├── forms.css
+│   │   │   ├── login.css
+│   │   │   ├── nav_sidebar.css
+│   │   │   ├── responsive.css
+│   │   │   ├── responsive_rtl.css
+│   │   │   ├── rtl.css
+│   │   │   ├── unusable_password_field.css
+│   │   │   ├── vendor
+│   │   │   └── widgets.css
+│   │   ├── img
+│   │   │   ├── LICENSE
+│   │   │   ├── README.txt
+│   │   │   ├── calendar-icons.svg
+│   │   │   ├── gis
+│   │   │   ├── icon-addlink.svg
+│   │   │   ├── icon-alert.svg
+│   │   │   ├── icon-calendar.svg
+│   │   │   ├── icon-changelink.svg
+│   │   │   ├── icon-clock.svg
+│   │   │   ├── icon-deletelink.svg
+│   │   │   ├── icon-hidelink.svg
+│   │   │   ├── icon-no.svg
+│   │   │   ├── icon-unknown-alt.svg
+│   │   │   ├── icon-unknown.svg
+│   │   │   ├── icon-viewlink.svg
+│   │   │   ├── icon-yes.svg
+│   │   │   ├── inline-delete.svg
+│   │   │   ├── search.svg
+│   │   │   ├── selector-icons.svg
+│   │   │   ├── sorting-icons.svg
+│   │   │   ├── tooltag-add.svg
+│   │   │   └── tooltag-arrowright.svg
+│   │   └── js
+│   │       ├── SelectBox.js
+│   │       ├── SelectFilter2.js
+│   │       ├── actions.js
+│   │       ├── admin
+│   │       ├── autocomplete.js
+│   │       ├── calendar.js
+│   │       ├── cancel.js
+│   │       ├── change_form.js
+│   │       ├── core.js
+│   │       ├── filters.js
+│   │       ├── inlines.js
+│   │       ├── jquery.init.js
+│   │       ├── nav_sidebar.js
+│   │       ├── popup_response.js
+│   │       ├── prepopulate.js
+│   │       ├── prepopulate_init.js
+│   │       ├── theme.js
+│   │       ├── unusable_password_field.js
+│   │       ├── urlify.js
+│   │       └── vendor
+│   ├── digital_human
+│   │   ├── assets
+│   │   │   ├── Hiyori
+│   │   │   ├── March 7th
+│   │   │   ├── haru
+│   │   │   ├── kei_vowels_pro
+│   │   │   └── shizuku
+│   │   └── js
+│   │       ├── cubism4.min.js
+│   │       ├── jquery-3.1.1.min.js
+│   │       ├── live2d.min.js
+│   │       ├── live2dcubismcore.min.js
+│   │       └── pixi.min.js
 │   └── js
 │       └── digital-human-video.js
 ├── templates

@@ -9,11 +9,18 @@ urlpatterns = [
         "get_conversation/<int:conversation_id>/",
         views.get_conversation,
         name="get_conversation",
-    ),  # 新增
+    ),
     path("send_message/", views.send_message, name="send_message"),
     path("text_to_speech/", views.text_to_speech, name="text_to_speech"),
     path("new_chat/", views.create_new_chat, name="create_new_chat"),
-    # ... 现有路由 ...
+    # 添加删除对话路由
+    path("delete_conversation/", views.delete_conversation, name="delete_conversation"),
+    # Live2D 数字人音频生成 API - 新增
+    path(
+        "api/generate-audio/",
+        views.generate_audio_api,
+        name="generate_audio_api",
+    ),
     # 数字人视频通话路由
     path(
         "digital_human/start_video_call/",

@@ -4,6 +4,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import login, logout
+from django.utils import timezone  # 添加这个导入
 from django.contrib.auth.forms import UserCreationForm
 import json
 import random
@@ -11,6 +12,7 @@ from datetime import datetime
 from .models import Conversation, Message, VoiceSettings
 from .services.voice_service import VoiceService
 from .services.digital_human import DigitalHumanService
+from django.shortcuts import render, redirect, get_object_or_404
 
 # 初始化服务
 voice_service = VoiceService()
@@ -38,35 +40,13 @@ def custom_logout(request):
     return redirect("login")
 
 
-@login_required
-def chat_home(request):
-    """聊天主页面"""
-    conversations = Conversation.objects.filter(user=request.user).order_by(
-        "-updated_at"
-    )
-
-    # 如果没有会话，创建一个欢迎会话
-    if not conversations.exists():
-        welcome_conversation = Conversation.objects.create(
-            user=request.user, title="欢迎使用数字学伴"
-        )
-        Message.objects.create(
-            conversation=welcome_conversation,
-            message_type="assistant",
-            content="👋 您好！我是数字学伴智能助手，很高兴为您服务。您可以问我任何问题，我会尽力回答！",
-        )
-        conversations = [welcome_conversation]
-
-    return render(request, "chat/home.html", {"conversations": conversations})
-
-
 @require_http_methods(["GET"])
 @login_required
 def get_conversation(request, conversation_id):
-    """获取特定对话的消息"""
+    """获取特定对话的消息 - 确保正确返回历史"""
     try:
         conversation = Conversation.objects.get(id=conversation_id, user=request.user)
-        messages = conversation.messages.all()
+        messages = conversation.messages.all().order_by("timestamp")
 
         messages_data = []
         for message in messages:
@@ -75,8 +55,11 @@ def get_conversation(request, conversation_id):
                     "content": message.content,
                     "message_type": message.message_type,
                     "timestamp": message.timestamp.isoformat(),
+                    "audio_url": message.audio_url,  # 确保包含音频URL
                 }
             )
+
+        print(f"📤 返回对话 {conversation_id} 的 {len(messages_data)} 条消息")
 
         return JsonResponse(
             {
@@ -113,7 +96,7 @@ def chat_session(request, conversation_id):
 @require_http_methods(["POST"])
 @login_required
 def send_message(request):
-    """发送消息并获取回复 - 增强版"""
+    """发送消息并获取回复 - 修复版"""
     try:
         data = json.loads(request.body)
         conversation_id = data.get("conversation_id")
@@ -128,64 +111,86 @@ def send_message(request):
             conversation = Conversation.objects.get(
                 id=conversation_id, user=request.user
             )
+            # 现有对话：只更新更新时间，不修改标题
+            conversation.updated_at = timezone.now()
+            conversation.save()
         else:
-            # 创建新会话时使用更有意义的标题
+            # 新对话：使用第一条消息的前几个字作为标题
             title = (
-                message_content[:30] + "..."
-                if len(message_content) > 30
+                message_content[:20] + "..."
+                if len(message_content) > 20
                 else message_content
             )
-            conversation = Conversation.objects.create(
-                user=request.user, title=title if title else "新对话"
-            )
+            conversation = Conversation.objects.create(user=request.user, title=title)
 
         # 保存用户消息
         user_message = Message.objects.create(
             conversation=conversation, message_type="user", content=message_content
         )
+        print(f"💾 保存用户消息: {message_content[:50]}...")
 
-        # 获取AI回复（增强版）
+        # 获取AI回复
         ai_response = get_enhanced_ai_response(message_content)
+        print(f"🤖 AI回复: {ai_response[:50]}...")
 
-        # 生成语音（如果需要）
-        audio_url = None
-        if use_voice:
-            try:
-                audio_url = voice_service.text_to_speech(ai_response, request.user)
-            except Exception as e:
-                print(f"语音生成失败: {e}")
-                # 语音失败不影响文字回复
-
-        # 保存助手回复
+        # 保存助手回复（先不包含音频URL）
         assistant_message = Message.objects.create(
             conversation=conversation,
             message_type="assistant",
             content=ai_response,
-            audio_url=audio_url,
         )
+        print(f"💾 保存助手消息: {ai_response[:50]}...")
 
-        # 更新会话标题（如果是新会话且消息较长）
-        if not conversation_id:
-            conversation.title = (
-                message_content[:25] + "..."
-                if len(message_content) > 25
-                else message_content
+        # 立即返回响应
+        response_data = {
+            "success": True,
+            "conversation_id": conversation.id,
+            "conversation_title": conversation.title,  # 返回固定标题
+            "assistant_message": ai_response,
+            "message_id": assistant_message.id,
+            "audio_pending": use_voice,
+        }
+
+        # 异步生成语音（如果启用）
+        if use_voice:
+            import threading
+
+            thread = threading.Thread(
+                target=generate_voice_async,
+                args=(ai_response, request.user.id, assistant_message.id),
             )
-            conversation.save()
+            thread.daemon = True
+            thread.start()
 
-        return JsonResponse(
-            {
-                "success": True,
-                "conversation_id": conversation.id,
-                "conversation_title": conversation.title,  # 返回标题
-                "assistant_message": ai_response,
-                "audio_url": audio_url,
-                "message_id": assistant_message.id,
-            }
-        )
+        return JsonResponse(response_data)
 
     except Exception as e:
+        print(f"❌ 发送消息错误: {e}")
         return JsonResponse({"success": False, "error": str(e)})
+
+
+def generate_voice_async(text, user_id, message_id):
+    """异步生成语音 - 不阻塞主响应"""
+    from django.contrib.auth.models import User
+    from .models import Message
+
+    try:
+        user = User.objects.get(id=user_id)
+        message = Message.objects.get(id=message_id)
+
+        print(f"🔊 异步生成语音: {text[:50]}...")
+        audio_url = voice_service.text_to_speech(text, user)
+
+        if audio_url and audio_url != "browser_tts":
+            # 更新消息的音频URL
+            message.audio_url = audio_url
+            message.save()
+            print(f"✅ 语音生成完成: {audio_url}")
+        else:
+            print("🔊 使用浏览器TTS，无需保存URL")
+
+    except Exception as e:
+        print(f"❌ 异步语音生成失败: {e}")
 
 
 @csrf_exempt
@@ -578,3 +583,116 @@ def get_digital_human_status(request):
 
     except Exception as e:
         return JsonResponse({"success": False, "error": str(e)})
+
+
+# ==================== Live2D 数字人音频生成 API ====================
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@login_required
+def generate_audio_api(request):
+    """Live2D 数字人音频生成 API"""
+    try:
+        data = json.loads(request.body)
+        text = data.get("text", "").strip()
+        voice_param = data.get("voice", "zh-CN-XiaoxiaoNeural")  # 重命名参数避免冲突
+
+        if not text:
+            return JsonResponse({"success": False, "error": "文本内容不能为空"})
+
+        # 生成音频文件
+        audio_url = voice_service.text_to_speech(text, request.user)
+
+        if audio_url:
+            return JsonResponse({"success": True, "audio_url": audio_url, "text": text})
+        else:
+            return JsonResponse({"success": False, "error": "音频文件生成失败"})
+
+    except Exception as e:
+        print(f"音频生成API错误: {str(e)}")
+        return JsonResponse({"success": False, "error": f"服务器错误: {str(e)}"})
+
+
+# 添加对话删除功能
+@csrf_exempt
+@require_http_methods(["POST"])
+@login_required
+def delete_conversation(request):
+    """删除对话"""
+    try:
+        data = json.loads(request.body)
+        conversation_id = data.get("conversation_id")
+
+        if not conversation_id:
+            return JsonResponse({"success": False, "error": "对话ID不能为空"})
+
+        conversation = get_object_or_404(
+            Conversation, id=conversation_id, user=request.user
+        )
+
+        # 删除对话（由于设置了 CASCADE，关联的消息也会自动删除）
+        conversation.delete()
+
+        return JsonResponse({"success": True, "message": "对话删除成功"})
+
+    except Exception as e:
+        return JsonResponse({"success": False, "error": str(e)})
+
+
+# 修改 chat_home 视图，支持通过URL参数加载特定对话
+@login_required
+def chat_home(request):
+    """聊天主页面 - 修复版"""
+    conversations = Conversation.objects.filter(user=request.user).order_by(
+        "-updated_at"
+    )
+
+    # 如果没有会话，创建一个欢迎会话
+    if not conversations.exists():
+        welcome_conversation = Conversation.objects.create(
+            user=request.user, title="欢迎对话"
+        )
+        Message.objects.create(
+            conversation=welcome_conversation,
+            message_type="assistant",
+            content="👋 您好！我是数字学伴智能助手，很高兴为您服务。您可以问我任何问题，我会尽力回答！",
+        )
+        conversations = [welcome_conversation]
+        print("✅ 创建欢迎对话")
+
+    # 获取要加载的对话ID
+    conversation_id = request.GET.get("conversation_id")
+    current_conversation = None
+    current_messages = []
+
+    if conversation_id:
+        try:
+            current_conversation = Conversation.objects.get(
+                id=conversation_id, user=request.user
+            )
+            current_messages = current_conversation.messages.all().order_by("timestamp")
+            print(f"📖 加载对话 {conversation_id}，消息数: {current_messages.count()}")
+        except Conversation.DoesNotExist:
+            print(f"❌ 对话不存在: {conversation_id}")
+            # 如果指定的对话不存在，使用第一个对话
+            if conversations:
+                current_conversation = conversations.first()
+                current_messages = current_conversation.messages.all().order_by(
+                    "timestamp"
+                )
+    else:
+        # 默认使用最新的对话
+        current_conversation = conversations.first()
+        if current_conversation:
+            current_messages = current_conversation.messages.all().order_by("timestamp")
+
+    return render(
+        request,
+        "chat/home.html",
+        {
+            "conversations": conversations,
+            "current_conversation": current_conversation,
+            "current_messages": current_messages,
+        },
+    )
