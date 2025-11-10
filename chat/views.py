@@ -14,6 +14,11 @@ from .services.voice_service import VoiceService
 from .services.digital_human import DigitalHumanService
 from django.shortcuts import render, redirect, get_object_or_404
 
+# 添加类型导入来解决Pylance错误
+from typing import List, Optional, Any
+from django.db.models import QuerySet
+from django.contrib.auth.models import User
+
 # 初始化服务
 voice_service = VoiceService()
 digital_human = DigitalHumanService()
@@ -111,17 +116,26 @@ def send_message(request):
             conversation = Conversation.objects.get(
                 id=conversation_id, user=request.user
             )
-            # 现有对话：只更新更新时间，不修改标题
+            # 如果标题是"新对话"，更新为第一条用户消息
+            if conversation.title == "新对话" and message_content:
+                new_title = (
+                    message_content[:25] + "..."
+                    if len(message_content) > 25
+                    else message_content
+                )
+                conversation.title = new_title
+                print(f"🔄 更新对话标题: {new_title}")
             conversation.updated_at = timezone.now()
             conversation.save()
         else:
-            # 新对话：使用第一条消息的前几个字作为标题
+            # 新对话：使用第一条消息作为标题
             title = (
-                message_content[:20] + "..."
-                if len(message_content) > 20
+                message_content[:25] + "..."
+                if len(message_content) > 25
                 else message_content
             )
             conversation = Conversation.objects.create(user=request.user, title=title)
+            print(f"📝 创建新对话，标题: {title}")
 
         # 保存用户消息
         user_message = Message.objects.create(
@@ -145,7 +159,7 @@ def send_message(request):
         response_data = {
             "success": True,
             "conversation_id": conversation.id,
-            "conversation_title": conversation.title,  # 返回固定标题
+            "conversation_title": conversation.title,  # 返回更新后的标题
             "assistant_message": ai_response,
             "message_id": assistant_message.id,
             "audio_pending": use_voice,
@@ -329,65 +343,6 @@ def get_enhanced_ai_response(user_message):
     return random.choice(default_responses)
 
 
-# chat/views.py - 添加以下视图
-
-
-# def start_digital_human_call(request):
-#     """启动数字人视频通话"""
-#     if not request.user.is_authenticated:
-#         return JsonResponse({"error": "请先登录"}, status=401)
-
-#     try:
-#         # 创建TRTC房间
-#         room_config = trtc_bridge.create_video_room(request.user.id)
-
-#         # 启动数字人服务
-#         digital_human_config = digital_human_service.generate_digital_human_stream(
-#             "您好！我是您的数字学伴，很高兴为您服务。",
-#             session_id=room_config["room_id"],
-#         )
-
-#         return JsonResponse(
-#             {
-#                 "success": True,
-#                 "room_id": room_config["room_id"],
-#                 "user_sig": room_config["user_sig"],
-#                 "digital_human": digital_human_config,
-#             }
-#         )
-
-#     except Exception as e:
-#         return JsonResponse({"error": str(e)}, status=500)
-
-
-# def digital_human_response(request):
-#     """数字人实时响应"""
-#     if not request.user.is_authenticated:
-#         return JsonResponse({"error": "请先登录"}, status=401)
-
-#     try:
-#         data = json.loads(request.body)
-#         user_message = data.get("message", "")
-#         session_id = data.get("session_id", "")
-
-#         # 这里集成您的AI对话逻辑
-#         ai_response = "这是数字人的回复"  # 替换为实际AI回复
-
-#         # 生成数字人视频流响应
-#         digital_response = digital_human_service.generate_digital_human_stream(
-#             ai_response, session_id=session_id
-#         )
-
-#         return JsonResponse(
-#             {
-#                 "success": True,
-#                 "response": ai_response,
-#                 "digital_human": digital_response,
-#             }
-#         )
-
-#     except Exception as e:
-#         return JsonResponse({"error": str(e)}, status=500)
 # ==================== 数字人视频通话功能 ====================
 
 
@@ -409,43 +364,6 @@ def start_digital_human_video_call(request):
         # 修复：创建会话时不使用 conversation_type 参数
         conversation = Conversation.objects.create(
             user=request.user, title="🎥 数字人视频通话"
-        )
-
-        # 添加欢迎消息
-        Message.objects.create(
-            conversation=conversation,
-            message_type="assistant",
-            content="🎥 数字人视频通话已启动！您现在可以与数字学伴进行面对面的交流了。",
-        )
-
-        return JsonResponse(
-            {
-                "success": True,
-                "room_id": room_config["room_id"],
-                "user_sig": room_config["user_sig"],
-                "digital_human": digital_human_config,
-                "conversation_id": conversation.id,
-                "digital_human_state": digital_human.get_digital_human_state(),
-            }
-        )
-
-    except Exception as e:
-        return JsonResponse({"success": False, "error": str(e)})
-
-    """启动数字人视频通话"""
-    try:
-        # 创建TRTC房间
-        room_config = digital_human.create_video_room(request.user.id)
-
-        # 启动数字人服务
-        welcome_message = "您好！我是您的数字学伴，很高兴为您服务。"
-        digital_human_config = digital_human.generate_digital_human_stream(
-            welcome_message, session_id=room_config["room_id"]
-        )
-
-        # 创建专门的视频通话会话
-        conversation = Conversation.objects.create(
-            user=request.user, title="数字人视频通话"
         )
 
         # 添加欢迎消息

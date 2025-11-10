@@ -2493,7 +2493,43 @@ DigitalHumanVideoCall.prototype.endCall = async function() {
 };
 
 console.log('Live2D 集成已加载 - 仅追加代码，未修改原有逻辑');
-    </script>
+
+
+
+// ==================== 最简应急修复 ====================
+
+// ==================== 语音通话临时方案 ====================
+// 暂时让语音通话使用视频通话的功能
+// 下次再优化为纯语音模式
+
+document.addEventListener('DOMContentLoaded', function() {
+    const voiceBtn = document.querySelector('.voice-call-btn');
+    if (voiceBtn) {
+        voiceBtn.onclick = function() {
+            console.log('🎤 语音通话 - 临时使用视频通话功能');
+            
+            // 显示友好提示
+            if (window.digitalHumanCall && !window.digitalHumanCall.isInCall) {
+                alert('🎤 语音通话模式\n\n将为您启动视频通话功能，您可以选择关闭摄像头或直接进行语音对话。');
+            }
+            
+            // 直接调用视频通话
+            if (window.startDigitalHumanVideoCall) {
+                window.startDigitalHumanVideoCall();
+            } else {
+                console.error('视频通话功能不可用');
+                alert('系统功能暂不可用，请刷新页面重试');
+            }
+        };
+    }
+});
+
+console.log('✅ 语音通话临时方案已启用');
+
+
+
+
+</script>
 
 
 
