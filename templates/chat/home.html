@@ -1101,8 +1101,9 @@
 
 
 
- 
-    <script>
+
+
+<script>
 
 
         // 数字人视频通话核心类
@@ -1117,6 +1118,11 @@
         this.currentConversationId = null;
         this.recognition = null;
         this.isListening = false;
+
+
+
+          // 新增：数字人驱动实例
+        this.digitalHumanModel = null;
     }
 
     async startVideoCall() {
@@ -1373,6 +1379,11 @@
         this.update3DBeautyState('speaking', '回复中...');
         
         try {
+
+            // 🔥 关键修复：在播放音频前初始化并驱动数字人
+            if (audioUrl && audioUrl !== "browser_tts") {
+                await this.driveDigitalHumanSpeaking(audioUrl);
+            }
             // 如果音频URL是浏览器TTS标记，直接使用浏览器TTS
             if (audioUrl === "browser_tts" || !audioUrl) {
                 console.log('🔊 使用浏览器TTS');
@@ -1430,6 +1441,111 @@
             this.updateCallStatus('请继续说话...');
         }
     }
+
+
+    // 🔥 新增：驱动数字人说话的核心方法
+    async driveDigitalHumanSpeaking(audioUrl) {
+        try {
+            console.log('🎬 驱动数字人说话...');
+            
+            // 获取数字人视频容器
+            const container = document.getElementById('digital-human-video');
+            if (!container) {
+                console.warn('数字人视频容器未找到');
+                return;
+            }
+            
+            // 如果数字人模型不存在，初始化它
+            if (!this.digitalHumanModel) {
+                await this.initializeDigitalHumanModel(container);
+            }
+            
+            if (this.digitalHumanModel) {
+                console.log('🎵 驱动数字人口型:', audioUrl);
+                const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
+                
+                this.digitalHumanModel.speak(fullAudioUrl, {
+                    volume: 1,
+                    expression: 8,
+                    resetExpression: true,
+                    crossOrigin: "anonymous"
+                });
+            }
+            
+        } catch (error) {
+            console.error('❌ 驱动数字人说话失败:', error);
+        }
+    }
+
+    // 🔥 新增：初始化数字人模型
+    async initializeDigitalHumanModel(container) {
+        try {
+            console.log('🔄 初始化数字人模型...');
+            
+            // 检查必要的库
+            if (typeof PIXI === 'undefined' || typeof PIXI.live2d === 'undefined') {
+                console.warn('PIXI或Live2D库未加载');
+                return;
+            }
+            
+            // 创建画布
+            const canvas = document.createElement('canvas');
+            canvas.id = 'video-call-live2d-canvas';
+            canvas.style.width = '100%';
+            canvas.style.height = '100%';
+            canvas.style.position = 'absolute';
+            canvas.style.top = '0';
+            canvas.style.left = '0';
+            canvas.style.zIndex = '10';
+            
+            // 如果已有画布，先移除
+            const existingCanvas = document.getElementById('video-call-live2d-canvas');
+            if (existingCanvas) {
+                existingCanvas.remove();
+            }
+            
+            container.appendChild(canvas);
+            
+            // 初始化PIXI应用
+            const app = new PIXI.Application({
+                view: canvas,
+                width: container.clientWidth,
+                height: container.clientHeight,
+                transparent: true,
+                backgroundAlpha: 0
+            });
+
+            // 加载数字人模型
+            const modelPath = "/static/digital_human/assets/kei_vowels_pro/kei_vowels_pro.model3.json";
+            this.digitalHumanModel = await PIXI.live2d.Live2DModel.from(modelPath);
+            app.stage.addChild(this.digitalHumanModel);
+            
+            // 调整模型大小和位置
+            const scale = Math.min(
+                container.clientWidth / this.digitalHumanModel.width * 0.7,
+                container.clientHeight / this.digitalHumanModel.height * 0.7
+            );
+            this.digitalHumanModel.scale.set(scale);
+            this.digitalHumanModel.x = container.clientWidth / 2;
+            this.digitalHumanModel.y = container.clientHeight * 0.8;
+            
+            console.log('✅ 数字人模型初始化完成');
+            
+        } catch (error) {
+            console.error('❌ 数字人模型初始化失败:', error);
+            this.digitalHumanModel = null;
+        }
+    }
+
+
+
+
+
+
+
+
+
+
 
 
              // 添加缺失的方法
@@ -1735,14 +1851,7 @@ async deleteConversation(conversationId, buttonElement) {
                                 <p>暂无对话记录</p>
                             </div>
                         `;
-                    } else {
-                        // 自动选择第一个对话
-                        const firstItem = document.querySelector('.conversation-item');
-                        if (firstItem) {
-                            const firstConversationId = firstItem.dataset.id;
-                            this.loadConversation(firstConversationId);
-                        }
-                    }
+                    } 
                 }, 300);
             }
         } else {
@@ -2529,7 +2638,10 @@ console.log('✅ 语音通话临时方案已启用');
 
 
 
-</script>
+</script> 
+
+
+
 
 
 
