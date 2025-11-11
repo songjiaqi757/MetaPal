@@ -1122,7 +1122,10 @@
 
 
           // 新增：数字人驱动实例
+        // 在 constructor() 方法中添加：
+        this.digitalHumanApp = null;
         this.digitalHumanModel = null;
+        this.isDigitalHumanReady = false;
     }
 
     async startVideoCall() {
@@ -1263,6 +1266,10 @@
         `;
         
         wrapper.classList.add('call-active');
+        // 🔥 关键：保存到全局变量
+        window.digitalHumanModel = model;
+        
+        console.log('✅ 数字人模型已保存到全局变量');
         console.log('3D数字美女界面初始化完成');
     }
 
@@ -1372,170 +1379,320 @@
         }
     }
 
-            async playDigitalHumanResponse(text, audioUrl) {
-        console.log('🔊 播放数字人回复:', { text, audioUrl });
-        
-        this.updateCallStatus(`3D助手: ${text}`);
-        this.update3DBeautyState('speaking', '回复中...');
-        
-        try {
 
-            // 🔥 关键修复：在播放音频前初始化并驱动数字人
-            if (audioUrl && audioUrl !== "browser_tts") {
-                await this.driveDigitalHumanSpeaking(audioUrl);
-            }
-            // 如果音频URL是浏览器TTS标记，直接使用浏览器TTS
-            if (audioUrl === "browser_tts" || !audioUrl) {
-                console.log('🔊 使用浏览器TTS');
-                await this.fallbackToBrowserTTS(text);
-                return;
-            }
-            
-            console.log('🎵 尝试播放服务器音频:', audioUrl);
-            
-            // 创建新的Audio对象
-            const audio = new Audio(audioUrl);
-            
-            // 设置超时
-            const playPromise = new Promise(async (resolve, reject) => {
-                let timeoutId = setTimeout(() => {
-                    reject(new Error('音频播放超时'));
-                }, 10000);
-                
-                audio.addEventListener('canplay', () => {
-                    console.log('✅ 音频可以播放');
-                    clearTimeout(timeoutId);
-                });
-                
-                audio.addEventListener('error', (e) => {
-                    console.error('❌ 音频播放错误:', e);
-                    clearTimeout(timeoutId);
-                    reject(e);
-                });
-                
-                audio.addEventListener('loadeddata', () => {
-                    console.log('📥 音频数据已加载');
-                });
-                
-                try {
-                    await audio.play();
-                    console.log('✅ 音频播放成功');
-                    
-                    audio.onended = () => {
-                        console.log('🏁 音频播放结束');
-                        resolve(true);
-                    };
-                    
-                } catch (playError) {
-                    reject(playError);
-                }
+
+
+// 🔥 新增：普通音频播放方法（备用）
+playRegularAudio(audioUrl) {
+    return new Promise((resolve, reject) => {
+        const audio = new Audio(audioUrl);
+        audio.onended = () => resolve();
+        audio.onerror = () => reject();
+        audio.play().catch(reject);
+    });
+}
+
+
+
+// 备用音频播放
+playRegularAudio(audioUrl) {
+    return new Promise((resolve, reject) => {
+        const audio = new Audio(audioUrl);
+        audio.onended = () => resolve();
+        audio.onerror = () => reject();
+        audio.play().catch(reject);
+    });
+}
+
+
+// 🔥 新增：驱动数字人音频播放
+async driveDigitalHumanAudio(audioUrl) {
+    try {
+        console.log('🎵 驱动数字人音频:', audioUrl);
+        
+        // 方法1：使用 Live2DManager 的实例
+        if (window.live2dManager && window.live2dManager.model) {
+            const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
+            console.log('🔊 通过Live2DManager驱动数字人:', fullAudioUrl);
+            window.live2dManager.model.speak(fullAudioUrl, {
+                volume: 1,
+                expression: 8,
+                resetExpression: true,
+                crossOrigin: "anonymous"
             });
-            
-            await playPromise;
-            
-        } catch (error) {
-            console.error('🎵 服务器音频播放失败，使用备用TTS:', error);
-            await this.fallbackToBrowserTTS(text);
-        } finally {
-            this.update3DBeautyState('listening', '等待下一次对话');
-            this.updateCallStatus('请继续说话...');
+            return;
         }
-    }
-
-
-    // 🔥 新增：驱动数字人说话的核心方法
-    async driveDigitalHumanSpeaking(audioUrl) {
-        try {
-            console.log('🎬 驱动数字人说话...');
-            
-            // 获取数字人视频容器
-            const container = document.getElementById('digital-human-video');
-            if (!container) {
-                console.warn('数字人视频容器未找到');
-                return;
-            }
-            
-            // 如果数字人模型不存在，初始化它
-            if (!this.digitalHumanModel) {
-                await this.initializeDigitalHumanModel(container);
-            }
-            
-            if (this.digitalHumanModel) {
-                console.log('🎵 驱动数字人口型:', audioUrl);
-                const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
+        
+        // 方法2：使用全局数字人模型
+        if (window.digitalHumanModel) {
+            const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
+            console.log('🔊 通过全局模型驱动数字人:', fullAudioUrl);
+            window.digitalHumanModel.speak(fullAudioUrl, {
+                volume: 1,
+                expression: 8,
+                resetExpression: true,
+                crossOrigin: "anonymous"
+            });
+            return;
+        }
+        
+        // 方法3：查找页面中的数字人模型
+        const digitalHumanContainer = document.getElementById('digital-human-video');
+        if (digitalHumanContainer) {
+            const canvas = digitalHumanContainer.querySelector('canvas');
+            if (canvas && canvas.__PIXI_APP && canvas.__PIXI_APP.stage) {
+                // 查找数字人模型
+                const findModel = (displayObject) => {
+                    if (displayObject._model) {
+                        return displayObject;
+                    }
+                    if (displayObject.children) {
+                        for (let child of displayObject.children) {
+                            const result = findModel(child);
+                            if (result) return result;
+                        }
+                    }
+                    return null;
+                };
                 
-                this.digitalHumanModel.speak(fullAudioUrl, {
+                const model = findModel(canvas.__PIXI_APP.stage);
+                if (model) {
+                    const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
+                    console.log('🔊 通过PIXI应用驱动数字人:', fullAudioUrl);
+                    model.speak(fullAudioUrl, {
+                        volume: 1,
+                        expression: 8,
+                        resetExpression: true,
+                        crossOrigin: "anonymous"
+                    });
+                    return;
+                }
+            }
+        }
+        
+        console.warn('❌ 未找到数字人模型实例');
+        
+    } catch (error) {
+        console.error('❌ 驱动数字人音频失败:', error);
+    }
+}
+
+
+
+
+
+// ==================== 新增数字人驱动方法 - 不修改原有代码 ====================
+
+// 在 DigitalHumanVideoCall 类中添加以下方法：
+async playDigitalHumanResponse(text, audioUrl) {
+    console.log('🔊 播放数字人回复:', { text, audioUrl });
+    
+    this.updateCallStatus(`3D助手: ${text}`);
+    this.update3DBeautyState('speaking', '回复中...');
+    
+    try {
+        if (audioUrl && audioUrl !== "browser_tts") {
+            const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
+            
+            console.log('🎵 数字人播放音频:', fullAudioUrl);
+            
+            const model = this.findDigitalHumanModel();
+            console.log('👤 找到模型:', model);
+            
+            if (model && typeof model.speak === 'function') {
+                model.speak(fullAudioUrl, {
                     volume: 1,
                     expression: 8,
                     resetExpression: true,
                     crossOrigin: "anonymous"
                 });
-            }
-            
-        } catch (error) {
-            console.error('❌ 驱动数字人说话失败:', error);
-        }
-    }
-
-    // 🔥 新增：初始化数字人模型
-    async initializeDigitalHumanModel(container) {
-        try {
-            console.log('🔄 初始化数字人模型...');
-            
-            // 检查必要的库
-            if (typeof PIXI === 'undefined' || typeof PIXI.live2d === 'undefined') {
-                console.warn('PIXI或Live2D库未加载');
+                console.log('✅ speak方法调用成功');
+                
+                await new Promise(resolve => setTimeout(resolve, 5000));
                 return;
+            } else {
+                console.warn('❌ 未找到数字人模型或speak方法');
             }
-            
-            // 创建画布
-            const canvas = document.createElement('canvas');
-            canvas.id = 'video-call-live2d-canvas';
-            canvas.style.width = '100%';
-            canvas.style.height = '100%';
-            canvas.style.position = 'absolute';
-            canvas.style.top = '0';
-            canvas.style.left = '0';
-            canvas.style.zIndex = '10';
-            
-            // 如果已有画布，先移除
-            const existingCanvas = document.getElementById('video-call-live2d-canvas');
-            if (existingCanvas) {
-                existingCanvas.remove();
-            }
-            
-            container.appendChild(canvas);
-            
-            // 初始化PIXI应用
-            const app = new PIXI.Application({
-                view: canvas,
-                width: container.clientWidth,
-                height: container.clientHeight,
-                transparent: true,
-                backgroundAlpha: 0
-            });
-
-            // 加载数字人模型
-            const modelPath = "/static/digital_human/assets/kei_vowels_pro/kei_vowels_pro.model3.json";
-            this.digitalHumanModel = await PIXI.live2d.Live2DModel.from(modelPath);
-            app.stage.addChild(this.digitalHumanModel);
-            
-            // 调整模型大小和位置
-            const scale = Math.min(
-                container.clientWidth / this.digitalHumanModel.width * 0.7,
-                container.clientHeight / this.digitalHumanModel.height * 0.7
-            );
-            this.digitalHumanModel.scale.set(scale);
-            this.digitalHumanModel.x = container.clientWidth / 2;
-            this.digitalHumanModel.y = container.clientHeight * 0.8;
-            
-            console.log('✅ 数字人模型初始化完成');
-            
-        } catch (error) {
-            console.error('❌ 数字人模型初始化失败:', error);
-            this.digitalHumanModel = null;
         }
+        
+        console.log('🔊 使用浏览器TTS备用方案');
+        await this.fallbackToBrowserTTS(text);
+        
+    } catch (error) {
+        console.error('🎵 播放失败:', error);
+        await this.fallbackToBrowserTTS(text);
+    } finally {
+        this.update3DBeautyState('listening', '等待下一次对话');
+        this.updateCallStatus('请继续说话...');
     }
+}
+
+findDigitalHumanModel() {
+    try {
+        console.log('🔍 开始查找数字人模型...');
+        
+        // 方法1：使用Live2DManager（您的代码中正在使用这个）
+        if (window.live2dManager && window.live2dManager.model) {
+            console.log('✅ 通过Live2DManager找到模型');
+            return window.live2dManager.model;
+        }
+        
+        // 方法2：查找PIXI应用中的模型
+        const container = document.getElementById('digital-human-video');
+        if (container) {
+            const canvas = container.querySelector('canvas');
+            if (canvas) {
+                console.log('🎨 找到画布:', canvas);
+                
+                // 直接查找有speak方法的对象
+                if (canvas.__PIXI_APP && canvas.__PIXI_APP.stage) {
+                    console.log('🖼️ 找到PIXI应用');
+                    
+                    // 深度遍历查找模型
+                    const stack = [canvas.__PIXI_APP.stage];
+                    while (stack.length > 0) {
+                        const obj = stack.pop();
+                        
+                        // 检查是否有speak方法
+                        if (obj && typeof obj.speak === 'function') {
+                            console.log('✅ 找到有speak方法的模型');
+                            return obj;
+                        }
+                        
+                        // 添加子对象到栈中
+                        if (obj.children) {
+                            for (let i = obj.children.length - 1; i >= 0; i--) {
+                                stack.push(obj.children[i]);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
+        console.warn('❌ 未找到数字人模型');
+        return null;
+        
+    } catch (error) {
+        console.error('查找数字人模型失败:', error);
+        return null;
+    }
+}
+/**
+ * 驱动数字人说话（新增方法）
+ */
+async driveDigitalHumanWithAudio(audioUrl) {
+    try {
+        console.log('🎬 驱动数字人说话:', audioUrl);
+        
+        // 获取数字人视频容器
+        const container = document.getElementById('digital-human-video');
+        if (!container) {
+            console.warn('数字人视频容器未找到');
+            return;
+        }
+        
+        // 初始化数字人（如果尚未初始化）
+        if (!this.isDigitalHumanReady) {
+            await this.initializeDigitalHuman(container);
+        }
+        
+        if (this.digitalHumanModel && audioUrl && audioUrl !== "browser_tts") {
+            // 构建完整音频URL
+            const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
+            
+            console.log('🎵 数字人开始驱动口型:', fullAudioUrl);
+            
+            // 驱动数字人说话
+            this.digitalHumanModel.speak(fullAudioUrl, {
+                volume: 1,
+                expression: 8,
+                resetExpression: true,
+                crossOrigin: "anonymous"
+            });
+            
+            console.log('✅ 数字人口型驱动已启动');
+        }
+        
+    } catch (error) {
+        console.error('❌ 驱动数字人失败:', error);
+    }
+}
+
+/**
+ * 初始化数字人（新增方法）
+ */
+async initializeDigitalHuman(container) {
+    try {
+        console.log('🔄 初始化视频通话数字人...');
+        
+        // 检查必要的库
+        if (typeof PIXI === 'undefined' || typeof PIXI.live2d === 'undefined') {
+            console.warn('PIXI或Live2D库未加载');
+            return;
+        }
+        
+        // 创建画布
+        const canvas = document.createElement('canvas');
+        canvas.id = 'video-call-live2d-canvas';
+        canvas.style.width = '100%';
+        canvas.style.height = '100%';
+        canvas.style.position = 'absolute';
+        canvas.style.top = '0';
+        canvas.style.left = '0';
+        canvas.style.zIndex = '10';
+        
+        // 清空容器并添加画布
+        container.innerHTML = '';
+        container.appendChild(canvas);
+        
+        // 初始化PIXI应用
+        this.digitalHumanApp = new PIXI.Application({
+            view: canvas,
+            width: container.clientWidth,
+            height: container.clientHeight,
+            transparent: true,
+            backgroundAlpha: 0
+        });
+
+        // 加载数字人模型
+        const modelPath = "/static/digital_human/assets/kei_vowels_pro/kei_vowels_pro.model3.json";
+        this.digitalHumanModel = await PIXI.live2d.Live2DModel.from(modelPath);
+        this.digitalHumanApp.stage.addChild(this.digitalHumanModel);
+        
+        // 调整模型大小和位置
+        const scale = Math.min(
+            container.clientWidth / this.digitalHumanModel.width * 0.7,
+            container.clientHeight / this.digitalHumanModel.height * 0.7
+        );
+        this.digitalHumanModel.scale.set(scale);
+        this.digitalHumanModel.x = container.clientWidth / 2;
+        this.digitalHumanModel.y = container.clientHeight * 0.8;
+        
+        this.isDigitalHumanReady = true;
+        console.log('✅ 视频通话数字人初始化完成');
+        
+    } catch (error) {
+        console.error('❌ 视频通话数字人初始化失败:', error);
+        this.isDigitalHumanReady = false;
+    }
+}
+
+/**
+ * 增强版播放数字人回复（新增方法 - 可选替换）
+ * 如果您不想修改原有方法，可以在原有方法中调用 driveDigitalHumanWithAudio
+ */
+async playDigitalHumanResponseWithLipSync(text, audioUrl) {
+    // 先驱动数字人说话
+    if (audioUrl && audioUrl !== "browser_tts") {
+        await this.driveDigitalHumanWithAudio(audioUrl);
+    }
+    
+    // 然后调用原有的播放逻辑
+    return this.playDigitalHumanResponse(text, audioUrl);
+}
+
+
 
 
 
@@ -2536,7 +2693,12 @@ fitModelToContainer() {
 }
 
 // Live2D 集成到现有数字人系统
+// 找到这行代码：
 const live2dManager = new Live2DManager();
+
+// 在后面添加：
+window.live2dManager = live2dManager;
+console.log('✅ Live2DManager已保存到全局');
 
 // 重写 initialize3DBeauty 方法为 Live2D 版本
 const originalInitialize3DBeauty = DigitalHumanVideoCall.prototype.initialize3DBeauty;

@@ -51,7 +51,7 @@
 
         models.forEach((model) => {
             app.stage.addChild(model);
-
+            window.digitalHumanModel = model;  // 保存到全局变量
             const scaleX = (innerWidth) / model.width;
             const scaleY = (innerHeight) / model.height;
 

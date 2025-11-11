@@ -414,6 +414,9 @@ def digital_human_video_response(request):
         # 使用您原有的AI回复逻辑
         ai_response = get_enhanced_ai_response(user_message)
 
+        # 🔥 关键：生成TTS音频
+        audio_url = voice_service.text_to_speech(ai_response, request.user)
+
         # 处理数字人响应
         digital_response = digital_human.process_user_input(
             ai_response, session_id=session_id
@@ -429,6 +432,7 @@ def digital_human_video_response(request):
                     conversation=conversation,
                     message_type="assistant",
                     content=ai_response,
+                    audio_url=audio_url,  # 🔥 保存音频URL
                 )
             except Conversation.DoesNotExist:
                 pass
@@ -437,6 +441,7 @@ def digital_human_video_response(request):
             {
                 "success": digital_response["success"],
                 "response": ai_response,
+                "audio_url": audio_url,  # 🔥 返回音频URL
                 "digital_human": digital_response["stream_config"],
                 "digital_human_state": digital_response["digital_human_state"],
                 "conversation_id": conversation_id,

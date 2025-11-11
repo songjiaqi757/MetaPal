@@ -1,0 +1,22 @@
+# 核心依赖
+pyyaml>=6.0
+numpy>=1.24.0
+torch>=2.0.0
+torchaudio>=2.0.0
+
+# FunASR相关
+funasr>=1.0.0
+modelscope>=1.9.0
+addict>=2.4.0  # ModelScope依赖
+
+# LLM API调用
+openai>=1.0.0  # DeepSeek和Qwen都兼容OpenAI接口
+requests>=2.31.0
+
+
+
+# 开发工具
+pytest>=7.4.0
+black>=23.0.0
+flake8>=6.0.0
+
