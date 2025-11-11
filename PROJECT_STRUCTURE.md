@@ -5,31 +5,15 @@
 ├── Hiecho.png
 ├── chat
 │   ├── __init__.py
-│   ├── __pycache__
-│   │   ├── __init__.cpython-313.pyc
-│   │   ├── admin.cpython-313.pyc
-│   │   ├── apps.cpython-313.pyc
-│   │   ├── models.cpython-313.pyc
-│   │   ├── urls.cpython-313.pyc
-│   │   └── views.cpython-313.pyc
 │   ├── admin.py
 │   ├── apps.py
 │   ├── migrations
 │   │   ├── 0001_initial.py
 │   │   ├── 0002_alter_conversation_options_and_more.py
-│   │   ├── __init__.py
-│   │   └── __pycache__
-│   │       ├── 0001_initial.cpython-313.pyc
-│   │       ├── 0002_alter_conversation_options_and_more.cpython-313.pyc
-│   │       └── __init__.cpython-313.pyc
+│   │   └── __init__.py
 │   ├── models.py
 │   ├── services
 │   │   ├── __init__.py
-│   │   ├── __pycache__
-│   │   │   ├── __init__.cpython-313.pyc
-│   │   │   ├── digital_human.cpython-313.pyc
-│   │   │   ├── trtc_bridge.cpython-313.pyc
-│   │   │   └── voice_service.cpython-313.pyc
 │   │   ├── digital_human.py
 │   │   ├── trtc_bridge.py
 │   │   └── voice_service.py
@@ -41,11 +25,6 @@
 ├── generate-tree.js
 ├── hiecho
 │   ├── __init__.py
-│   ├── __pycache__
-│   │   ├── __init__.cpython-313.pyc
-│   │   ├── settings.cpython-313.pyc
-│   │   ├── urls.cpython-313.pyc
-│   │   └── wsgi.cpython-313.pyc
 │   ├── asgi.py
 │   ├── settings.py
 │   ├── urls.py
@@ -108,16 +87,31 @@
 ├── manage.py
 ├── media
 │   └── audio
+│       ├── tts_0e1b730ef7296b1fd45a0b54a196dd29.mp3
 │       ├── tts_1504141ba0257d2ed5cf9247bf16d513.mp3
 │       ├── tts_30e82bda9cba9f2ccaba001d201cf619.mp3
+│       ├── tts_46ff49c469d922f54f7c7e65034d8031.mp3
+│       ├── tts_525b173e60bb8518e44eb75b4604998b.mp3
+│       ├── tts_53eb0be4caf8261a2cc45265dbcece37.mp3
 │       ├── tts_566ee6ae1c7b797e4e26d2e60df3ff13.mp3
 │       ├── tts_81dfe951f914d04c15ca819d88312f97.mp3
 │       ├── tts_84316cab61267c7c81414aa9555fcb40.mp3
 │       ├── tts_944b74d684f3961d57d9b30f14395485.mp3
 │       ├── tts_977afe4f3dcf14a2d866433a1c1e0993.mp3
 │       ├── tts_a4e58d171a379eccca576c0d464d6c42.mp3
+│       ├── tts_b15c4ff493dbde6f7a6c4cc91c3799b2.mp3
+│       ├── tts_b5a178c66cf168890d65505ee1c248dc.mp3
+│       ├── tts_beeb64338059f7cd6a9c4d578dc76301.mp3
 │       ├── tts_d107c3c7d9665e8884a3e785bf0ce238.mp3
-│       └── tts_d2a8f752b53e2c9738a3f3750dad4876.mp3
+│       ├── tts_d2a8f752b53e2c9738a3f3750dad4876.mp3
+│       ├── tts_e38d82d3c5d0a2a515b9ebe9dc85d33f.mp3
+│       ├── tts_ed125d0a1c1807a69804968a1f812734.mp3
+│       ├── tts_f471f0bd8b50f3d5673ce845c46b20fd.mp3
+│       ├── tts_fe8851195bba0bbf2c30efdcac3b99ba.mp3
+│       ├── tts_fudan_229355c2f8a61d8b6c36be4937338276.mp3
+│       ├── tts_fudan_45d46fb9822c40d04778931c222208c8.mp3
+│       ├── tts_fudan_6a8fb9dba8624fcebcafd508b9dc1584.mp3
+│       └── tts_fudan_b15c4ff493dbde6f7a6c4cc91c3799b2.mp3
 ├── readme.txt
 ├── start.sh
 ├── static
@@ -225,25 +219,69 @@
 │       ├── logout.html
 │       └── register.html
 ├── venv
+│   ├── CHANGES.rst
+│   ├── README.rst
 │   ├── bin
 │   │   ├── Activate.ps1
+│   │   ├── accelerate
+│   │   ├── accelerate-config
+│   │   ├── accelerate-estimate-memory
+│   │   ├── accelerate-launch
+│   │   ├── accelerate-merge-weights
 │   │   ├── activate
 │   │   ├── activate.csh
 │   │   ├── activate.fish
+│   │   ├── black
+│   │   ├── blackd
+│   │   ├── distro
 │   │   ├── django-admin
 │   │   ├── edge-playback
 │   │   ├── edge-tts
+│   │   ├── f2py
+│   │   ├── fastapi
+│   │   ├── flake8
+│   │   ├── funasr
+│   │   ├── funasr-export
+│   │   ├── funasr-jsonl2scp
+│   │   ├── funasr-scp2jsonl
+│   │   ├── funasr-sensevoice2jsonl
+│   │   ├── funasr-train
 │   │   ├── gtts-cli
+│   │   ├── hf
+│   │   ├── httpx
+│   │   ├── huggingface-cli
+│   │   ├── isympy
+│   │   ├── jp.py
+│   │   ├── jsonl2scp
+│   │   ├── modelscope
 │   │   ├── normalizer
+│   │   ├── numba
+│   │   ├── numpy-config
+│   │   ├── openai
 │   │   ├── pip
 │   │   ├── pip 2
 │   │   ├── pip3
 │   │   ├── pip3.13
+│   │   ├── py.test
+│   │   ├── pycodestyle
+│   │   ├── pyflakes
+│   │   ├── pygmentize
+│   │   ├── pygrun
+│   │   ├── pytest
 │   │   ├── python
 │   │   ├── python3
 │   │   ├── python3.13
+│   │   ├── scp2jsonl
+│   │   ├── sensevoice2jsonl
 │   │   ├── sqlformat
-│   │   └── tabulate
+│   │   ├── tabulate
+│   │   ├── tiny-agents
+│   │   ├── torchfrtrace
+│   │   ├── torchrun
+│   │   ├── tqdm
+│   │   ├── transformers
+│   │   ├── transformers-cli
+│   │   └── uvicorn
 │   ├── include
 │   │   ├── python3.13
 │   │   └── site
@@ -251,17 +289,81 @@
 │   ├── lib
 │   │   └── python3.13
 │   │       └── site-packages
-│   └── pyvenv.cfg
+│   ├── pyvenv.cfg
+│   └── share
+│       └── man
+│           └── man1
 ├── voice_module
 │   └── learningfriend_clean
+│       ├── =0.10.0
+│       ├── =0.12.0
+│       ├── =0.19.0
+│       ├── =0.2.1
+│       ├── =0.3.0
+│       ├── =0.7.0
+│       ├── =0.8.1
+│       ├── =1.0.0
+│       ├── =1.10.0
+│       ├── =1.24.0
+│       ├── =1.9.0
+│       ├── =2.0.0
+│       ├── =2.0.10
+│       ├── =2.3.0
+│       ├── =2.31.0
+│       ├── =2.4.0
+│       ├── =4.65.0
+│       ├── =6.0
+│       ├── FunASR
+│       │   ├── Acknowledge.md
+│       │   ├── Contribution.md
+│       │   ├── LICENSE
+│       │   ├── MODEL_LICENSE
+│       │   ├── README.md
+│       │   ├── README_zh.md
+│       │   ├── SECURITY.md
+│       │   ├── benchmarks
+│       │   ├── data
+│       │   ├── docs
+│       │   ├── examples
+│       │   ├── fun_text_processing
+│       │   ├── funasr
+│       │   ├── model_zoo
+│       │   ├── runtime
+│       │   ├── setup.py
+│       │   ├── tests
+│       │   └── web-pages
 │       ├── config
 │       │   ├── __init__.py
-│       │   ├── __pycache__
 │       │   ├── config.yaml
 │       │   ├── config.yaml.example
 │       │   └── joint
+│       ├── data
+│       │   ├── audio_input
+│       │   ├── audio_output
+│       │   └── logs
 │       ├── example_simple.py
+│       ├── index-tts
+│       │   ├── DISCLAIMER
+│       │   ├── LICENSE
+│       │   ├── LICENSE_ZH.txt
+│       │   ├── MANIFEST.in
+│       │   ├── README.md
+│       │   ├── archive
+│       │   ├── assets
+│       │   ├── checkpoints
+│       │   ├── docs
+│       │   ├── examples
+│       │   ├── indextts
+│       │   ├── pyproject.toml
+│       │   ├── tests
+│       │   ├── tools
+│       │   ├── uv.lock
+│       │   └── webui.py
 │       ├── main.py
+│       ├── models
+│       │   ├── EmotiVoice
+│       │   ├── funasr
+│       │   └── indextts2
 │       ├── requirements.txt
 │       ├── scripts
 │       │   ├── NETWORK_GUIDE.md
@@ -288,7 +390,6 @@
 │       │   └── 项目整合总结.md
 │       ├── src
 │       │   ├── __init__.py
-│       │   ├── __pycache__
 │       │   ├── asr
 │       │   ├── llm
 │       │   ├── pipeline

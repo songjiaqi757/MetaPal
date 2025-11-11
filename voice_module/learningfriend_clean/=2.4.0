@@ -1,0 +1,111 @@
+Requirement already satisfied: pyyaml in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (6.0.3)
+Requirement already satisfied: numpy in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (2.3.4)
+Requirement already satisfied: torch in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (2.9.0)
+Requirement already satisfied: torchaudio in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (2.9.0)
+Requirement already satisfied: modelscope in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (1.31.0)
+Requirement already satisfied: openai in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (2.7.2)
+Requirement already satisfied: requests in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (2.32.5)
+Requirement already satisfied: scipy in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (1.16.3)
+Requirement already satisfied: librosa in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (0.11.0)
+Requirement already satisfied: soundfile in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (0.13.1)
+Collecting huggingface-hub
+  Downloading huggingface_hub-1.1.2-py3-none-any.whl.metadata (13 kB)
+Collecting webrtcvad
+  Downloading webrtcvad-2.0.10.tar.gz (66 kB)
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Requirement already satisfied: tqdm in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (4.67.1)
+Collecting loguru
+  Downloading loguru-0.7.3-py3-none-any.whl.metadata (22 kB)
+Collecting transformers==4.52.1
+  Downloading transformers-4.52.1-py3-none-any.whl.metadata (38 kB)
+Requirement already satisfied: omegaconf in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (2.3.0)
+Collecting safetensors
+  Downloading safetensors-0.6.2-cp38-abi3-macosx_11_0_arm64.whl.metadata (4.1 kB)
+Requirement already satisfied: sentencepiece in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (0.2.1)
+Collecting einops
+  Downloading einops-0.8.1-py3-none-any.whl.metadata (13 kB)
+Collecting accelerate
+  Downloading accelerate-1.11.0-py3-none-any.whl.metadata (19 kB)
+Requirement already satisfied: addict in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (2.4.0)
+Requirement already satisfied: filelock in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from transformers==4.52.1) (3.20.0)
+Collecting huggingface-hub
+  Downloading huggingface_hub-0.36.0-py3-none-any.whl.metadata (14 kB)
+Requirement already satisfied: packaging>=20.0 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from transformers==4.52.1) (25.0)
+Collecting regex!=2019.12.17 (from transformers==4.52.1)
+  Downloading regex-2025.11.3-cp313-cp313-macosx_11_0_arm64.whl.metadata (40 kB)
+Collecting tokenizers<0.22,>=0.21 (from transformers==4.52.1)
+  Downloading tokenizers-0.21.4-cp39-abi3-macosx_11_0_arm64.whl.metadata (6.7 kB)
+Requirement already satisfied: fsspec>=2023.5.0 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from huggingface-hub) (2025.10.0)
+Requirement already satisfied: typing-extensions>=3.7.4.3 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from huggingface-hub) (4.15.0)
+Collecting hf-xet<2.0.0,>=1.1.3 (from huggingface-hub)
+  Downloading hf_xet-1.2.0-cp37-abi3-macosx_11_0_arm64.whl.metadata (4.9 kB)
+Requirement already satisfied: setuptools in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from torch) (80.9.0)
+Requirement already satisfied: sympy>=1.13.3 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from torch) (1.14.0)
+Requirement already satisfied: networkx>=2.5.1 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from torch) (3.5)
+Requirement already satisfied: jinja2 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from torch) (3.1.6)
+Requirement already satisfied: urllib3>=1.26 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from modelscope) (2.5.0)
+Requirement already satisfied: anyio<5,>=3.5.0 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from openai) (4.11.0)
+Requirement already satisfied: distro<2,>=1.7.0 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from openai) (1.9.0)
+Requirement already satisfied: httpx<1,>=0.23.0 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from openai) (0.28.1)
+Requirement already satisfied: jiter<1,>=0.10.0 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from openai) (0.12.0)
+Requirement already satisfied: pydantic<3,>=1.9.0 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from openai) (2.12.4)
+Requirement already satisfied: sniffio in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from openai) (1.3.1)
+Requirement already satisfied: idna>=2.8 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from anyio<5,>=3.5.0->openai) (3.11)
+Requirement already satisfied: certifi in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from httpx<1,>=0.23.0->openai) (2025.10.5)
+Requirement already satisfied: httpcore==1.* in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from httpx<1,>=0.23.0->openai) (1.0.9)
+Requirement already satisfied: h11>=0.16 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from httpcore==1.*->httpx<1,>=0.23.0->openai) (0.16.0)
+Requirement already satisfied: annotated-types>=0.6.0 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from pydantic<3,>=1.9.0->openai) (0.7.0)
+Requirement already satisfied: pydantic-core==2.41.5 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from pydantic<3,>=1.9.0->openai) (2.41.5)
+Requirement already satisfied: typing-inspection>=0.4.2 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from pydantic<3,>=1.9.0->openai) (0.4.2)
+Requirement already satisfied: charset_normalizer<4,>=2 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from requests) (3.4.4)
+Requirement already satisfied: audioread>=2.1.9 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from librosa) (3.1.0)
+Requirement already satisfied: numba>=0.51.0 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from librosa) (0.62.1)
+Requirement already satisfied: scikit-learn>=1.1.0 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from librosa) (1.7.2)
+Requirement already satisfied: joblib>=1.0 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from librosa) (1.5.2)
+Requirement already satisfied: decorator>=4.3.0 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from librosa) (5.2.1)
+Requirement already satisfied: pooch>=1.1 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from librosa) (1.8.2)
+Requirement already satisfied: soxr>=0.3.2 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from librosa) (1.0.0)
+Requirement already satisfied: lazy_loader>=0.1 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from librosa) (0.4)
+Requirement already satisfied: msgpack>=1.0 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from librosa) (1.1.2)
+Requirement already satisfied: standard-aifc in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from librosa) (3.13.0)
+Requirement already satisfied: standard-sunau in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from librosa) (3.13.0)
+Requirement already satisfied: cffi>=1.0 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from soundfile) (2.0.0)
+Requirement already satisfied: antlr4-python3-runtime==4.9.* in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from omegaconf) (4.9.3)
+Collecting psutil (from accelerate)
+  Downloading psutil-7.1.3-cp36-abi3-macosx_11_0_arm64.whl.metadata (23 kB)
+Requirement already satisfied: pycparser in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from cffi>=1.0->soundfile) (2.23)
+Requirement already satisfied: llvmlite<0.46,>=0.45.0dev0 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from numba>=0.51.0->librosa) (0.45.1)
+Requirement already satisfied: platformdirs>=2.5.0 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from pooch>=1.1->librosa) (4.5.0)
+Requirement already satisfied: threadpoolctl>=3.1.0 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from scikit-learn>=1.1.0->librosa) (3.6.0)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from sympy>=1.13.3->torch) (1.3.0)
+Requirement already satisfied: MarkupSafe>=2.0 in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from jinja2->torch) (3.0.3)
+Requirement already satisfied: standard-chunk in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from standard-aifc->librosa) (3.13.0)
+Requirement already satisfied: audioop-lts in /Users/shaohui/Desktop/Hiecho/venv/lib/python3.13/site-packages (from standard-aifc->librosa) (0.2.2)
+Downloading transformers-4.52.1-py3-none-any.whl (10.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.5/10.5 MB 2.9 MB/s  0:00:03
+Downloading huggingface_hub-0.36.0-py3-none-any.whl (566 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 566.1/566.1 kB 6.2 MB/s  0:00:00
+Downloading hf_xet-1.2.0-cp37-abi3-macosx_11_0_arm64.whl (2.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.7/2.7 MB 5.8 MB/s  0:00:00
+Downloading tokenizers-0.21.4-cp39-abi3-macosx_11_0_arm64.whl (2.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.7/2.7 MB 3.5 MB/s  0:00:00
+Downloading loguru-0.7.3-py3-none-any.whl (61 kB)
+Downloading safetensors-0.6.2-cp38-abi3-macosx_11_0_arm64.whl (432 kB)
+Downloading einops-0.8.1-py3-none-any.whl (64 kB)
+Downloading accelerate-1.11.0-py3-none-any.whl (375 kB)
+Downloading regex-2025.11.3-cp313-cp313-macosx_11_0_arm64.whl (288 kB)
+Downloading psutil-7.1.3-cp36-abi3-macosx_11_0_arm64.whl (239 kB)
+Building wheels for collected packages: webrtcvad
+  Building wheel for webrtcvad (pyproject.toml): started
+  Building wheel for webrtcvad (pyproject.toml): finished with status 'done'
+  Created wheel for webrtcvad: filename=webrtcvad-2.0.10-cp313-cp313-macosx_11_0_arm64.whl size=27392 sha256=934351e28b92c9a10ffdb99ce1e5ee64cfe1542d8aa73d0c4ae899b43f6598ae
+  Stored in directory: /Users/shaohui/Library/Caches/pip/wheels/ef/d5/8c/4527373803038c9fd42e340c01e3410a29f1da6f234e8707fc
+Successfully built webrtcvad
+Installing collected packages: webrtcvad, safetensors, regex, psutil, loguru, hf-xet, einops, huggingface-hub, tokenizers, accelerate, transformers
+
+Successfully installed accelerate-1.11.0 einops-0.8.1 hf-xet-1.2.0 huggingface-hub-0.36.0 loguru-0.7.3 psutil-7.1.3 regex-2025.11.3 safetensors-0.6.2 tokenizers-0.21.4 transformers-4.52.1 webrtcvad-2.0.10

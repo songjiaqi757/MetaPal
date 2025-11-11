@@ -5,7 +5,10 @@
     "python.languageServer": "Pylance",
     "python.analysis.autoImportCompletions": true,
     "python.analysis.typeCheckingMode": "basic",
-    "python.analysis.extraPaths": ["./"],
+    "python.analysis.extraPaths": [
+        "./",
+        "./voice_module/learningfriend_clean"
+    ],
     "[python]": {
         "editor.defaultFormatter": "ms-python.black-formatter",
         "editor.formatOnSave": true,
