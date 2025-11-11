@@ -1,8 +1,9 @@
 # 项目结构
 
 ```
-├── 2025-11-12 00-51-12.mov
+├──  数字学伴MVP.mov
 ├── Hiecho.png
+├── PROJECT_STRUCTURE.md
 ├── chat
 │   ├── __init__.py
 │   ├── admin.py
@@ -89,15 +90,18 @@
 │   └── audio
 │       ├── tts_0e1b730ef7296b1fd45a0b54a196dd29.mp3
 │       ├── tts_1504141ba0257d2ed5cf9247bf16d513.mp3
+│       ├── tts_1b0a3244f2294f52d2ead49720ad427a.mp3
 │       ├── tts_30e82bda9cba9f2ccaba001d201cf619.mp3
 │       ├── tts_46ff49c469d922f54f7c7e65034d8031.mp3
 │       ├── tts_525b173e60bb8518e44eb75b4604998b.mp3
 │       ├── tts_53eb0be4caf8261a2cc45265dbcece37.mp3
 │       ├── tts_566ee6ae1c7b797e4e26d2e60df3ff13.mp3
+│       ├── tts_76f734a682d5d1d249874afda9143425.mp3
 │       ├── tts_81dfe951f914d04c15ca819d88312f97.mp3
 │       ├── tts_84316cab61267c7c81414aa9555fcb40.mp3
 │       ├── tts_944b74d684f3961d57d9b30f14395485.mp3
 │       ├── tts_977afe4f3dcf14a2d866433a1c1e0993.mp3
+│       ├── tts_a02021a98f6789cf417e673ba11588db.mp3
 │       ├── tts_a4e58d171a379eccca576c0d464d6c42.mp3
 │       ├── tts_b15c4ff493dbde6f7a6c4cc91c3799b2.mp3
 │       ├── tts_b5a178c66cf168890d65505ee1c248dc.mp3
@@ -218,188 +222,98 @@
 │       ├── login.html
 │       ├── logout.html
 │       └── register.html
-├── venv
-│   ├── CHANGES.rst
-│   ├── README.rst
-│   ├── bin
-│   │   ├── Activate.ps1
-│   │   ├── accelerate
-│   │   ├── accelerate-config
-│   │   ├── accelerate-estimate-memory
-│   │   ├── accelerate-launch
-│   │   ├── accelerate-merge-weights
-│   │   ├── activate
-│   │   ├── activate.csh
-│   │   ├── activate.fish
-│   │   ├── black
-│   │   ├── blackd
-│   │   ├── distro
-│   │   ├── django-admin
-│   │   ├── edge-playback
-│   │   ├── edge-tts
-│   │   ├── f2py
-│   │   ├── fastapi
-│   │   ├── flake8
-│   │   ├── funasr
-│   │   ├── funasr-export
-│   │   ├── funasr-jsonl2scp
-│   │   ├── funasr-scp2jsonl
-│   │   ├── funasr-sensevoice2jsonl
-│   │   ├── funasr-train
-│   │   ├── gtts-cli
-│   │   ├── hf
-│   │   ├── httpx
-│   │   ├── huggingface-cli
-│   │   ├── isympy
-│   │   ├── jp.py
-│   │   ├── jsonl2scp
-│   │   ├── modelscope
-│   │   ├── normalizer
-│   │   ├── numba
-│   │   ├── numpy-config
-│   │   ├── openai
-│   │   ├── pip
-│   │   ├── pip 2
-│   │   ├── pip3
-│   │   ├── pip3.13
-│   │   ├── py.test
-│   │   ├── pycodestyle
-│   │   ├── pyflakes
-│   │   ├── pygmentize
-│   │   ├── pygrun
-│   │   ├── pytest
-│   │   ├── python
-│   │   ├── python3
-│   │   ├── python3.13
-│   │   ├── scp2jsonl
-│   │   ├── sensevoice2jsonl
-│   │   ├── sqlformat
-│   │   ├── tabulate
-│   │   ├── tiny-agents
-│   │   ├── torchfrtrace
-│   │   ├── torchrun
-│   │   ├── tqdm
-│   │   ├── transformers
-│   │   ├── transformers-cli
-│   │   └── uvicorn
-│   ├── include
-│   │   ├── python3.13
-│   │   └── site
-│   │       └── python3.13
-│   ├── lib
-│   │   └── python3.13
-│   │       └── site-packages
-│   ├── pyvenv.cfg
-│   └── share
-│       └── man
-│           └── man1
-├── voice_module
-│   └── learningfriend_clean
-│       ├── =0.10.0
-│       ├── =0.12.0
-│       ├── =0.19.0
-│       ├── =0.2.1
-│       ├── =0.3.0
-│       ├── =0.7.0
-│       ├── =0.8.1
-│       ├── =1.0.0
-│       ├── =1.10.0
-│       ├── =1.24.0
-│       ├── =1.9.0
-│       ├── =2.0.0
-│       ├── =2.0.10
-│       ├── =2.3.0
-│       ├── =2.31.0
-│       ├── =2.4.0
-│       ├── =4.65.0
-│       ├── =6.0
-│       ├── FunASR
-│       │   ├── Acknowledge.md
-│       │   ├── Contribution.md
-│       │   ├── LICENSE
-│       │   ├── MODEL_LICENSE
-│       │   ├── README.md
-│       │   ├── README_zh.md
-│       │   ├── SECURITY.md
-│       │   ├── benchmarks
-│       │   ├── data
-│       │   ├── docs
-│       │   ├── examples
-│       │   ├── fun_text_processing
-│       │   ├── funasr
-│       │   ├── model_zoo
-│       │   ├── runtime
-│       │   ├── setup.py
-│       │   ├── tests
-│       │   └── web-pages
-│       ├── config
-│       │   ├── __init__.py
-│       │   ├── config.yaml
-│       │   ├── config.yaml.example
-│       │   └── joint
-│       ├── data
-│       │   ├── audio_input
-│       │   ├── audio_output
-│       │   └── logs
-│       ├── example_simple.py
-│       ├── index-tts
-│       │   ├── DISCLAIMER
-│       │   ├── LICENSE
-│       │   ├── LICENSE_ZH.txt
-│       │   ├── MANIFEST.in
-│       │   ├── README.md
-│       │   ├── archive
-│       │   ├── assets
-│       │   ├── checkpoints
-│       │   ├── docs
-│       │   ├── examples
-│       │   ├── indextts
-│       │   ├── pyproject.toml
-│       │   ├── tests
-│       │   ├── tools
-│       │   ├── uv.lock
-│       │   └── webui.py
-│       ├── main.py
-│       ├── models
-│       │   ├── EmotiVoice
-│       │   ├── funasr
-│       │   └── indextts2
-│       ├── requirements.txt
-│       ├── scripts
-│       │   ├── NETWORK_GUIDE.md
-│       │   ├── README.md
-│       │   ├── SETUP_SUMMARY.md
-│       │   ├── aggressive_cleanup.sh
-│       │   ├── benchmark_pipeline.py
-│       │   ├── cleanup_disk.sh
-│       │   ├── cleanup_duplicate_models.sh
-│       │   ├── download_huggingface_models.sh
-│       │   ├── download_indextts2_manual.py
-│       │   ├── download_indextts2_modelscope.py
-│       │   ├── download_models.sh
-│       │   ├── fix_modelscope_path.py
-│       │   ├── fix_modelscope_paths.py
-│       │   ├── install_autodl.sh
-│       │   ├── migrate_to_indextts_checkpoints.py
-│       │   ├── move_models_to_datadisk.sh
-│       │   ├── setup_complete.py
-│       │   ├── setup_complete.sh
-│       │   ├── setup_funasr.sh
-│       │   ├── setup_indextts2_official.py
-│       │   ├── sync_modelscope_to_huggingface.py
-│       │   └── 项目整合总结.md
-│       ├── src
-│       │   ├── __init__.py
-│       │   ├── asr
-│       │   ├── llm
-│       │   ├── pipeline
-│       │   └── tts
-│       ├── test_pipeline.py
-│       └── tests
-│           ├── __init__.py
-│           ├── test_asr.py
-│           ├── test_llm.py
-│           └── test_tts.py
-└── 数字学伴MVP.mov
+└── venv
+    ├── CHANGES.rst
+    ├── README.rst
+    ├── bin
+    │   ├── Activate.ps1
+    │   ├── accelerate
+    │   ├── accelerate-config
+    │   ├── accelerate-estimate-memory
+    │   ├── accelerate-launch
+    │   ├── accelerate-merge-weights
+    │   ├── activate
+    │   ├── activate.csh
+    │   ├── activate.fish
+    │   ├── black
+    │   ├── blackd
+    │   ├── csv2rdf
+    │   ├── csvw2datasette
+    │   ├── csvw2json
+    │   ├── csvw2markdown
+    │   ├── csvw2sqlite
+    │   ├── csvwdescribe
+    │   ├── csvwvalidate
+    │   ├── distro
+    │   ├── django-admin
+    │   ├── edge-playback
+    │   ├── edge-tts
+    │   ├── f2py
+    │   ├── fastapi
+    │   ├── flake8
+    │   ├── funasr
+    │   ├── funasr-export
+    │   ├── funasr-jsonl2scp
+    │   ├── funasr-scp2jsonl
+    │   ├── funasr-sensevoice2jsonl
+    │   ├── funasr-train
+    │   ├── gtts-cli
+    │   ├── hf
+    │   ├── httpx
+    │   ├── huggingface-cli
+    │   ├── isympy
+    │   ├── jp.py
+    │   ├── jsonl2scp
+    │   ├── jsonschema
+    │   ├── modelscope
+    │   ├── nltk
+    │   ├── normalizer
+    │   ├── num2words
+    │   ├── numba
+    │   ├── numpy-config
+    │   ├── openai
+    │   ├── phonemize
+    │   ├── pip
+    │   ├── pip 2
+    │   ├── pip3
+    │   ├── pip3.13
+    │   ├── py.test
+    │   ├── pybabel
+    │   ├── pycodestyle
+    │   ├── pyflakes
+    │   ├── pygmentize
+    │   ├── pygrun
+    │   ├── pypinyin
+    │   ├── pytest
+    │   ├── python
+    │   ├── python3
+    │   ├── python3.13
+    │   ├── rdf2dot
+    │   ├── rdfgraphisomorphism
+    │   ├── rdfpipe
+    │   ├── rdfs2dot
+    │   ├── scp2jsonl
+    │   ├── segments
+    │   ├── sensevoice2jsonl
+    │   ├── sqlformat
+    │   ├── tabulate
+    │   ├── tiny-agents
+    │   ├── torchfrtrace
+    │   ├── torchrun
+    │   ├── tqdm
+    │   ├── transformers
+    │   ├── transformers-cli
+    │   └── uvicorn
+    ├── include
+    │   ├── python3.13
+    │   └── site
+    │       └── python3.13
+    ├── lib
+    │   └── python3.13
+    │       └── site-packages
+    ├── pyvenv.cfg
+    └── share
+        └── man
+            └── man1
 
 ```
