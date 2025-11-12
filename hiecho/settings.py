@@ -7,7 +7,8 @@ SECRET_KEY = "django-insecure-hiecho-project-2024-mac-version"
 
 DEBUG = True
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "0.0.0.0"]
+# ALLOWED_HOSTS = ["localhost", "127.0.0.1", "0.0.0.0"]
+ALLOWED_HOSTS = ["*"]  # 开发阶段允许所有主机访问
 
 # ✅ 添加 CORS 支持
 INSTALLED_APPS = [
