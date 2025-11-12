@@ -1047,57 +1047,69 @@
                     this.showToast('启动失败: ' + error.message, 'error');
                 }
             }
-
-            async startRealCamera() {
-                try {
-                    const stream = await navigator.mediaDevices.getUserMedia({
-                        video: {
-                            width: { ideal: 640 },
-                            height: { ideal: 480 },
-                            facingMode: "user"
-                        },
-                        audio: {
-                            echoCancellation: true,
-                            noiseSuppression: true,
-                            autoGainControl: true
-                        }
-                    });
-                    
-                    const localVideoWrapper = document.getElementById('localVideoWrapper');
-                    
-                    // 隐藏占位符
-                    document.querySelectorAll('.video-placeholder').forEach(el => {
-                        el.style.display = 'none';
-                    });
-                    
-                    // 创建 video 元素
-                    const videoElement = document.createElement('video');
-                    videoElement.id = 'local-video';
-                    videoElement.autoplay = true;
-                    videoElement.playsinline = true;
-                    videoElement.muted = true;
-                    videoElement.style.width = '100%';
-                    videoElement.style.height = '100%';
-                    videoElement.style.objectFit = 'cover';
-                    videoElement.style.borderRadius = '8px';
-                    
-                    // 清空 wrapper 并添加 video 元素
-                    localVideoWrapper.innerHTML = '';
-                    localVideoWrapper.appendChild(videoElement);
-                    localVideoWrapper.classList.add('call-active');
-                    
-                    // 设置视频流并播放
-                    videoElement.srcObject = stream;
-                    await videoElement.play();
-                    
-                    this.localStream = stream;
-                    
-                } catch (error) {
-                    console.error('摄像头访问失败:', error);
-                    this.showToast('无法访问摄像头: ' + error.message, 'error');
-                    this.fallbackToSimulatedCamera();
-                }
+async startRealCamera() {
+    try {
+        // 🔥 新增：判断调用来源
+        const isVoiceCall = window.currentCallMode === 'voice';
+        
+        const constraints = isVoiceCall ? {
+            // 语音通话：只请求音频
+            audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true
             }
+        } : {
+            // 视频通话：请求视频+音频
+            video: {
+                width: { ideal: 640 },
+                height: { ideal: 480 },
+                facingMode: "user"
+            },
+            audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true
+            }
+        };
+        
+        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        
+        const localVideoWrapper = document.getElementById('localVideoWrapper');
+        
+        // 隐藏占位符
+        document.querySelectorAll('.video-placeholder').forEach(el => {
+            el.style.display = 'none';
+        });
+        
+        // 创建 video 元素
+        const videoElement = document.createElement('video');
+        videoElement.id = 'local-video';
+        videoElement.autoplay = true;
+        videoElement.playsinline = true;
+        videoElement.muted = true;
+        videoElement.style.width = '100%';
+        videoElement.style.height = '100%';
+        videoElement.style.objectFit = 'cover';
+        videoElement.style.borderRadius = '8px';
+        
+        // 清空 wrapper 并添加 video 元素
+        localVideoWrapper.innerHTML = '';
+        localVideoWrapper.appendChild(videoElement);
+        localVideoWrapper.classList.add('call-active');
+        
+        // 设置视频流并播放
+        videoElement.srcObject = stream;
+        await videoElement.play();
+        
+        this.localStream = stream;
+        
+    } catch (error) {
+        console.error('摄像头访问失败:', error);
+        this.showToast('无法访问摄像头: ' + error.message, 'error');
+        this.fallbackToSimulatedCamera();
+    }
+}
 
             initialize3DBeauty() {
                 console.log('初始化3D数字美女...');
@@ -1763,14 +1775,19 @@
             digitalHumanCall.endCall();
         }
 
-        // 为兼容性保留的别名
-        function startDigitalHumanVideoCall() {
-            digitalHumanCall.startVideoCall();
-        }
+  // 语音通话启动函数
+function startDigitalHumanVoiceCall() {
+    window.currentCallMode = 'voice';
+    console.log('🎤 设置语音模式:', window.currentCallMode);
+    digitalHumanCall.startVideoCall();
+}
 
-        function startDigitalHumanVoiceCall() {
-            digitalHumanCall.startVoiceCall();
-        }
+// 视频通话启动函数  
+function startDigitalHumanVideoCall() {
+    window.currentCallMode = 'video';
+    console.log('🎥 设置视频模式:', window.currentCallMode);
+    digitalHumanCall.startVideoCall();
+}
 
         function endDigitalHumanCall() {
             digitalHumanCall.endCall();
@@ -2592,29 +2609,7 @@
         // 暂时让语音通话使用视频通话的功能
         // 下次再优化为纯语音模式
 
-        document.addEventListener('DOMContentLoaded', function() {
-            const voiceBtn = document.querySelector('.voice-call-btn');
-            if (voiceBtn) {
-                voiceBtn.onclick = function() {
-                    console.log('🎤 语音通话 - 临时使用视频通话功能');
-                    
-                    // 显示友好提示
-                    if (window.digitalHumanCall && !window.digitalHumanCall.isInCall) {
-                        alert('🎤 语音通话模式\n\n将为您启动视频通话功能，您可以选择关闭摄像头或直接进行语音对话。');
-                    }
-                    
-                    // 直接调用视频通话
-                    if (window.startDigitalHumanVideoCall) {
-                        window.startDigitalHumanVideoCall();
-                    } else {
-                        console.error('视频通话功能不可用');
-                        alert('系统功能暂不可用，请刷新页面重试');
-                    }
-                };
-            }
-        });
 
-        console.log('✅ 语音通话临时方案已启用');
     </script> 
 </body>
 </html>
