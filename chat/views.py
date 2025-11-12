@@ -13,6 +13,13 @@ from .models import Conversation, Message, VoiceSettings
 from .services.voice_service import VoiceService
 from .services.digital_human import DigitalHumanService
 from django.shortcuts import render, redirect, get_object_or_404
+import os
+import zhipuai
+from django.conf import settings
+from django.conf import settings
+
+api_key = settings.ZHIPU_API_KEY
+
 
 # 添加类型导入来解决Pylance错误
 from typing import List, Optional, Any
@@ -257,90 +264,37 @@ def create_new_chat(request):
         return JsonResponse({"success": False, "error": str(e)})
 
 
+import zhipuai
+from django.conf import settings
+
+
 def get_enhanced_ai_response(user_message):
-    """增强版AI回复逻辑"""
-    user_message_lower = user_message.lower()
+    """用智谱 AI 大模型生成回复"""
+    try:
+        # 初始化
+        client = zhipuai.ZhipuAI(api_key=settings.ZHIPU_API_KEY)
 
-    # 定义丰富的回复库
-    response_patterns = {
-        "greeting": [
-            "👋 您好！我是数字学伴智能助手，很高兴为您服务！",
-            "😊 您好！有什么我可以帮助您的吗？",
-            "🤖 您好！我是您的AI助手，随时为您提供帮助。",
-        ],
-        "thanks": [
-            "🙏 不客气！很高兴能帮助您。",
-            "😄 这是我的荣幸！有任何问题随时问我。",
-            "👍 不用谢！继续为您服务是我的快乐。",
-        ],
-        "name": [
-            "🤖 我是数字学伴智能助手，您可以叫我小E！",
-            "🎯 我是专为帮助您而设计的数字学伴助手。",
-            "💫 我是数字学伴，您的智能学习伙伴！",
-        ],
-        "time": [
-            f"🕒 现在是 {datetime.now().strftime('%Y年%m月%d日 %H:%M:%S')}",
-            f"📅 当前时间是 {datetime.now().strftime('%H:%M:%S')}，日期是 {datetime.now().strftime('%Y年%m月%d日')}",
-            f"⏰ 现在是 {datetime.now().strftime('%H点%M分%S秒')}",
-        ],
-        "weather": [
-            "🌤️ 我目前无法获取实时天气，但建议您查看专业天气应用。",
-            "📱 天气查询功能正在开发中，敬请期待！",
-            "🔮 虽然我不能查天气，但我可以陪您聊天解闷！",
-        ],
-        "function": [
-            "🎯 我目前支持：\n• 智能文字对话\n• 语音回复生成\n• 多轮对话记忆\n• 会话管理\n\n更多功能开发中！",
-            "🚀 当前功能：\n• 问答对话\n• 语音合成\n• 历史记录\n\n未来会加入：图像识别、文件处理等！",
-            "💡 我是基础版数字学伴，已具备核心对话能力，更多高级功能即将上线！",
-        ],
-        "joke": [
-            "😄 为什么程序员总是分不清万圣节和圣诞节？\n因为 Oct 31 == Dec 25！",
-            "🤣 我最近在学习人类幽默，但这个笑话怎么样：\n为什么AI不需要喝水？\n因为它们只喝数据！",
-            "🎭 尝试讲个笑话：\n如果AI有感情，那最伤人的话可能是：'你的算法需要优化'",
-        ],
-        "help": [
-            "💬 您可以问我：\n• 日常问题\n• 学习知识\n• 聊天解闷\n• 时间查询\n• 功能说明\n\n试试看吧！",
-            "🔍 我能帮您：\n• 回答问题\n• 提供信息\n• 聊天陪伴\n• 语音对话\n\n有什么具体想了解的吗？",
-            "📚 使用提示：\n• 直接提问获取答案\n• 点击麦克风尝试语音\n• 查看历史对话记录\n• 创建新对话主题",
-        ],
-    }
+        # 调用智谱 AI Chat接口
+        response = client.chat.completions.create(
+            model="glm-4",  # 可换成 "glm-4-air" 更快但稍微弱一点
+            messages=[
+                {
+                    "role": "system",
+                    "content": "你是一个友好、幽默的数字学伴AI助手，用温暖亲切的口吻回答我的问题。",
+                },
+                {"role": "user", "content": user_message},
+            ],
+            temperature=0.8,
+            top_p=0.9,
+        )
 
-    # 关键词匹配
-    if any(
-        word in user_message_lower for word in ["你好", "您好", "hello", "hi", "嗨"]
-    ):
-        return random.choice(response_patterns["greeting"])
-    elif any(word in user_message_lower for word in ["谢谢", "感谢", "thank"]):
-        return random.choice(response_patterns["thanks"])
-    elif any(word in user_message_lower for word in ["叫什么", "名字", "谁", "你是谁"]):
-        return random.choice(response_patterns["name"])
-    elif any(word in user_message_lower for word in ["时间", "几点", "现在"]):
-        return random.choice(response_patterns["time"])
-    elif any(word in user_message_lower for word in ["天气", "下雨", "温度"]):
-        return random.choice(response_patterns["weather"])
-    elif any(word in user_message_lower for word in ["功能", "能做", "会什么", "能力"]):
-        return random.choice(response_patterns["function"])
-    elif any(word in user_message_lower for word in ["笑话", "搞笑", "幽默"]):
-        return random.choice(response_patterns["joke"])
-    elif any(word in user_message_lower for word in ["帮助", "怎么用", "使用"]):
-        return random.choice(response_patterns["help"])
-    elif any(word in user_message_lower for word in ["python", "编程", "代码"]):
-        return "🐍 Python是个很棒的编程语言！我正在用Django框架运行呢。您想了解Python的什么方面？"
-    elif any(word in user_message_lower for word in ["django", "框架"]):
-        return "🚀 Django是优秀的Python Web框架！我现在就在Django上运行。它提供了强大的ORM和模板系统。"
-    elif any(word in user_message_lower for word in ["语音", "声音", "说话"]):
-        return "🎵 语音功能已启用！我的回复会自动转换为语音播放。您也可以点击消息旁边的播放按钮重复收听。"
+        # 正确取结果
+        ai_reply = response.choices[0].message.content
+        return ai_reply
 
-    # 默认回复 - 更丰富的回应
-    default_responses = [
-        f'🤔 您问的是："{user_message}"\n\n这是一个有趣的话题！虽然我还在学习中，但我会尽力为您提供有用的信息。',
-        f'💭 关于"{user_message}"，我目前的理解还有限，但很愿意和您一起探讨这个话题。',
-        f'🔍 您提到了"{user_message}"，这是我正在学习的内容。您能再多告诉我一些相关的信息吗？',
-        f'📖 "{user_message}" - 这个话题很有意思！我正在不断学习更新知识库。',
-        f'🎯 收到您的问题："{user_message}"\n我会认真思考并给您回复，请稍等片刻...',
-    ]
-
-    return random.choice(default_responses)
+    except Exception as e:
+        print(f"❌ 智谱AI调用失败: {e}")
+        return "抱歉，我暂时无法获取信息，请稍后再试。"
 
 
 # ==================== 数字人视频通话功能 ====================
