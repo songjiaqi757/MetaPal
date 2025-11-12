@@ -1510,7 +1510,7 @@ async playDigitalHumanResponse(text, audioUrl, audioDuration = 5) {
                 console.log('✅ speak方法调用成功');
 
                 // 等待真实语音时长
-                await new Promise(resolve => setTimeout(resolve, audioDuration * 1000));
+                await new Promise(resolve => setTimeout(resolve, audioDuration * 1000 +1000));
                 return;
             } else {
                 console.warn('❌ 未找到数字人模型或speak方法');
@@ -1750,7 +1750,7 @@ async playDigitalHumanResponseWithLipSync(text, audioUrl) {
                         speechSynthesis.cancel();
                         resolve(false);
                     }
-                }, 10000);
+                }, 1000000);
                 
             } else {
                 console.log('❌ 浏览器不支持TTS');
@@ -1894,7 +1894,7 @@ async playDigitalHumanResponseWithLipSync(text, audioUrl) {
         if (toast.parentNode) {
             toast.parentNode.removeChild(toast);
         }
-    }, durationSeconds * 1000); // 用动态秒数
+    }, durationSeconds * 1000+1000); // 用动态秒数
 }
 
 }
