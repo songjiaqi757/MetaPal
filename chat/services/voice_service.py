@@ -1,9 +1,10 @@
 import os
 import uuid
 import hashlib
-from django.conf import settings
 import asyncio
 import edge_tts
+from django.conf import settings
+from mutagen.mp3 import MP3  # 用于获取MP3时长
 
 
 class VoiceService:
@@ -14,9 +15,12 @@ class VoiceService:
         print(f"语音服务初始化，音频目录: {self.audio_base_path}")
 
     def text_to_speech(self, text, user):
-        """文本转语音 - 极速优化版"""
+        """
+        文本转语音 - 返回 (audio_url, audio_duration)
+        audio_duration 单位：秒
+        """
         try:
-            # 限制文本长度
+            # 限制文本最大长度（防止TTS崩溃）
             if len(text) > 200:
                 text = text[:200] + "..."
 
@@ -27,47 +31,49 @@ class VoiceService:
             # 检查内存缓存
             if cache_key in self.audio_cache:
                 cached_url = self.audio_cache[cache_key]
-                if os.path.exists(
-                    cached_url.replace("/media/audio/", self.audio_base_path + "/")
-                ):
+                cached_path = cached_url.replace(
+                    "/media/audio/", self.audio_base_path + "/"
+                )
+                if os.path.exists(cached_path):
                     print(f"✅ 使用内存缓存: {text[:30]}...")
-                    return cached_url
+                    duration = self._get_audio_duration(cached_path)
+                    return cached_url, duration
 
             # 检查磁盘缓存
             filename = f"tts_{text_hash}.mp3"
             filepath = os.path.join(self.audio_base_path, filename)
-
             if os.path.exists(filepath) and os.path.getsize(filepath) > 100:
                 audio_url = f"/media/audio/{filename}"
                 self.audio_cache[cache_key] = audio_url
                 print(f"✅ 使用磁盘缓存: {text[:30]}...")
-                return audio_url
+                duration = self._get_audio_duration(filepath)
+                return audio_url, duration
 
+            # 生成新语音
             print(f"🔊 生成新语音: {text[:50]}...")
-
-            # 直接使用 Edge TTS（最快方案）
             audio_url = self._edge_tts_fast(text, filepath)
             if audio_url:
                 self.audio_cache[cache_key] = audio_url
-                return audio_url
+                duration = self._get_audio_duration(filepath)
+                return audio_url, duration
 
-            # 如果 Edge TTS 失败，直接返回浏览器 TTS 标记
+            # Edge TTS 失败则使用浏览器 TTS
             print("🔊 使用浏览器TTS备用方案")
-            return "browser_tts"
+            return "browser_tts", 0.0
 
         except Exception as e:
             print(f"🎵 语音生成异常: {str(e)}")
-            return "browser_tts"
+            return "browser_tts", 0.0
 
     def _edge_tts_fast(self, text, filepath):
         """快速 Edge TTS 实现"""
         try:
-            # 使用同步方式调用异步函数
+
             async def generate_audio():
                 communicate = edge_tts.Communicate(text, "zh-CN-XiaoxiaoNeural")
                 await communicate.save(filepath)
 
-            # 直接运行异步函数
+            # 运行异步生成
             asyncio.run(generate_audio())
 
             if os.path.exists(filepath) and os.path.getsize(filepath) > 100:
@@ -80,3 +86,12 @@ class VoiceService:
         except Exception as e:
             print(f"❌ Edge TTS 失败: {e}")
             return None
+
+    def _get_audio_duration(self, filepath):
+        """获取音频文件时长（秒）"""
+        try:
+            audio = MP3(filepath)
+            return round(audio.info.length, 2)  # 保留两位小数
+        except Exception as e:
+            print(f"❌ 获取音频时长失败: {e}")
+            return 0.0

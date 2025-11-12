@@ -1342,42 +1342,43 @@
         this.update3DBeautyState('listening', '语音识别已启动');
     }
 
-    async sendVoiceMessageToDigitalHuman(message) {
-        if (!message.trim()) return;
-        
-        try {
-            this.update3DBeautyState('thinking', '思考中...');
-            
-            const response = await fetch('/chat/digital_human/video_response/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': this.getCsrfToken()
-                },
-                body: JSON.stringify({
-                    message: message,
-                    session_id: this.currentSessionId,
-                    conversation_id: this.currentConversationId
-                })
-            });
+ async sendVoiceMessageToDigitalHuman(message) {
+    if (!message.trim()) return;
 
-            const data = await response.json();
-            
-            if (data.success) {
-                // 播放数字人的语音回复
-                await this.playDigitalHumanResponse(data.response, data.audio_url);
-                
-                this.showToast('3D助手已回复', 'success');
-            } else {
-                throw new Error(data.error || '回复失败');
-            }
-            
-        } catch (error) {
-            console.error('发送语音消息失败:', error);
-            this.showToast('发送失败: ' + error.message, 'error');
-            this.update3DBeautyState('listening', '倾听中...');
+    try {
+        this.update3DBeautyState('thinking', '思考中...');
+
+        const response = await fetch('/chat/digital_human/video_response/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': this.getCsrfToken()
+            },
+            body: JSON.stringify({
+                message: message,
+                session_id: this.currentSessionId,
+                conversation_id: this.currentConversationId
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            // 播放数字人的语音回复，并等待真实时长
+            await this.playDigitalHumanResponse(data.response, data.audio_url, data.audio_duration);
+
+            // 只有语音播完才提示“已回复”
+            this.showToast('3D助手已回复', 'success');
+        } else {
+            throw new Error(data.error || '回复失败');
         }
+
+    } catch (error) {
+        console.error('发送语音消息失败:', error);
+        this.showToast('发送失败: ' + error.message, 'error');
+        this.update3DBeautyState('listening', '倾听中...');
     }
+}
 
 
 
@@ -1484,21 +1485,21 @@ async driveDigitalHumanAudio(audioUrl) {
 // ==================== 新增数字人驱动方法 - 不修改原有代码 ====================
 
 // 在 DigitalHumanVideoCall 类中添加以下方法：
-async playDigitalHumanResponse(text, audioUrl) {
-    console.log('🔊 播放数字人回复:', { text, audioUrl });
-    
+async playDigitalHumanResponse(text, audioUrl, audioDuration = 5) {
+    console.log('🔊 播放数字人回复:', { text, audioUrl, audioDuration });
+
     this.updateCallStatus(`3D助手: ${text}`);
     this.update3DBeautyState('speaking', '回复中...');
-    
+
     try {
         if (audioUrl && audioUrl !== "browser_tts") {
             const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
-            
+
             console.log('🎵 数字人播放音频:', fullAudioUrl);
-            
+
             const model = this.findDigitalHumanModel();
             console.log('👤 找到模型:', model);
-            
+
             if (model && typeof model.speak === 'function') {
                 model.speak(fullAudioUrl, {
                     volume: 1,
@@ -1507,17 +1508,18 @@ async playDigitalHumanResponse(text, audioUrl) {
                     crossOrigin: "anonymous"
                 });
                 console.log('✅ speak方法调用成功');
-                
-                await new Promise(resolve => setTimeout(resolve, 5000));
+
+                // 等待真实语音时长
+                await new Promise(resolve => setTimeout(resolve, audioDuration * 1000));
                 return;
             } else {
                 console.warn('❌ 未找到数字人模型或speak方法');
             }
         }
-        
+
         console.log('🔊 使用浏览器TTS备用方案');
         await this.fallbackToBrowserTTS(text);
-        
+
     } catch (error) {
         console.error('🎵 播放失败:', error);
         await this.fallbackToBrowserTTS(text);
@@ -1526,6 +1528,9 @@ async playDigitalHumanResponse(text, audioUrl) {
         this.updateCallStatus('请继续说话...');
     }
 }
+
+
+
 
 findDigitalHumanModel() {
     try {
@@ -1868,29 +1873,30 @@ async playDigitalHumanResponseWithLipSync(text, audioUrl) {
         return csrfToken ? csrfToken.value : '';
     }
 
-    showToast(message, type = 'info') {
-        const toast = document.createElement('div');
-        toast.textContent = message;
-        toast.style.cssText = `
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            padding: 12px 20px;
-            background: ${type === 'error' ? '#dc3545' : type === 'warning' ? '#ffc107' : type === 'success' ? '#28a745' : '#007bff'};
-            color: white;
-            border-radius: 8px;
-            z-index: 1000;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        `;
-        
-        document.body.appendChild(toast);
-        
-        setTimeout(() => {
-            if (toast.parentNode) {
-                toast.parentNode.removeChild(toast);
-            }
-        }, 3000);
-    }
+  showToast(message, type = 'info', durationSeconds = 3) {
+    const toast = document.createElement('div');
+    toast.textContent = message;
+    toast.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 12px 20px;
+        background: ${type === 'error' ? '#dc3545' : type === 'warning' ? '#ffc107' : type === 'success' ? '#28a745' : '#007bff'};
+        color: white;
+        border-radius: 8px;
+        z-index: 1000;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    `;
+    
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        if (toast.parentNode) {
+            toast.parentNode.removeChild(toast);
+        }
+    }, durationSeconds * 1000); // 用动态秒数
+}
+
 }
         // 全局数字人视频通话实例
         const digitalHumanCall = new DigitalHumanVideoCall();
@@ -2562,30 +2568,7 @@ updateConversationList(conversationId, message) {
     });
 }
             
-            showToast(message, type = 'info') {
-                const toast = document.createElement('div');
-                toast.textContent = message;
-                toast.style.cssText = `
-                    position: fixed;
-                    top: 20px;
-                    right: 20px;
-                    padding: 12px 20px;
-                    background: ${type === 'error' ? '#dc3545' : type === 'warning' ? '#ffc107' : type === 'success' ? '#28a745' : '#007bff'};
-                    color: white;
-                    border-radius: 8px;
-                    z-index: 1000;
-                    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-                `;
-                
-                document.body.appendChild(toast);
-                
-                setTimeout(() => {
-                    if (toast.parentNode) {
-                        toast.parentNode.removeChild(toast);
-                    }
-                }, 3000);
-            }
-            
+      
             getCsrfToken() {
                 const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
                 return csrfToken ? csrfToken.value : '';
