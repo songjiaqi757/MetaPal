@@ -1004,6 +1004,8 @@
                 this.digitalHumanApp = null;
                 this.digitalHumanModel = null;
                 this.isDigitalHumanReady = false;
+
+                this.isSpeaking = false; // 🔥 新增：标记是否正在播报
             }
 
             async startVideoCall() {
@@ -1185,6 +1187,8 @@ async startRealCamera() {
                 };
 
                 this.recognition.onresult = (event) => {
+                      // 🔥 关键修复：如果数字人正在说话，直接忽略用户语音
+                      if (this.isSpeaking) return;
                     let finalTranscript = '';
                     let interimTranscript = '';
 
@@ -1366,6 +1370,9 @@ async startRealCamera() {
 
             // 在 DigitalHumanVideoCall 类中添加以下方法：
             async playDigitalHumanResponse(text, audioUrl, audioDuration = 5) {
+                // 🔥 关键：开始播报时设置状态
+                 this.isSpeaking = true;
+    
                 console.log('🔊 播放数字人回复:', { text, audioUrl, audioDuration });
 
                 this.updateCallStatus(`3D助手: ${text}`);
@@ -1404,6 +1411,7 @@ async startRealCamera() {
                     console.error('🎵 播放失败:', error);
                     await this.fallbackToBrowserTTS(text);
                 } finally {
+                    this.isSpeaking = false;
                     this.update3DBeautyState('listening', '等待下一次对话');
                     this.updateCallStatus('请继续说话...');
                 }
@@ -1681,39 +1689,35 @@ async startRealCamera() {
                 }
             }
 
-            async endCall() {
-                try {
-                    // 停止语音识别
-                    if (this.recognition) {
-                        this.recognition.stop();
-                    }
-                    
-                    // 停止摄像头流
-                    if (this.localStream) {
-                        this.localStream.getTracks().forEach(track => track.stop());
-                        this.localStream = null;
-                    }
-                    
-                    // 恢复占位符
-                    document.querySelectorAll('.video-placeholder').forEach(el => {
-                        el.style.display = 'flex';
-                    });
-                    
-                    // 移除 call-active 类
-                    const localWrapper = document.getElementById('localVideoWrapper');
-                    const digitalWrapper = document.getElementById('digitalHumanVideoWrapper');
-                    if (localWrapper) localWrapper.classList.remove('call-active');
-                    if (digitalWrapper) digitalWrapper.classList.remove('call-active');
-                    
-                    this.isInCall = false;
-                    this.updateCallUI(false);
-                    this.updateCallStatus('通话已结束');
-                    this.showToast('通话已结束', 'info');
-                    
-                } catch (error) {
-                    console.error('结束通话失败:', error);
-                }
-            }
+
+async endCall() {
+    try {
+        // 简单清理：停止语音识别和摄像头
+        if (this.recognition) {
+            this.recognition.stop();
+        }
+        
+        if (this.localStream) {
+            this.localStream.getTracks().forEach(track => track.stop());
+            this.localStream = null;
+        }
+        
+        // 显示结束提示
+        this.showToast('通话已结束', 'info');
+        
+        // 🔥 关键：立即刷新页面，彻底停止所有语音
+        setTimeout(() => {
+            window.location.reload();
+        }, 500); // 延迟0.5秒让用户看到提示
+        
+    } catch (error) {
+        console.error('结束通话失败:', error);
+        // 即使出错也强制刷新
+        window.location.reload();
+    }
+}
+
+
 
             updateCallUI(isInCall) {
                 const endCallBtn = document.getElementById('endCallBtn');
