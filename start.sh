@@ -30,4 +30,4 @@ fi
 
 echo "✅ 环境准备完成！"
 echo "🌐 启动开发服务器..."
-python manage.py runserver
+python manage.py runserver 0.0.0.0:8000
