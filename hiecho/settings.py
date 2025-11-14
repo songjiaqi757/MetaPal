@@ -7,10 +7,37 @@ SECRET_KEY = "django-insecure-hiecho-project-2024-mac-version"
 
 DEBUG = True
 
-# ALLOWED_HOSTS = ["localhost", "127.0.0.1", "0.0.0.0"]
-ALLOWED_HOSTS = ["*"]  # 开发阶段允许所有主机访问
+# ================== 🔹 自动适配 CloudStudio & 本地域名 ==================
+current_host = (
+    os.environ.get("HTTP_HOST") or
+    os.environ.get("HTTP_X_FORWARDED_HOST")
+)
+if current_host:
+    # 去掉端口（如果有）
+    current_host = current_host.split(":")[0]
+    ALLOWED_HOSTS = [current_host, ".app.cloudstudio.work", "localhost", "127.0.0.1"]
+else:
+    ALLOWED_HOSTS = [".app.cloudstudio.work", "localhost", "127.0.0.1"]
 
-# ✅ 添加 CORS 支持
+# ✅ 自动生成 CSRF_TRUSTED_ORIGINS，包括当前公网域名
+CSRF_TRUSTED_ORIGINS = []
+
+# 把 ALLOWED_HOSTS 里属于 CloudStudio 的域名转成 https://xxx.app.cloudstudio.work 格式
+for host in ALLOWED_HOSTS:
+    if host.startswith("."):
+        # 通配符域名（Django 4.x 支持 *.domain）
+        CSRF_TRUSTED_ORIGINS.append(f"https://*{host}")
+    elif ".app.cloudstudio.work" in host:
+        CSRF_TRUSTED_ORIGINS.append(f"https://{host}")
+
+# 本地调试也加入
+CSRF_TRUSTED_ORIGINS += [
+    "http://localhost",
+    "http://127.0.0.1"
+]
+# ===============================================================
+
+# 应用程序
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -18,13 +45,13 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "corsheaders",  # ✅ 新增 CORS 支持
-    "chat",
+    "corsheaders",  # CORS 支持
+    "chat",         # 你的聊天应用
 ]
 
-# ✅ 更新中间件顺序（CorsMiddleware 要放在最前面）
+# 中间件（CORS 要放在最前面）
 MIDDLEWARE = [
-    "corsheaders.middleware.CorsMiddleware",  # ✅ 新增 CORS 中间件
+    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -36,6 +63,7 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = "hiecho.urls"
 
+# 模板设置
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
@@ -54,7 +82,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "hiecho.wsgi.application"
 
-# ✅ 使用 SQLite - 简单可靠
+# 数据库(SQLite)
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
@@ -62,65 +90,45 @@ DATABASES = {
     }
 }
 
+# 密码验证规则
 AUTH_PASSWORD_VALIDATORS = [
-    {
-        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
-    },
-    {
-        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
-    },
-    {
-        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
-    },
-    {
-        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
-    },
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
+# 国际化与时区
 LANGUAGE_CODE = "zh-hans"
 TIME_ZONE = "Asia/Shanghai"
 USE_I18N = True
 USE_TZ = True
 
-# ✅ 静态文件配置 - 修复路径问题
+# 静态文件路径
 STATIC_URL = "/static/"
-STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, "static"),  # 开发环境的静态文件目录
-]
-STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")  # 生产环境收集静态文件的目录
+STATICFILES_DIRS = [os.path.join(BASE_DIR, "static")]
+STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
 
+# 媒体文件路径
 MEDIA_URL = "/media/"
 MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 
-# 认证重定向设置
-LOGIN_REDIRECT_URL = "/chat/"  # 登录后跳转到聊天页面
-LOGOUT_REDIRECT_URL = "/accounts/login/"  # 注销后跳转到登录页面
-LOGIN_URL = "/accounts/login/"  # 需要登录时的跳转页面
+# 登录/登出相关
+LOGIN_REDIRECT_URL = "/chat/"
+LOGOUT_REDIRECT_URL = "/accounts/login/"
+LOGIN_URL = "/accounts/login/"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# ✅ CORS 配置 - 允许前端访问 API
-CORS_ALLOW_ALL_ORIGINS = True  # 开发环境允许所有来源
-
-# 或者指定具体的前端地址（推荐用于生产环境）
+# ================== 🔹 CORS 配置 ==================
+CORS_ALLOW_ALL_ORIGINS = True  # 开发阶段允许所有
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:8080",
     "http://127.0.0.1:8080",
     "http://localhost:8000",
     "http://127.0.0.1:8000",
 ]
-
-# ✅ 允许的请求方法
-CORS_ALLOW_METHODS = [
-    "DELETE",
-    "GET",
-    "OPTIONS",
-    "PATCH",
-    "POST",
-    "PUT",
-]
-
-# ✅ 允许的请求头
+CORS_ALLOW_METHODS = ["DELETE", "GET", "OPTIONS", "PATCH", "POST", "PUT"]
 CORS_ALLOW_HEADERS = [
     "accept",
     "accept-encoding",
@@ -132,14 +140,8 @@ CORS_ALLOW_HEADERS = [
     "x-csrftoken",
     "x-requested-with",
 ]
-
-# ✅ 允许携带认证信息（如果需要）
 CORS_ALLOW_CREDENTIALS = True
+# ==================================================
 
-# ✅ CSRF 信任的源（如果前端在不同端口）
-CSRF_TRUSTED_ORIGINS = [
-    "http://localhost:8080",
-    "http://127.0.0.1:8080",
-]
-
+# 你的 API Key
 ZHIPU_API_KEY = "ef7afb499634472e95848f76ed706ce4.KDcQbkINvZuWkUj6"

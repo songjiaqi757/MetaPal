@@ -3,7 +3,12 @@
 import os
 import sys
 
-
+# 🌍 公网地址自动打印（CloudStudio）
+forwarded_host = os.environ.get("HTTP_X_FORWARDED_HOST")
+if forwarded_host:
+    print(f"\n🌍 公网访问地址: https://{forwarded_host}\n")
+else:
+    print("\n⚠️ 启动后请在 CloudStudio 右上角 [端口] 面板查看公网 URL")
 def main():
     """Run administrative tasks."""
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "hiecho.settings")

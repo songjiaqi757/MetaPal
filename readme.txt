@@ -78,7 +78,7 @@ python manage.py migrate
 python manage.py createsuperuser
 
 # 11. 运行开发服务器
-python manage.py runserver
+python manage.py runserver 0.0.0.0:8000
 
 # 12. 访问应用
-# 打开浏览器访问: http://127.0.0.1:8000/
+# 打开浏览器访问: https://lnqnfd-olqbri-8000.app.cloudstudio.work
