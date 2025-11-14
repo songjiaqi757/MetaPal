@@ -133,6 +133,7 @@ def send_message(request):
 
         if use_voice:
             import threading
+
             thread = threading.Thread(
                 target=generate_voice_async,
                 args=(ai_response, request.user.id, assistant_message.id),
@@ -215,11 +216,15 @@ def get_enhanced_ai_response(user_message):
         response = client.chat.completions.create(
             model="glm-4",
             messages=[
-                {"role": "system", "content": "你是一个温暖幽默的数字学伴助手。"},
+                {
+                    "role": "system",
+                    "content": "你是一个温暖幽默的数字学伴助手。请确保回复内容控制在100字以内。",
+                },
                 {"role": "user", "content": user_message},
             ],
             temperature=0.8,
             top_p=0.9,
+            max_tokens=100,  # 添加token限制进一步控制长度
         )
         return response.choices[0].message.content
     except Exception:
@@ -418,7 +423,9 @@ def delete_conversation(request):
 @login_required
 def chat_home(request):
     """聊天主页"""
-    conversations = Conversation.objects.filter(user=request.user).order_by("-updated_at")
+    conversations = Conversation.objects.filter(user=request.user).order_by(
+        "-updated_at"
+    )
     if not conversations.exists():
         welcome_conversation = Conversation.objects.create(
             user=request.user, title="欢迎对话"
@@ -430,7 +437,9 @@ def chat_home(request):
             audio_duration=0.0,
         )
         # 重新查询，让 conversations 始终是 QuerySet
-        conversations = Conversation.objects.filter(user=request.user).order_by("-updated_at")
+        conversations = Conversation.objects.filter(user=request.user).order_by(
+            "-updated_at"
+        )
 
     conversation_id = request.GET.get("conversation_id")
     current_conversation, current_messages = None, []
@@ -444,7 +453,9 @@ def chat_home(request):
         except Conversation.DoesNotExist:
             if conversations.exists():
                 current_conversation = conversations.first()
-                current_messages = current_conversation.messages.all().order_by("timestamp")
+                current_messages = current_conversation.messages.all().order_by(
+                    "timestamp"
+                )
     else:
         current_conversation = conversations.first()
         if current_conversation:
