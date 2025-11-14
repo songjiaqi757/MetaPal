@@ -14,6 +14,6 @@ if [ ! -f "db.sqlite3" ]; then
     python manage.py createsuperuser
 fi
 
-echo "✅ 环境准备完成！1111"
+echo "✅ 环境准备完成!"
 echo "🌐 启动开发服务器..."
 python manage.py runserver 0.0.0.0:8000
