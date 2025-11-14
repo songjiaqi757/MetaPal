@@ -133,7 +133,6 @@ def send_message(request):
 
         if use_voice:
             import threading
-
             thread = threading.Thread(
                 target=generate_voice_async,
                 args=(ai_response, request.user.id, assistant_message.id),
@@ -419,9 +418,7 @@ def delete_conversation(request):
 @login_required
 def chat_home(request):
     """聊天主页"""
-    conversations = Conversation.objects.filter(user=request.user).order_by(
-        "-updated_at"
-    )
+    conversations = Conversation.objects.filter(user=request.user).order_by("-updated_at")
     if not conversations.exists():
         welcome_conversation = Conversation.objects.create(
             user=request.user, title="欢迎对话"
@@ -432,9 +429,12 @@ def chat_home(request):
             content="👋 您好！我是数字学伴助手。",
             audio_duration=0.0,
         )
-        conversations = [welcome_conversation]
+        # 重新查询，让 conversations 始终是 QuerySet
+        conversations = Conversation.objects.filter(user=request.user).order_by("-updated_at")
+
     conversation_id = request.GET.get("conversation_id")
     current_conversation, current_messages = None, []
+
     if conversation_id:
         try:
             current_conversation = Conversation.objects.get(
@@ -442,15 +442,14 @@ def chat_home(request):
             )
             current_messages = current_conversation.messages.all().order_by("timestamp")
         except Conversation.DoesNotExist:
-            if conversations:
+            if conversations.exists():
                 current_conversation = conversations.first()
-                current_messages = current_conversation.messages.all().order_by(
-                    "timestamp"
-                )
+                current_messages = current_conversation.messages.all().order_by("timestamp")
     else:
         current_conversation = conversations.first()
         if current_conversation:
             current_messages = current_conversation.messages.all().order_by("timestamp")
+
     return render(
         request,
         "chat/home.html",

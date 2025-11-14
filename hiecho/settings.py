@@ -25,7 +25,7 @@ CSRF_TRUSTED_ORIGINS = []
 # 把 ALLOWED_HOSTS 里属于 CloudStudio 的域名转成 https://xxx.app.cloudstudio.work 格式
 for host in ALLOWED_HOSTS:
     if host.startswith("."):
-        # 通配符域名（Django 4.x 支持 *.domain）
+        # 通配符域名
         CSRF_TRUSTED_ORIGINS.append(f"https://*{host}")
     elif ".app.cloudstudio.work" in host:
         CSRF_TRUSTED_ORIGINS.append(f"https://{host}")
@@ -35,7 +35,17 @@ CSRF_TRUSTED_ORIGINS += [
     "http://localhost",
     "http://127.0.0.1"
 ]
-# ===============================================================
+
+# ================== 🔹 手动追加新的公网地址 ==================
+NEW_PUBLIC_HOST = "adb0f9b7223d47928f0c11ad48ca2db3--8000.ap-shanghai2.cloudstudio.club"
+
+if NEW_PUBLIC_HOST not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(NEW_PUBLIC_HOST)
+
+new_origin = f"https://{NEW_PUBLIC_HOST}"
+if new_origin not in CSRF_TRUSTED_ORIGINS:
+    CSRF_TRUSTED_ORIGINS.append(new_origin)
+# ============================================================
 
 # 应用程序
 INSTALLED_APPS = [
@@ -49,7 +59,7 @@ INSTALLED_APPS = [
     "chat",         # 你的聊天应用
 ]
 
-# 中间件（CORS 要放在最前面）
+# 中间件
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
@@ -82,7 +92,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "hiecho.wsgi.application"
 
-# 数据库(SQLite)
+# 数据库
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
@@ -90,7 +100,7 @@ DATABASES = {
     }
 }
 
-# 密码验证规则
+# 密码验证
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
@@ -98,22 +108,22 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-# 国际化与时区
+# 国际化
 LANGUAGE_CODE = "zh-hans"
 TIME_ZONE = "Asia/Shanghai"
 USE_I18N = True
 USE_TZ = True
 
-# 静态文件路径
+# 静态文件
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [os.path.join(BASE_DIR, "static")]
 STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
 
-# 媒体文件路径
+# 媒体文件
 MEDIA_URL = "/media/"
 MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 
-# 登录/登出相关
+# 登录配置
 LOGIN_REDIRECT_URL = "/chat/"
 LOGOUT_REDIRECT_URL = "/accounts/login/"
 LOGIN_URL = "/accounts/login/"
