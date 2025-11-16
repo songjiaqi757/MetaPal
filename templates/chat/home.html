@@ -1831,6 +1831,33 @@ function startDigitalHumanVideoCall() {
                 this.setupTextareaAutoResize();
             }
             
+
+             // 🔥 添加这个缺失的方法
+    showToast(message, type = 'info', durationSeconds = 3) {
+        const toast = document.createElement('div');
+        toast.textContent = message;
+        toast.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            background: ${type === 'error' ? '#dc3545' : type === 'warning' ? '#ffc107' : type === 'success' ? '#28a745' : '#007bff'};
+            color: white;
+            border-radius: 8px;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            font-family: inherit;
+        `;
+        
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.parentNode.removeChild(toast);
+            }
+        }, durationSeconds * 1000);
+    }
+
             // 在 ChatInterface 类中添加这些方法
             // 修复删除对话方法 - 移除确认提示
             async deleteConversation(conversationId, buttonElement) {
