@@ -1,5 +1,5 @@
 #!/bin/bash
-REQ_FILE="/Users/shaohui/Desktop/HiEcho/requirements.txt"
+REQ_FILE="/workspace/hi-echo/requirements.txt"
 
 if [ ! -f "$REQ_FILE" ]; then
     echo "❌ 找不到 $REQ_FILE"
