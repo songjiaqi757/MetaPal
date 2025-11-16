@@ -2,8 +2,9 @@
 
 ```
 ├──  数字学伴MVP.mov
-├── 2025-11-12 13-27-37_副本.mov
+├── APP.mov
 ├── Hiecho.png
+├── LICENSE
 ├── PROJECT_STRUCTURE.md
 ├── chat
 │   ├── __init__.py
@@ -26,6 +27,7 @@
 ├── cookies.txt
 ├── db.sqlite3
 ├── generate-tree.js
+├── heartbeat.py
 ├── hiecho
 │   ├── __init__.py
 │   ├── asgi.py
@@ -90,121 +92,77 @@
 ├── manage.py
 ├── media
 │   └── audio
-│       ├── tts_093caf5f3970f98fc31ab4b5514a9900.mp3
-│       ├── tts_0c96c8d60288b0f7005ed937c2dd95c7.mp3
-│       ├── tts_0d3c2599a3aff53968ed29130271d2fe.mp3
-│       ├── tts_0dc9b500e191d8f24d0819cb52f2ab5a.mp3
-│       ├── tts_0e1b730ef7296b1fd45a0b54a196dd29.mp3
-│       ├── tts_0f137410e204a9842ef072e78a5b6356.mp3
-│       ├── tts_100a4dd0bc0fec777fc35d97f8fb7467.mp3
-│       ├── tts_132369b85028c2a36f1ebb465cdf552a.mp3
-│       ├── tts_1504141ba0257d2ed5cf9247bf16d513.mp3
-│       ├── tts_1753f1155c2dc9278a2a6effd5debbf4.mp3
-│       ├── tts_17e234ffc55000d33bd66f5578f56e8a.mp3
-│       ├── tts_1b0a3244f2294f52d2ead49720ad427a.mp3
-│       ├── tts_1dff9c3859e51089e2274afe0b3bb9eb.mp3
-│       ├── tts_201eb810af1f3dee522d77e875bb3222.mp3
-│       ├── tts_203c32a95804ab4abc71c0e636e2a5a9.mp3
-│       ├── tts_22adb7fb920a7acce9ecf42de3d787ba.mp3
-│       ├── tts_26837c7708827cd0326d895cbb0b2789.mp3
-│       ├── tts_2a9f5f807c6fe808edbe061dfbe37f7b.mp3
-│       ├── tts_2d1a8c916a7679418b75e00817af83a0.mp3
-│       ├── tts_30e82bda9cba9f2ccaba001d201cf619.mp3
-│       ├── tts_3494efcf3688da15f977ee7116db6a31.mp3
-│       ├── tts_359313416c1ad688c9bbfffb49b0df44.mp3
-│       ├── tts_35ee866900e5861e2bceed4c0f1d6748.mp3
-│       ├── tts_3df7d6d88d0e18f284ed1616c79a32b0.mp3
-│       ├── tts_3f8a08d025d3e0cd7ad43fa2d6ab1e7f.mp3
-│       ├── tts_41e0cb428576d1ebdd148e0989bd24d7.mp3
-│       ├── tts_46ff49c469d922f54f7c7e65034d8031.mp3
-│       ├── tts_47ef199a98f139c8dfd43313a344654c.mp3
-│       ├── tts_4a9ec6918efc6ec0bc764219981e1b05.mp3
-│       ├── tts_4bfb8630e098f064b30d7a813687abda.mp3
-│       ├── tts_4e0fad023e2903a77a8a0c2b60be7bcb.mp3
-│       ├── tts_4ed895c6698d909718ff52d54a65069a.mp3
-│       ├── tts_4feba92efaaeb05e243ae8db1e572efe.mp3
-│       ├── tts_525b173e60bb8518e44eb75b4604998b.mp3
-│       ├── tts_53eb0be4caf8261a2cc45265dbcece37.mp3
-│       ├── tts_566ee6ae1c7b797e4e26d2e60df3ff13.mp3
-│       ├── tts_569feba5e8194d1f5356a74965499a72.mp3
-│       ├── tts_5d02401dbe5479a75e2b3544ce7b5379.mp3
-│       ├── tts_5fb2eea165a71671a1a854f7a94e139e.mp3
-│       ├── tts_68fd125b02eb4a1ed929e922e706ea5c.mp3
-│       ├── tts_6d26190f33ebcf6f3dfbe15c080c1bee.mp3
-│       ├── tts_732e7dd938c844393133319ed582896f.mp3
-│       ├── tts_74bce240eb2f04a441acfaa46dd840d9.mp3
-│       ├── tts_76f734a682d5d1d249874afda9143425.mp3
-│       ├── tts_7b1c8535cf6b985b7d3c5f1ee99e4aed.mp3
-│       ├── tts_7b2c311ba33a50a93052eaaba522c709.mp3
-│       ├── tts_7b9f5bf7f51627b48cdd9474cda972aa.mp3
-│       ├── tts_7f4084be0a72e3ad12c28457ba9feff4.mp3
-│       ├── tts_81dfe951f914d04c15ca819d88312f97.mp3
-│       ├── tts_8289cae9a888a7184e880ab73c715cd5.mp3
-│       ├── tts_83e6b30f0e8d106e0d4f26ba7d001014.mp3
-│       ├── tts_84316cab61267c7c81414aa9555fcb40.mp3
-│       ├── tts_869393e8f6b6cb2e2acaf960c7227908.mp3
-│       ├── tts_8fa2ec71225af73a2f8fe8cf5af771a8.mp3
-│       ├── tts_90e2996f86895a62b51d8181e3834816.mp3
-│       ├── tts_918085c395017b6276d9bfe7fc2d362e.mp3
-│       ├── tts_9188380ad2d6d7c81d50b8e08f64e43a.mp3
-│       ├── tts_91f1bb2d12853c747a39697039ffe909.mp3
-│       ├── tts_944b74d684f3961d57d9b30f14395485.mp3
-│       ├── tts_94aa467f813b5ae66db8d2f07344768a.mp3
-│       ├── tts_9625d6efbd1d816b6cae3af2ff52cdc3.mp3
-│       ├── tts_964b9cab55fa50560137eea3a05980ab.mp3
-│       ├── tts_977afe4f3dcf14a2d866433a1c1e0993.mp3
-│       ├── tts_a02021a98f6789cf417e673ba11588db.mp3
-│       ├── tts_a06709442f3ab1bb40d44622b75fbfe2.mp3
-│       ├── tts_a4e58d171a379eccca576c0d464d6c42.mp3
-│       ├── tts_a7ab5f58fb2602fb8f1351c7ab908b4c.mp3
-│       ├── tts_a8053f84f10149918cd490b899528ad0.mp3
-│       ├── tts_a8de01712a867ae9901016ede1715584.mp3
-│       ├── tts_a92da58ee56978958732bb40157cfde0.mp3
-│       ├── tts_b15c4ff493dbde6f7a6c4cc91c3799b2.mp3
-│       ├── tts_b315c2505c5b5dce9120a39010145868.mp3
-│       ├── tts_b5a178c66cf168890d65505ee1c248dc.mp3
-│       ├── tts_b91225115b21e716510a3287f861ed99.mp3
-│       ├── tts_baec47faaedf136111e9dc746f267a26.mp3
-│       ├── tts_bc84503e3431d1c591cc1f205d609a0c.mp3
-│       ├── tts_beeb64338059f7cd6a9c4d578dc76301.mp3
-│       ├── tts_c5ac2c6bed126f0f0036f7023c651c51.mp3
-│       ├── tts_c95de64fed950c94617d704adb9eb4fe.mp3
-│       ├── tts_ca4bc72daee08ea754a86ad7ec0a902e.mp3
-│       ├── tts_cab54ae072e3e35d3a8b4f34df3b8f06.mp3
-│       ├── tts_cd032e69fd0a33cfc10954f16c7f1604.mp3
-│       ├── tts_d0ffe9eb38b9499e2f93adf2ee9c2afc.mp3
-│       ├── tts_d107c3c7d9665e8884a3e785bf0ce238.mp3
-│       ├── tts_d2a8f752b53e2c9738a3f3750dad4876.mp3
-│       ├── tts_d8aab724adc906595375672f5494d877.mp3
-│       ├── tts_dbc8a141dec24b8360fe883771fed00a.mp3
-│       ├── tts_e360dce04c3a751912fdd70ed3ab2124.mp3
-│       ├── tts_e38d82d3c5d0a2a515b9ebe9dc85d33f.mp3
-│       ├── tts_e5bec9df314fff9426d1884e3aa790ae.mp3
-│       ├── tts_e600497a96fdf02b385c5dc2afc66db5.mp3
-│       ├── tts_e876b88e0ff59814f8484e7f96165c99.mp3
-│       ├── tts_e885cf1e34f69465a1de8f456c6e3e77.mp3
-│       ├── tts_eb9d230acb42852df6834df72e402e28.mp3
-│       ├── tts_ecd84530f64b5eb1810d0ada08f1e3b6.mp3
-│       ├── tts_ed125d0a1c1807a69804968a1f812734.mp3
-│       ├── tts_ee0633e6aa80950bf5183c4a36009a28.mp3
-│       ├── tts_ef94a4fd20ba6fb4ae4d3efeb473990e.mp3
-│       ├── tts_f1fe523c836b4f1e439d42c624dbb0e5.mp3
-│       ├── tts_f2c201adcba1d118b4d3d35da5a15373.mp3
-│       ├── tts_f471f0bd8b50f3d5673ce845c46b20fd.mp3
-│       ├── tts_f5d9653ce0a32be15ee7f08e981634f0.mp3
-│       ├── tts_f7dac8b31338136132e72e2963d1901c.mp3
-│       ├── tts_fadbb29bd4d68594cd2e436106ec24a7.mp3
-│       ├── tts_fccf4586ca6b1c155b2028445138c203.mp3
-│       ├── tts_fd188bb3fa9072ea4153393ed5d9fe29.mp3
-│       ├── tts_fe8851195bba0bbf2c30efdcac3b99ba.mp3
-│       ├── tts_fudan_229355c2f8a61d8b6c36be4937338276.mp3
-│       ├── tts_fudan_45d46fb9822c40d04778931c222208c8.mp3
-│       ├── tts_fudan_6a8fb9dba8624fcebcafd508b9dc1584.mp3
-│       └── tts_fudan_b15c4ff493dbde6f7a6c4cc91c3799b2.mp3
+│       ├── tts_01b56e81f144b8cf30d49bdc2e7741ec.mp3
+│       ├── tts_01c8056460a99777bc08527c10ee5125.mp3
+│       ├── tts_04d0df9ef86826342f6473f2d6d8793a.mp3
+│       ├── tts_05bcefa9634c6e9c21c9deca9f3e6e0a.mp3
+│       ├── tts_0dc44fcee410e453c0cc71cce1b705be.mp3
+│       ├── tts_0ef8261440685f19743e4573caab48d3.mp3
+│       ├── tts_0ffee2a97e6a36337ea377502cf9f8cc.mp3
+│       ├── tts_16e92c3fba537e1f5c3893af7d98ecfe.mp3
+│       ├── tts_1880a994b27edc1b3ad8d3c2a5deb3d6.mp3
+│       ├── tts_1e6031e0c86da99a3f401305ea48d246.mp3
+│       ├── tts_2210216ef26688ad133f174a7e12d4c5.mp3
+│       ├── tts_279b77aa5c6eebeb2ecb61e7b42a2a99.mp3
+│       ├── tts_2930ff32c5f028fda9d5863fc73d9b7c.mp3
+│       ├── tts_299c3a1d0cd68e037bb03787d4f2034c.mp3
+│       ├── tts_2a1b59dc60bf538e304e19deb4751b20.mp3
+│       ├── tts_2c6faea33c731a6529688537cad4f63f.mp3
+│       ├── tts_2ff5a91049e615658e11fb0dd472e70b.mp3
+│       ├── tts_413c09d4392c0871c8a5b678fc418f28.mp3
+│       ├── tts_4222d7f216761482b58b8344b0c15134.mp3
+│       ├── tts_43c3479fd16afb90e6bc37c6341a6970.mp3
+│       ├── tts_455cc39267f6344b67505c80b6aa4295.mp3
+│       ├── tts_4bb4df00a25b8408d2febc587298db5e.mp3
+│       ├── tts_4c3f75714651aa61a5bc11cda9518e69.mp3
+│       ├── tts_4cb87a065345d39773a8d22c24589e18.mp3
+│       ├── tts_4ec413c7157efb581ad2fe51be5d05a8.mp3
+│       ├── tts_58755a4400f65e1be098dcbf1ae16e10.mp3
+│       ├── tts_6205463dcd18d5e2c88b18f70ae17a9b.mp3
+│       ├── tts_6ab47dc1201b69f5fce676a0a17ea2ff.mp3
+│       ├── tts_734821d618c331000e3bef0257a60120.mp3
+│       ├── tts_77dc5b74c786a2e5b47a3d5023956f6d.mp3
+│       ├── tts_7e0bb2b7a822de46b19c9ca11e32c762.mp3
+│       ├── tts_803997d664f2f25cdc2e53385dc47a72.mp3
+│       ├── tts_84968c54a27c38691c55faf8551034bc.mp3
+│       ├── tts_892a907080b8910e2ceeb4af3c8e6a1a.mp3
+│       ├── tts_8a835c3bb5f33565cb997b6100e8a3e2.mp3
+│       ├── tts_8d99c0ac13c636fd949d808340b31388.mp3
+│       ├── tts_91103487d2a30c07c20ffeea5d34180b.mp3
+│       ├── tts_9442f63ba42789902e7cabaa16e0509f.mp3
+│       ├── tts_97acb08880dc971a31b59eca0a8c34a0.mp3
+│       ├── tts_981d17e3c15e67a7005cc754620d0fdf.mp3
+│       ├── tts_9c1e8eda71a857af0078a20961754260.mp3
+│       ├── tts_a24f2dbbbdd8aa04be2bc88e66e179ce.mp3
+│       ├── tts_a39c78dd6daab2fbcec47a888ae5654f.mp3
+│       ├── tts_a420cc2fe371e0701bdba67726270502.mp3
+│       ├── tts_a6d8a3a7a34b34bac4c8986954de7d7f.mp3
+│       ├── tts_a6f7021ac71fc54dea3b6b3c4c52ebed.mp3
+│       ├── tts_b878db3403d40b528b20cf32d2c4b364.mp3
+│       ├── tts_c0b23ba9411e3f6c5b15c113b68d9d7d.mp3
+│       ├── tts_c35ededf9fda84b3ffad1f4697e3c836.mp3
+│       ├── tts_c4759243bbb3a00487e47d81c5b54113.mp3
+│       ├── tts_c66f381698aaec14eae7abbbb7266f6a.mp3
+│       ├── tts_c83784c6a69ffead8deff8dbeaa73f8b.mp3
+│       ├── tts_cd0d18766438274dc6ff22bf9da64397.mp3
+│       ├── tts_ce03d7068cb57828c2c7033803ba82a4.mp3
+│       ├── tts_db12cf5af87631166aae444c47608e27.mp3
+│       ├── tts_dff18240300155095a24aab639f5b087.mp3
+│       ├── tts_e20524911b516444f1c1dc154ca1a574.mp3
+│       ├── tts_e3b88e6759a13e72a7210cf2c6b5d13f.mp3
+│       ├── tts_e6d08517596f1436752dd67f7cdea269.mp3
+│       ├── tts_e738cfc44ca81c32a601e33d92632342.mp3
+│       ├── tts_f4ff391e7d8e4de018f5cb3962ee2e01.mp3
+│       ├── tts_fbe5c3eab941e8dc5e0218f523844106.mp3
+│       └── tts_fe337a45ffc625be32487d68d333a16e.mp3
+├── query_all_data.py
 ├── readme.txt
+├── requirements.txt
+├── safe_clean.sh
+├── safe_pull_gitee.sh
+├── safe_push_gitee.sh
 ├── start.sh
 ├── static
-│   ├── css
 │   ├── digital_human
 │   │   ├── assets
 │   │   │   ├── Hiyori
@@ -218,7 +176,6 @@
 │   │       ├── live2d.min.js
 │   │       ├── live2dcubismcore.min.js
 │   │       └── pixi.min.js
-│   ├── images
 │   └── js
 │       └── digital-human-video.js
 ├── staticfiles
@@ -297,6 +254,7 @@
 │   │       └── pixi.min.js
 │   └── js
 │       └── digital-human-video.js
+├── sync_gitee_all.sh
 ├── templates
 │   ├── base.html
 │   ├── chat
@@ -307,105 +265,7 @@
 │       ├── login.html
 │       ├── logout.html
 │       └── register.html
-├── venv
-│   ├── CHANGES.rst
-│   ├── README.rst
-│   ├── bin
-│   │   ├── Activate.ps1
-│   │   ├── accelerate
-│   │   ├── accelerate-config
-│   │   ├── accelerate-estimate-memory
-│   │   ├── accelerate-launch
-│   │   ├── accelerate-merge-weights
-│   │   ├── activate
-│   │   ├── activate.csh
-│   │   ├── activate.fish
-│   │   ├── black
-│   │   ├── blackd
-│   │   ├── csv2rdf
-│   │   ├── csvw2datasette
-│   │   ├── csvw2json
-│   │   ├── csvw2markdown
-│   │   ├── csvw2sqlite
-│   │   ├── csvwdescribe
-│   │   ├── csvwvalidate
-│   │   ├── distro
-│   │   ├── django-admin
-│   │   ├── edge-playback
-│   │   ├── edge-tts
-│   │   ├── f2py
-│   │   ├── fastapi
-│   │   ├── flake8
-│   │   ├── funasr
-│   │   ├── funasr-export
-│   │   ├── funasr-jsonl2scp
-│   │   ├── funasr-scp2jsonl
-│   │   ├── funasr-sensevoice2jsonl
-│   │   ├── funasr-train
-│   │   ├── gtts-cli
-│   │   ├── hf
-│   │   ├── httpx
-│   │   ├── huggingface-cli
-│   │   ├── isympy
-│   │   ├── jp.py
-│   │   ├── jsonl2scp
-│   │   ├── jsonschema
-│   │   ├── mid3cp
-│   │   ├── mid3iconv
-│   │   ├── mid3v2
-│   │   ├── modelscope
-│   │   ├── moggsplit
-│   │   ├── mutagen-inspect
-│   │   ├── mutagen-pony
-│   │   ├── nltk
-│   │   ├── normalizer
-│   │   ├── num2words
-│   │   ├── numba
-│   │   ├── numpy-config
-│   │   ├── openai
-│   │   ├── phonemize
-│   │   ├── pip
-│   │   ├── pip 2
-│   │   ├── pip3
-│   │   ├── pip3.13
-│   │   ├── py.test
-│   │   ├── pybabel
-│   │   ├── pycodestyle
-│   │   ├── pyflakes
-│   │   ├── pygmentize
-│   │   ├── pygrun
-│   │   ├── pypinyin
-│   │   ├── pytest
-│   │   ├── python
-│   │   ├── python3
-│   │   ├── python3.13
-│   │   ├── rdf2dot
-│   │   ├── rdfgraphisomorphism
-│   │   ├── rdfpipe
-│   │   ├── rdfs2dot
-│   │   ├── scp2jsonl
-│   │   ├── segments
-│   │   ├── sensevoice2jsonl
-│   │   ├── sqlformat
-│   │   ├── tabulate
-│   │   ├── tiny-agents
-│   │   ├── torchfrtrace
-│   │   ├── torchrun
-│   │   ├── tqdm
-│   │   ├── transformers
-│   │   ├── transformers-cli
-│   │   └── uvicorn
-│   ├── include
-│   │   ├── python3.13
-│   │   └── site
-│   │       └── python3.13
-│   ├── lib
-│   │   └── python3.13
-│   │       └── site-packages
-│   ├── pyvenv.cfg
-│   └── share
-│       └── man
-│           └── man1
-└── 截屏2025-11-12 04.16.25.png
+├── venv.sh
+└── 手机电脑测试Demo.png
 
 ```
