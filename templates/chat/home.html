@@ -1054,6 +1054,7 @@ async startRealCamera() {
     try {
         // 🔥 新增：判断调用来源
         const isVoiceCall = window.currentCallMode === 'voice';
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
         
         const constraints = isVoiceCall ? {
             // 语音通话：只请求音频
@@ -1065,8 +1066,10 @@ async startRealCamera() {
         } : {
             // 视频通话：请求视频+音频
             video: {
-                width: { ideal: 640 },
-                height: { ideal: 480 },
+                // 🔥 手机端使用更低分辨率
+                width: isMobile ? { ideal: 320 } : { ideal: 640 },
+                height: isMobile ? { ideal: 240 } : { ideal: 480 },
+                frameRate: isMobile ? { ideal: 15 } : { ideal: 30 },
                 facingMode: "user"
             },
             audio: {
@@ -1095,6 +1098,11 @@ async startRealCamera() {
         videoElement.style.height = '100%';
         videoElement.style.objectFit = 'cover';
         videoElement.style.borderRadius = '8px';
+        
+        // 🔥 手机端缩小本地视频预览
+        if (isMobile && !isVoiceCall) {
+            videoElement.style.transform = 'scale(0.8)';
+        }
         
         // 清空 wrapper 并添加 video 元素
         localVideoWrapper.innerHTML = '';
