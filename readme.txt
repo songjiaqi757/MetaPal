@@ -19,12 +19,12 @@ Hiecho/
 │   ├── 📄 urls.py                    # 应用URL路由
 │   └── 📁 services/                  # 服务层
 │       ├── 📄 __init__.py
-│       ├── 📄 voice_service.py       # 语音服务(TTS、音频处理)
-│       └── 📄 digital_human.py       # 数字人服务(状态管理)
+│       ├── 📄 voice_service.py       # 语音服务--------------1.prompt优化（老师学生情境） 2.加入情感感知和情感表达因素（复旦表情识别情绪）
+│       └── 📄 digital_human.py       # 数字人服务-------------3.Live2D展示比例重构：数字人形象铺满通话界面大半手机屏幕进行交互
 ├── 📁 templates/                     # 模板文件
 │   ├── 📁 registration/              # 认证模板
-│   │   ├── 📄 login.html             # 登录页面(动态背景)
-│   │   └── 📄 register.html          # 注册页面(动态背景)
+│   │   ├── 📄 login.html             # 登录页面(动态背景)-------3.删除登录
+│   │   └── 📄 register.html          # 注册页面(动态背景)-------4.删除注册
 │   └── 📁 chat/                      # 聊天模板
 │       ├── 📄 home.html              # 主聊天页面
 │       └── 📄 chat_session.html      # 具体会话页面
