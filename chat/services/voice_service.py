@@ -49,24 +49,56 @@ class VoiceService:
                 duration = self._get_audio_duration(filepath)
                 return audio_url, duration
 
-            # 生成新语音
-            print(f"🔊 生成新语音: {text[:50]}...")
-            audio_url = self._edge_tts_fast(text, filepath)
+            # 生成新语音 - 优先使用Edge TTS
+            print(f"🔊 生成新语音 (优先Edge TTS): {text[:50]}...")
+            
+            # 尝试Edge TTS
+            audio_url = self._edge_tts_generate(text, filepath)
+            
+            # 如果Edge TTS失败，使用gTTS作为备用
+            if not audio_url:
+                print("🔊 Edge TTS失败，尝试gTTS备用方案...")
+                audio_url = self._gtts_generate(text, filepath)
+            
             if audio_url:
                 self.audio_cache[cache_key] = audio_url
                 duration = self._get_audio_duration(filepath)
                 return audio_url, duration
 
-            # Edge TTS 失败则使用浏览器 TTS
-            print("🔊 使用浏览器TTS备用方案")
+            # 所有方案都失败则使用浏览器 TTS
+            print("🔊 所有TTS方案失败，使用浏览器TTS")
             return "browser_tts", 0.0
 
         except Exception as e:
             print(f"🎵 语音生成异常: {str(e)}")
             return "browser_tts", 0.0
 
-    def _edge_tts_fast(self, text, filepath):
-        """使用 gTTS 替代 Edge TTS"""
+    def _edge_tts_generate(self, text, filepath):
+        """优先使用Edge TTS生成语音"""
+        try:
+            # 异步生成Edge TTS音频
+            async def generate_audio():
+                communicate = edge_tts.Communicate(text, "zh-CN-XiaoxiaoNeural")
+                await communicate.save(filepath)
+
+            asyncio.run(generate_audio())
+            
+            # 检查生成的文件
+            if os.path.exists(filepath) and os.path.getsize(filepath) > 100:
+                filename = os.path.basename(filepath)
+                audio_url = f"/media/audio/{filename}"
+                print(f"✅ Edge TTS 成功: {audio_url}")
+                return audio_url
+            else:
+                print("❌ Edge TTS 生成的文件无效")
+                return None
+
+        except Exception as e:
+            print(f"❌ Edge TTS 失败: {e}")
+            return None
+
+    def _gtts_generate(self, text, filepath):
+        """使用gTTS作为备用方案"""
         try:
             # 使用 gTTS 生成语音
             tts = gTTS(text=text, lang='zh-cn', slow=False)
@@ -75,29 +107,14 @@ class VoiceService:
             if os.path.exists(filepath) and os.path.getsize(filepath) > 100:
                 filename = os.path.basename(filepath)
                 audio_url = f"/media/audio/{filename}"
-                print(f"✅ gTTS 成功: {audio_url}")
+                print(f"✅ gTTS 备用方案成功: {audio_url}")
                 return audio_url
-            return None
+            else:
+                print("❌ gTTS 生成的文件无效")
+                return None
 
         except Exception as e:
-            print(f"❌ gTTS 失败: {e}")
-            
-            # 如果gTTS失败，尝试原始的Edge TTS（虽然可能被限流）
-            try:
-                async def generate_audio():
-                    communicate = edge_tts.Communicate(text, "zh-CN-XiaoxiaoNeural")
-                    await communicate.save(filepath)
-
-                asyncio.run(generate_audio())
-                
-                if os.path.exists(filepath) and os.path.getsize(filepath) > 100:
-                    filename = os.path.basename(filepath)
-                    audio_url = f"/media/audio/{filename}"
-                    print(f"✅ Edge TTS 备用成功: {audio_url}")
-                    return audio_url
-            except Exception as e2:
-                print(f"❌ Edge TTS 也失败: {e2}")
-            
+            print(f"❌ gTTS 也失败: {e}")
             return None
 
     def _get_audio_duration(self, filepath):
@@ -108,3 +125,19 @@ class VoiceService:
         except Exception as e:
             print(f"❌ 获取音频时长失败: {e}")
             return 0.0
+
+    # 可选：添加一个方法来清除内存缓存
+    def clear_cache(self):
+        """清除内存缓存"""
+        self.audio_cache.clear()
+        print("✅ 语音缓存已清除")
+
+    # 可选：添加一个方法来获取缓存统计信息
+    def get_cache_stats(self):
+        """获取缓存统计信息"""
+        return {
+            'memory_cache_size': len(self.audio_cache),
+            'audio_base_path': self.audio_base_path,
+            'disk_cache_files': len(os.listdir(self.audio_base_path)) 
+                if os.path.exists(self.audio_base_path) else 0
+        }
