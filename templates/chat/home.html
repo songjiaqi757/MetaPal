@@ -832,6 +832,40 @@
             width: 100% !important;
             flex: 1 0 100% !important;
         }
+
+
+                /* 隐藏本地视频区域，让数字人占满 */
+        #localVideoWrapper {
+            display: none !important;  /* 隐藏"您"的摄像头区域 */
+        }
+
+        /* 让数字人视频区域占满整个容器 */
+        #digitalHumanVideoWrapper {
+            flex: 1 0 100% !important;  /* 占据100%宽度 */
+            min-height: 250px !important;
+        }
+
+        /* 视频容器布局调整 */
+        .video-container {
+            flex-direction: column !important;  /* 改为垂直布局 */
+            height: auto !important;
+        }
+
+        /* 当开启摄像头时显示小窗 */
+        #local-video {
+            position: absolute !important;
+            bottom: 20px !important;
+            right: 20px !important;
+            width: 150px !important;    /* 小窗大小 */
+            height: 100px !important;
+            border: 3px solid #667eea !important;
+            border-radius: 12px !important;
+            z-index: 10 !important;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3) !important;
+            object-fit: cover !important;
+        }
+
+        
     </style>
 </head>
 
@@ -1255,78 +1289,108 @@
                 }
             }
 
-            async startRealCamera() {
-                try {
-                    // 🔥 新增：判断调用来源
-                    const isVoiceCall = window.currentCallMode === 'voice';
-                    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-                    
-                    const constraints = isVoiceCall ? {
-                        // 语音通话：只请求音频
-                        audio: {
-                            echoCancellation: true,
-                            noiseSuppression: true,
-                            autoGainControl: true
-                        }
-                    } : {
-                        // 视频通话：请求视频+音频
-                        video: {
-                            // 🔥 手机端使用更低分辨率
-                            width: isMobile ? { ideal: 320 } : { ideal: 640 },
-                            height: isMobile ? { ideal: 240 } : { ideal: 480 },
-                            frameRate: isMobile ? { ideal: 15 } : { ideal: 30 },
-                            facingMode: "user"
-                        },
-                        audio: {
-                            echoCancellation: true,
-                            noiseSuppression: true,
-                            autoGainControl: true
-                        }
-                    };
-                    
-                    const stream = await navigator.mediaDevices.getUserMedia(constraints);
-                    
-                    const localVideoWrapper = document.getElementById('localVideoWrapper');
-                    
-                    // 隐藏占位符
-                    document.querySelectorAll('.video-placeholder').forEach(el => {
-                        el.style.display = 'none';
-                    });
-                    
-                    // 创建 video 元素
-                    const videoElement = document.createElement('video');
-                    videoElement.id = 'local-video';
-                    videoElement.autoplay = true;
-                    videoElement.playsinline = true;
-                    videoElement.muted = true;
-                    videoElement.style.width = '100%';
-                    videoElement.style.height = '100%';
-                    videoElement.style.objectFit = 'cover';
-                    videoElement.style.borderRadius = '8px';
-                    
-                    // 🔥 手机端缩小本地视频预览
-                    if (isMobile && !isVoiceCall) {
-                        videoElement.style.transform = 'scale(0.8)';
-                    }
-                    
-                    // 清空 wrapper 并添加 video 元素
-                    localVideoWrapper.innerHTML = '';
-                    localVideoWrapper.appendChild(videoElement);
-                    localVideoWrapper.classList.add('call-active');
-                    
-                    // 设置视频流并播放
-                    videoElement.srcObject = stream;
-                    await videoElement.play();
-                    
-                    this.localStream = stream;
-                    
-                } catch (error) {
-                    console.error('摄像头访问失败:', error);
-                    this.showToast('无法访问摄像头: ' + error.message, 'error');
-                    this.fallbackToSimulatedCamera();
-                }
+async startRealCamera() {
+    try {
+        // 🔥 新增：判断调用来源
+        const isVoiceCall = window.currentCallMode === 'voice';
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        
+        const constraints = isVoiceCall ? {
+            // 语音通话：只请求音频
+            audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true
             }
-
+        } : {
+            // 视频通话：请求视频+音频
+            video: {
+                // 🔥 手机端使用更低分辨率
+                width: isMobile ? { ideal: 320 } : { ideal: 640 },
+                height: isMobile ? { ideal: 240 } : { ideal: 480 },
+                frameRate: isMobile ? { ideal: 15 } : { ideal: 30 },
+                facingMode: "user"
+            },
+            audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true
+            }
+        };
+        
+        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        
+        const localVideoWrapper = document.getElementById('localVideoWrapper');
+        
+        // 隐藏占位符
+        document.querySelectorAll('.video-placeholder').forEach(el => {
+            el.style.display = 'none';
+        });
+        
+        // 创建 video 元素
+        const videoElement = document.createElement('video');
+        videoElement.id = 'local-video';
+        videoElement.autoplay = true;
+        videoElement.playsinline = true;
+        videoElement.muted = true;
+        videoElement.style.width = '100%';
+        videoElement.style.height = '100%';
+        videoElement.style.objectFit = 'cover';
+        videoElement.style.borderRadius = '8px';
+        
+        // 🔥 手机端缩小本地视频预览
+        if (isMobile && !isVoiceCall) {
+            videoElement.style.transform = 'scale(0.8)';
+        }
+        
+        // 清空 wrapper 并添加 video 元素
+        localVideoWrapper.innerHTML = '';
+        localVideoWrapper.appendChild(videoElement);
+        localVideoWrapper.classList.add('call-active');
+        
+        // 设置视频流并播放
+        videoElement.srcObject = stream;
+        await videoElement.play();
+        
+        this.localStream = stream;
+        
+        // ============ 新增：画中画功能 ============
+        if (isVoiceCall) {
+            // 语音通话：不显示本地摄像头
+            videoElement.style.display = 'none';
+            console.log('🎤 语音通话模式：隐藏本地摄像头');
+        } else {
+            // 视频通话：显示画中画小窗
+            console.log('🎥 视频通话模式：显示画中画');
+            
+            // 确保视频在数字人区域内
+            const container = document.getElementById('digitalHumanVideoWrapper');
+            if (container && !container.contains(videoElement)) {
+                container.appendChild(videoElement);
+            }
+            
+            // 应用画中画样式
+            videoElement.style.cssText = `
+                position: absolute !important;
+                bottom: 20px !important;
+                right: 20px !important;
+                width: 150px !important;
+                height: 100px !important;
+                border: 3px solid #667eea !important;
+                border-radius: 12px !important;
+                z-index: 10 !important;
+                box-shadow: 0 8px 25px rgba(0,0,0,0.3) !important;
+                object-fit: cover !important;
+            `;
+        }
+        // ============ 画中画功能结束 ============
+        
+    } catch (error) {
+        console.error('摄像头访问失败:', error);
+        this.showToast('无法访问摄像头: ' + error.message, 'error');
+        this.fallbackToSimulatedCamera();
+    }
+}
             initialize3DBeauty() {
                 console.log('初始化3D数字美女...');
                 
