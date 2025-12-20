@@ -1,7 +1,7 @@
 # 项目结构
 
 ```
-├──  数字学伴MVP.mov
+├──  丽娃学伴MVP.mov
 ├── APP.mov
 ├── Hiecho.png
 ├── LICENSE

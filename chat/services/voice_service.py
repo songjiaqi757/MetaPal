@@ -5,7 +5,7 @@ import asyncio
 import edge_tts
 from django.conf import settings
 from mutagen.mp3 import MP3  # 用于获取MP3时长
-
+from gtts import gTTS
 
 class VoiceService:
     def __init__(self):
@@ -66,25 +66,38 @@ class VoiceService:
             return "browser_tts", 0.0
 
     def _edge_tts_fast(self, text, filepath):
-        """快速 Edge TTS 实现"""
+        """使用 gTTS 替代 Edge TTS"""
         try:
-
-            async def generate_audio():
-                communicate = edge_tts.Communicate(text, "zh-CN-XiaoxiaoNeural")
-                await communicate.save(filepath)
-
-            # 运行异步生成
-            asyncio.run(generate_audio())
-
+            # 使用 gTTS 生成语音
+            tts = gTTS(text=text, lang='zh-cn', slow=False)
+            tts.save(filepath)
+            
             if os.path.exists(filepath) and os.path.getsize(filepath) > 100:
                 filename = os.path.basename(filepath)
                 audio_url = f"/media/audio/{filename}"
-                print(f"✅ Edge TTS 成功: {audio_url}")
+                print(f"✅ gTTS 成功: {audio_url}")
                 return audio_url
             return None
 
         except Exception as e:
-            print(f"❌ Edge TTS 失败: {e}")
+            print(f"❌ gTTS 失败: {e}")
+            
+            # 如果gTTS失败，尝试原始的Edge TTS（虽然可能被限流）
+            try:
+                async def generate_audio():
+                    communicate = edge_tts.Communicate(text, "zh-CN-XiaoxiaoNeural")
+                    await communicate.save(filepath)
+
+                asyncio.run(generate_audio())
+                
+                if os.path.exists(filepath) and os.path.getsize(filepath) > 100:
+                    filename = os.path.basename(filepath)
+                    audio_url = f"/media/audio/{filename}"
+                    print(f"✅ Edge TTS 备用成功: {audio_url}")
+                    return audio_url
+            except Exception as e2:
+                print(f"❌ Edge TTS 也失败: {e2}")
+            
             return None
 
     def _get_audio_duration(self, filepath):

@@ -23,8 +23,8 @@ Hiecho/
 │       └── 📄 digital_human.py       # 数字人服务-------------3.Live2D展示比例重构：数字人形象铺满通话界面大半手机屏幕进行交互
 ├── 📁 templates/                     # 模板文件
 │   ├── 📁 registration/              # 认证模板
-│   │   ├── 📄 login.html             # 登录页面(动态背景)-------3.删除登录
-│   │   └── 📄 register.html          # 注册页面(动态背景)-------4.删除注册
+│   │   ├── 📄 login.html             # 登录页面(动态背景)-------4.删除登录
+│   │   └── 📄 register.html          # 注册页面(动态背景)-------5.删除注册
 │   └── 📁 chat/                      # 聊天模板
 │       ├── 📄 home.html              # 主聊天页面
 │       └── 📄 chat_session.html      # 具体会话页面

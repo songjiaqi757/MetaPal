@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>数字学伴 - 智能学习伙伴</title>
+    <title>丽娃学伴 - 智能学习伙伴</title>
     <style>
         * {
             margin: 0;
@@ -816,6 +816,22 @@
             background: linear-gradient(135deg, rgba(102, 126, 234, 0.12), rgba(118, 75, 162, 0.12));
             transform: translateX(5px);
         }
+        /* 隐藏左侧侧边栏（用户信息和对话列） */
+        .sidebar {
+            display: none !important;
+        }
+
+        /* 调整主内容区域，使其占满整个宽度 */
+        .main-content {
+            flex-direction: column !important;
+            gap: 0 !important;
+        }
+
+        /* 确保聊天界面占据全部空间 */
+        .chat-interface {
+            width: 100% !important;
+            flex: 1 0 100% !important;
+        }
     </style>
 </head>
 
@@ -828,7 +844,7 @@
 
     <div class="container">
         <div class="header">
-            <h1>数字学伴</h1>
+            <h1>丽娃学伴</h1>
             <p>您的智能学习伙伴，随时为您解答问题</p>
         </div>
         
@@ -842,7 +858,7 @@
                     </div>
                     <div class="user-info">
                         <div class="username">{{ user.username }}</div>
-                        <div class="user-role">数字学伴</div>
+                        <div class="user-role">丽娃学伴</div>
                     </div>
                     <div class="logout-section">
                         <form action="{% url 'logout' %}" method="post" style="display: inline;">
@@ -958,7 +974,7 @@
                     {% else %}
                     <div class="empty-state">
                         <div class="icon">🎯</div>
-                        <p>开始与数字学伴对话吧！</p>
+                        <p>开始与丽娃学伴对话吧！</p>
                     </div>
                     {% endif %}
                 </div>
@@ -987,7 +1003,196 @@
         </div>
     </div>
 
-    <script>
+<script>
+        // ==================== 手机音频解锁 - 最小化修复 ====================
+
+        // 1. 移动端检测和音频解锁函数
+        function isMobileDevice() {
+            return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        }
+
+        // 2. 音频解锁函数（核心）
+        function unlockAudioForMobile() {
+            if (!isMobileDevice()) return; // 只有移动端需要
+            
+            console.log('📱 检测到移动设备，需要用户交互解锁音频');
+            
+            // 创建解锁提示
+            const unlockOverlay = document.createElement('div');
+            unlockOverlay.id = 'audio-unlock-overlay';
+            unlockOverlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.85);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 9999;
+                backdrop-filter: blur(5px);
+            `;
+            
+            unlockOverlay.innerHTML = `
+                <div style="
+                    background: linear-gradient(135deg, #667eea, #764ba2);
+                    padding: 30px;
+                    border-radius: 20px;
+                    max-width: 90%;
+                    text-align: center;
+                    color: white;
+                    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+                ">
+                    <div style="font-size: 2.5em; margin-bottom: 15px;">🔊</div>
+                    <h3 style="margin-bottom: 10px; font-size: 1.2em;">启用语音功能</h3>
+                    <p style="margin-bottom: 20px; opacity: 0.9; line-height: 1.4;">
+                        手机浏览器需要您的授权才能播放语音。<br>
+                        请点击下方按钮启用数字人的语音功能。
+                    </p>
+                    <button id="unlock-audio-btn" style="
+                        background: white;
+                        color: #667eea;
+                        border: none;
+                        padding: 12px 30px;
+                        border-radius: 25px;
+                        font-size: 1em;
+                        font-weight: bold;
+                        cursor: pointer;
+                        transition: all 0.3s;
+                    ">点击启用语音</button>
+                </div>
+            `;
+            
+            document.body.appendChild(unlockOverlay);
+            
+            // 解锁按钮点击事件
+            document.getElementById('unlock-audio-btn').addEventListener('click', function() {
+                console.log('🔓 用户点击解锁音频');
+                
+                // 播放无声音频以解锁
+                const silentAudio = new Audio();
+                silentAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==';
+                
+                silentAudio.play().then(() => {
+                    console.log('✅ 音频解锁成功');
+                    
+                    // 移除解锁提示
+                    if (unlockOverlay.parentNode) {
+                        unlockOverlay.style.opacity = '0';
+                        unlockOverlay.style.transition = 'opacity 0.3s';
+                        setTimeout(() => {
+                            unlockOverlay.remove();
+                        }, 300);
+                    }
+                    
+                    // 保存解锁状态到本地存储
+                    localStorage.setItem('audio_unlocked', 'true');
+                    
+                    // 显示成功提示
+                    const toast = document.createElement('div');
+                    toast.textContent = '✅ 语音功能已启用，可以开始使用了！';
+                    toast.style.cssText = `
+                        position: fixed;
+                        top: 20px;
+                        right: 20px;
+                        padding: 12px 20px;
+                        background: #28a745;
+                        color: white;
+                        border-radius: 8px;
+                        z-index: 10000;
+                        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                    `;
+                    document.body.appendChild(toast);
+                    setTimeout(() => toast.remove(), 3000);
+                    
+                }).catch(error => {
+                    console.error('❌ 音频解锁失败:', error);
+                    alert('音频解锁失败，请检查浏览器权限或重试');
+                });
+            });
+        }
+
+        // 3. 在页面加载时检查并解锁
+        document.addEventListener('DOMContentLoaded', function() {
+            // 如果是移动设备且未解锁
+            if (isMobileDevice() && !localStorage.getItem('audio_unlocked')) {
+                // 延迟显示解锁提示，让页面先加载
+                setTimeout(() => {
+                    unlockAudioForMobile();
+                }, 1000);
+            }
+            
+            // 如果是移动设备且已解锁，添加全局音频解锁事件
+            if (isMobileDevice()) {
+                // 添加全局点击事件监听器，在需要时重新解锁
+                document.addEventListener('click', function globalUnlockHandler() {
+                    // 如果音频未解锁，尝试解锁
+                    if (!window.audioUnlockedGlobal) {
+                        const silentAudio = new Audio();
+                        silentAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==';
+                        silentAudio.play().then(() => {
+                            window.audioUnlockedGlobal = true;
+                        }).catch(() => {
+                            // 静默失败
+                        });
+                    }
+                    // 移除事件监听器，避免重复
+                    document.removeEventListener('click', globalUnlockHandler);
+                });
+            }
+        });
+
+        // 4. 增强播放函数（修改原有播放逻辑）
+        function playAudioWithMobileSupport(audioUrl) {
+            return new Promise((resolve, reject) => {
+                if (isMobileDevice() && !localStorage.getItem('audio_unlocked')) {
+                    console.warn('📱 移动端音频未解锁，无法播放');
+                    unlockAudioForMobile(); // 显示解锁提示
+                    reject('音频未解锁');
+                    return;
+                }
+                
+                const audio = new Audio();
+                audio.src = audioUrl;
+                audio.preload = 'auto';
+                audio.crossOrigin = 'anonymous';
+                
+                audio.oncanplaythrough = () => {
+                    console.log('✅ 音频加载完成，可以播放');
+                };
+                
+                audio.onplay = () => {
+                    console.log('🔊 音频开始播放');
+                    resolve(true);
+                };
+                
+                audio.onerror = (error) => {
+                    console.error('❌ 音频播放错误:', error);
+                    reject(error);
+                };
+                
+                audio.onended = () => {
+                    console.log('🏁 音频播放结束');
+                    resolve(true);
+                };
+                
+                // 尝试播放
+                audio.play().catch(error => {
+                    console.error('❌ 播放失败，可能未解锁:', error);
+                    
+                    // 如果是移动端未解锁，显示提示
+                    if (isMobileDevice()) {
+                        unlockAudioForMobile();
+                    }
+                    
+                    reject(error);
+                });
+            });
+        }
+
+        // ==================== 以下是你的原有代码（只做了最小修改） ====================
+
         // 数字人视频通话核心类
         class DigitalHumanVideoCall {
             constructor() {
@@ -1001,7 +1206,6 @@
                 this.isListening = false;
 
                 // 新增：数字人驱动实例
-                // 在 constructor() 方法中添加：
                 this.digitalHumanApp = null;
                 this.digitalHumanModel = null;
                 this.isDigitalHumanReady = false;
@@ -1050,77 +1254,78 @@
                     this.showToast('启动失败: ' + error.message, 'error');
                 }
             }
-async startRealCamera() {
-    try {
-        // 🔥 新增：判断调用来源
-        const isVoiceCall = window.currentCallMode === 'voice';
-        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-        
-        const constraints = isVoiceCall ? {
-            // 语音通话：只请求音频
-            audio: {
-                echoCancellation: true,
-                noiseSuppression: true,
-                autoGainControl: true
+
+            async startRealCamera() {
+                try {
+                    // 🔥 新增：判断调用来源
+                    const isVoiceCall = window.currentCallMode === 'voice';
+                    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+                    
+                    const constraints = isVoiceCall ? {
+                        // 语音通话：只请求音频
+                        audio: {
+                            echoCancellation: true,
+                            noiseSuppression: true,
+                            autoGainControl: true
+                        }
+                    } : {
+                        // 视频通话：请求视频+音频
+                        video: {
+                            // 🔥 手机端使用更低分辨率
+                            width: isMobile ? { ideal: 320 } : { ideal: 640 },
+                            height: isMobile ? { ideal: 240 } : { ideal: 480 },
+                            frameRate: isMobile ? { ideal: 15 } : { ideal: 30 },
+                            facingMode: "user"
+                        },
+                        audio: {
+                            echoCancellation: true,
+                            noiseSuppression: true,
+                            autoGainControl: true
+                        }
+                    };
+                    
+                    const stream = await navigator.mediaDevices.getUserMedia(constraints);
+                    
+                    const localVideoWrapper = document.getElementById('localVideoWrapper');
+                    
+                    // 隐藏占位符
+                    document.querySelectorAll('.video-placeholder').forEach(el => {
+                        el.style.display = 'none';
+                    });
+                    
+                    // 创建 video 元素
+                    const videoElement = document.createElement('video');
+                    videoElement.id = 'local-video';
+                    videoElement.autoplay = true;
+                    videoElement.playsinline = true;
+                    videoElement.muted = true;
+                    videoElement.style.width = '100%';
+                    videoElement.style.height = '100%';
+                    videoElement.style.objectFit = 'cover';
+                    videoElement.style.borderRadius = '8px';
+                    
+                    // 🔥 手机端缩小本地视频预览
+                    if (isMobile && !isVoiceCall) {
+                        videoElement.style.transform = 'scale(0.8)';
+                    }
+                    
+                    // 清空 wrapper 并添加 video 元素
+                    localVideoWrapper.innerHTML = '';
+                    localVideoWrapper.appendChild(videoElement);
+                    localVideoWrapper.classList.add('call-active');
+                    
+                    // 设置视频流并播放
+                    videoElement.srcObject = stream;
+                    await videoElement.play();
+                    
+                    this.localStream = stream;
+                    
+                } catch (error) {
+                    console.error('摄像头访问失败:', error);
+                    this.showToast('无法访问摄像头: ' + error.message, 'error');
+                    this.fallbackToSimulatedCamera();
+                }
             }
-        } : {
-            // 视频通话：请求视频+音频
-            video: {
-                // 🔥 手机端使用更低分辨率
-                width: isMobile ? { ideal: 320 } : { ideal: 640 },
-                height: isMobile ? { ideal: 240 } : { ideal: 480 },
-                frameRate: isMobile ? { ideal: 15 } : { ideal: 30 },
-                facingMode: "user"
-            },
-            audio: {
-                echoCancellation: true,
-                noiseSuppression: true,
-                autoGainControl: true
-            }
-        };
-        
-        const stream = await navigator.mediaDevices.getUserMedia(constraints);
-        
-        const localVideoWrapper = document.getElementById('localVideoWrapper');
-        
-        // 隐藏占位符
-        document.querySelectorAll('.video-placeholder').forEach(el => {
-            el.style.display = 'none';
-        });
-        
-        // 创建 video 元素
-        const videoElement = document.createElement('video');
-        videoElement.id = 'local-video';
-        videoElement.autoplay = true;
-        videoElement.playsinline = true;
-        videoElement.muted = true;
-        videoElement.style.width = '100%';
-        videoElement.style.height = '100%';
-        videoElement.style.objectFit = 'cover';
-        videoElement.style.borderRadius = '8px';
-        
-        // 🔥 手机端缩小本地视频预览
-        if (isMobile && !isVoiceCall) {
-            videoElement.style.transform = 'scale(0.8)';
-        }
-        
-        // 清空 wrapper 并添加 video 元素
-        localVideoWrapper.innerHTML = '';
-        localVideoWrapper.appendChild(videoElement);
-        localVideoWrapper.classList.add('call-active');
-        
-        // 设置视频流并播放
-        videoElement.srcObject = stream;
-        await videoElement.play();
-        
-        this.localStream = stream;
-        
-    } catch (error) {
-        console.error('摄像头访问失败:', error);
-        this.showToast('无法访问摄像头: ' + error.message, 'error');
-        this.fallbackToSimulatedCamera();
-    }
-}
 
             initialize3DBeauty() {
                 console.log('初始化3D数字美女...');
@@ -1196,8 +1401,8 @@ async startRealCamera() {
                 };
 
                 this.recognition.onresult = (event) => {
-                      // 🔥 关键修复：如果数字人正在说话，直接忽略用户语音
-                      if (this.isSpeaking) return;
+                    // 🔥 关键修复：如果数字人正在说话，直接忽略用户语音
+                    if (this.isSpeaking) return;
                     let finalTranscript = '';
                     let interimTranscript = '';
 
@@ -1246,6 +1451,13 @@ async startRealCamera() {
             }
 
             async sendVoiceMessageToDigitalHuman(message) {
+                // 🔥 新增：移动端音频解锁检查
+                if (isMobileDevice() && !localStorage.getItem('audio_unlocked')) {
+                    console.log('📱 移动端音频未解锁，先提示用户');
+                    unlockAudioForMobile();
+                    return; // 等待用户解锁后再继续
+                }
+                
                 if (!message.trim()) return;
 
                 try {
@@ -1380,7 +1592,7 @@ async startRealCamera() {
             // 在 DigitalHumanVideoCall 类中添加以下方法：
             async playDigitalHumanResponse(text, audioUrl, audioDuration = 5) {
                 // 🔥 关键：开始播报时设置状态
-                 this.isSpeaking = true;
+                this.isSpeaking = true;
     
                 console.log('🔊 播放数字人回复:', { text, audioUrl, audioDuration });
 
@@ -1406,7 +1618,7 @@ async startRealCamera() {
                             console.log('✅ speak方法调用成功');
 
                             // 等待真实语音时长
-                            await new Promise(resolve => setTimeout(resolve, audioDuration * 1000 +1000));
+                            await new Promise(resolve => setTimeout(resolve, audioDuration * 1000 + 1000));
                             return;
                         } else {
                             console.warn('❌ 未找到数字人模型或speak方法');
@@ -1418,6 +1630,13 @@ async startRealCamera() {
 
                 } catch (error) {
                     console.error('🎵 播放失败:', error);
+                    
+                    // 🔥 新增：移动端音频解锁提示
+                    if (isMobileDevice() && error.message && error.message.includes('play')) {
+                        console.log('📱 移动端播放失败，显示解锁提示');
+                        unlockAudioForMobile();
+                    }
+                    
                     await this.fallbackToBrowserTTS(text);
                 } finally {
                     this.isSpeaking = false;
@@ -1698,35 +1917,32 @@ async startRealCamera() {
                 }
             }
 
-
-async endCall() {
-    try {
-        // 简单清理：停止语音识别和摄像头
-        if (this.recognition) {
-            this.recognition.stop();
-        }
-        
-        if (this.localStream) {
-            this.localStream.getTracks().forEach(track => track.stop());
-            this.localStream = null;
-        }
-        
-        // 显示结束提示
-        this.showToast('通话已结束', 'info');
-        
-        // 🔥 关键：立即刷新页面，彻底停止所有语音
-        setTimeout(() => {
-            window.location.reload();
-        }, 500); // 延迟0.5秒让用户看到提示
-        
-    } catch (error) {
-        console.error('结束通话失败:', error);
-        // 即使出错也强制刷新
-        window.location.reload();
-    }
-}
-
-
+            async endCall() {
+                try {
+                    // 简单清理：停止语音识别和摄像头
+                    if (this.recognition) {
+                        this.recognition.stop();
+                    }
+                    
+                    if (this.localStream) {
+                        this.localStream.getTracks().forEach(track => track.stop());
+                        this.localStream = null;
+                    }
+                    
+                    // 显示结束提示
+                    this.showToast('通话已结束', 'info');
+                    
+                    // 🔥 关键：立即刷新页面，彻底停止所有语音
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 500); // 延迟0.5秒让用户看到提示
+                    
+                } catch (error) {
+                    console.error('结束通话失败:', error);
+                    // 即使出错也强制刷新
+                    window.location.reload();
+                }
+            }
 
             updateCallUI(isInCall) {
                 const endCallBtn = document.getElementById('endCallBtn');
@@ -1768,7 +1984,7 @@ async endCall() {
                     if (toast.parentNode) {
                         toast.parentNode.removeChild(toast);
                     }
-                }, durationSeconds * 1000+1000); // 用动态秒数
+                }, durationSeconds * 1000 + 1000); // 用动态秒数
             }
         }
 
@@ -1788,19 +2004,19 @@ async endCall() {
             digitalHumanCall.endCall();
         }
 
-  // 语音通话启动函数
-function startDigitalHumanVoiceCall() {
-    window.currentCallMode = 'voice';
-    console.log('🎤 设置语音模式:', window.currentCallMode);
-    digitalHumanCall.startVideoCall();
-}
+        // 语音通话启动函数
+        function startDigitalHumanVoiceCall() {
+            window.currentCallMode = 'voice';
+            console.log('🎤 设置语音模式:', window.currentCallMode);
+            digitalHumanCall.startVideoCall();
+        }
 
-// 视频通话启动函数  
-function startDigitalHumanVideoCall() {
-    window.currentCallMode = 'video';
-    console.log('🎥 设置视频模式:', window.currentCallMode);
-    digitalHumanCall.startVideoCall();
-}
+        // 视频通话启动函数  
+        function startDigitalHumanVideoCall() {
+            window.currentCallMode = 'video';
+            console.log('🎥 设置视频模式:', window.currentCallMode);
+            digitalHumanCall.startVideoCall();
+        }
 
         function endDigitalHumanCall() {
             digitalHumanCall.endCall();
@@ -1841,31 +2057,31 @@ function startDigitalHumanVideoCall() {
             }
             
 
-             // 🔥 添加这个缺失的方法
-    showToast(message, type = 'info', durationSeconds = 3) {
-        const toast = document.createElement('div');
-        toast.textContent = message;
-        toast.style.cssText = `
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            padding: 12px 20px;
-            background: ${type === 'error' ? '#dc3545' : type === 'warning' ? '#ffc107' : type === 'success' ? '#28a745' : '#007bff'};
-            color: white;
-            border-radius: 8px;
-            z-index: 1000;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            font-family: inherit;
-        `;
-        
-        document.body.appendChild(toast);
-        
-        setTimeout(() => {
-            if (toast.parentNode) {
-                toast.parentNode.removeChild(toast);
+            // 🔥 添加这个缺失的方法
+            showToast(message, type = 'info', durationSeconds = 3) {
+                const toast = document.createElement('div');
+                toast.textContent = message;
+                toast.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    padding: 12px 20px;
+                    background: ${type === 'error' ? '#dc3545' : type === 'warning' ? '#ffc107' : type === 'success' ? '#28a745' : '#007bff'};
+                    color: white;
+                    border-radius: 8px;
+                    z-index: 1000;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                    font-family: inherit;
+                `;
+                
+                document.body.appendChild(toast);
+                
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, durationSeconds * 1000);
             }
-        }, durationSeconds * 1000);
-    }
 
             // 在 ChatInterface 类中添加这些方法
             // 修复删除对话方法 - 移除确认提示
@@ -2242,7 +2458,7 @@ function startDigitalHumanVideoCall() {
                     <div class="typing-dot"></div>
                     <div class="typing-dot"></div>
                     <div class="typing-dot"></div>
-                    <span style="margin-left: 10px; color: #6c757d;">数字学伴正在思考...</span>
+                    <span style="margin-left: 10px; color: #6c757d;">丽娃学伴正在思考...</span>
                 `;
                 this.chatMessages.appendChild(typingIndicator);
                 this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
@@ -2357,20 +2573,15 @@ function startDigitalHumanVideoCall() {
                 }
             }
             
+            // 🔥 修改播放音频方法，使用增强版
             playAudio(audioUrl) {
-                try {
-                    const audio = new Audio(audioUrl);
-                    audio.onplay = () => {
-                        this.showToast('正在播放语音...', 'info');
-                    };
-                    audio.onerror = () => {
-                        this.showToast('语音播放失败', 'error');
-                    };
-                    audio.play();
-                } catch (error) {
-                    console.error('播放音频失败:', error);
-                    this.showToast('播放音频失败', 'error');
-                }
+                // 使用增强版的播放函数
+                playAudioWithMobileSupport(audioUrl).then(() => {
+                    this.showToast('正在播放语音...', 'info');
+                }).catch(error => {
+                    console.error('播放失败:', error);
+                    this.showToast('播放失败，请检查音频权限', 'error');
+                });
             }
             
             async playSpecificAudio(text) {
@@ -2649,7 +2860,9 @@ function startDigitalHumanVideoCall() {
         // 暂时让语音通话使用视频通话的功能
         // 下次再优化为纯语音模式
 
+</script>
 
-    </script> 
+
+ 
 </body>
 </html>

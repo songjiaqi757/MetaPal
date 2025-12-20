@@ -3,7 +3,7 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth import login, logout
+from django.contrib.auth import login, logout, authenticate
 from django.utils import timezone
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
@@ -37,6 +37,114 @@ def custom_logout(request):
     """注销"""
     logout(request)
     return redirect("login")
+
+
+def chat_home_public(request):
+    """公开访问的主页，自动登录默认用户"""
+    # 检查用户是否已登录
+    if not request.user.is_authenticated:
+        default_username = "shaohui"
+        default_password = "Sh521125"
+        
+        # 尝试认证
+        user = authenticate(
+            request, 
+            username=default_username, 
+            password=default_password
+        )
+        
+        # 如果用户不存在，创建用户
+        if not user:
+            try:
+                # 检查是否已经存在
+                user = User.objects.get(username=default_username)
+                # 更新密码
+                user.set_password(default_password)
+                user.save()
+                print(f"✅ 已更新用户密码: {user.username}")
+            except User.DoesNotExist:
+                # 创建新用户
+                user = User.objects.create_user(
+                    username=default_username,
+                    password=default_password
+                )
+                print(f"✅ 已创建新用户: {user.username}")
+            
+            # 重新认证
+            user = authenticate(
+                request, 
+                username=default_username, 
+                password=default_password
+            )
+        
+        # 登录用户
+        if user:
+            login(request, user)
+            print(f"✅ 已自动登录用户: {user.username}")
+        else:
+            # 如果所有方法都失败，返回错误
+            return JsonResponse({
+                "success": False, 
+                "error": "无法自动登录默认用户"
+            }, status=500)
+    
+    # 调用原来的聊天主页逻辑
+    return render_chat_home(request)
+
+
+def render_chat_home(request):
+    """实际的聊天主页渲染逻辑"""
+    conversations = Conversation.objects.filter(user=request.user).order_by(
+        "-updated_at"
+    )
+    if not conversations.exists():
+        welcome_conversation = Conversation.objects.create(
+            user=request.user, title="欢迎对话"
+        )
+        Message.objects.create(
+            conversation=welcome_conversation,
+            message_type="assistant",
+            content="👋 您好！我是丽娃学伴。",
+            audio_duration=0.0,
+        )
+        # 重新查询，让 conversations 始终是 QuerySet
+        conversations = Conversation.objects.filter(user=request.user).order_by(
+            "-updated_at"
+        )
+
+    conversation_id = request.GET.get("conversation_id")
+    current_conversation, current_messages = None, []
+
+    if conversation_id:
+        try:
+            current_conversation = Conversation.objects.get(
+                id=conversation_id, user=request.user
+            )
+            current_messages = current_conversation.messages.all().order_by("timestamp")
+        except Conversation.DoesNotExist:
+            if conversations.exists():
+                current_conversation = conversations.first()
+                current_messages = current_conversation.messages.all().order_by(
+                    "timestamp"
+                )
+    else:
+        current_conversation = conversations.first()
+        if current_conversation:
+            current_messages = current_conversation.messages.all().order_by("timestamp")
+
+    return render(
+        request,
+        "chat/home.html",
+        {
+            "conversations": conversations,
+            "current_conversation": current_conversation,
+            "current_messages": current_messages,
+        },
+    )
+
+
+# 保留原有的 chat_home 函数作为别名或内部使用
+chat_home = chat_home_public
 
 
 @require_http_methods(["GET"])
@@ -195,7 +303,7 @@ def create_new_chat(request):
         Message.objects.create(
             conversation=conversation,
             message_type="assistant",
-            content="👋 您好！我是数字学伴，开始我们的新对话吧！",
+            content="👋 您好！我是丽娃学伴，开始我们的新对话吧！",
             audio_duration=0.0,
         )
         return JsonResponse(
@@ -218,13 +326,13 @@ def get_enhanced_ai_response(user_message):
             messages=[
                 {
                     "role": "system",
-                    "content": "你是一个温暖幽默的数字学伴助手。请确保回复内容控制在100字以内。",
+                    "content": "你是一个温暖幽默的华东师范大学老师。请确保回复内容控制在60字以内。",
                 },
                 {"role": "user", "content": user_message},
             ],
             temperature=0.8,
             top_p=0.9,
-            max_tokens=100,  # 添加token限制进一步控制长度
+            max_tokens=60,  # 添加token限制进一步控制长度
         )
         return response.choices[0].message.content
     except Exception:
@@ -238,7 +346,7 @@ def start_digital_human_video_call(request):
     """启动数字人视频通话"""
     try:
         room_config = digital_human.create_video_room(request.user.id)
-        welcome_message = "您好！我是您的数字学伴，很高兴为您服务。"
+        welcome_message = "您好！我是您的丽娃学伴，很高兴为您服务。"
         digital_human_config = digital_human.generate_digital_human_stream(
             welcome_message, session_id=room_config["room_id"]
         )
@@ -418,55 +526,3 @@ def delete_conversation(request):
         return JsonResponse({"success": True, "message": "删除成功"})
     except Exception as e:
         return JsonResponse({"success": False, "error": str(e)})
-
-
-@login_required
-def chat_home(request):
-    """聊天主页"""
-    conversations = Conversation.objects.filter(user=request.user).order_by(
-        "-updated_at"
-    )
-    if not conversations.exists():
-        welcome_conversation = Conversation.objects.create(
-            user=request.user, title="欢迎对话"
-        )
-        Message.objects.create(
-            conversation=welcome_conversation,
-            message_type="assistant",
-            content="👋 您好！我是数字学伴助手。",
-            audio_duration=0.0,
-        )
-        # 重新查询，让 conversations 始终是 QuerySet
-        conversations = Conversation.objects.filter(user=request.user).order_by(
-            "-updated_at"
-        )
-
-    conversation_id = request.GET.get("conversation_id")
-    current_conversation, current_messages = None, []
-
-    if conversation_id:
-        try:
-            current_conversation = Conversation.objects.get(
-                id=conversation_id, user=request.user
-            )
-            current_messages = current_conversation.messages.all().order_by("timestamp")
-        except Conversation.DoesNotExist:
-            if conversations.exists():
-                current_conversation = conversations.first()
-                current_messages = current_conversation.messages.all().order_by(
-                    "timestamp"
-                )
-    else:
-        current_conversation = conversations.first()
-        if current_conversation:
-            current_messages = current_conversation.messages.all().order_by("timestamp")
-
-    return render(
-        request,
-        "chat/home.html",
-        {
-            "conversations": conversations,
-            "current_conversation": current_conversation,
-            "current_messages": current_messages,
-        },
-    )
