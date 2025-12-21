@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>丽娃学伴 - 智能学习伙伴</title>
     <style>
         * {
@@ -136,7 +135,6 @@
             min-width: 280px;
         }
         
-        /* 用户信息卡片样式 */
         .user-profile-card {
             display: flex;
             align-items: center;
@@ -287,7 +285,6 @@
             min-width: 0;
         }
         
-        /* 视频通话区域样式 */
         .video-call-section {
             background: linear-gradient(135deg, rgba(227, 242, 253, 0.9), rgba(187, 222, 251, 0.9));
             border-radius: 16px;
@@ -351,12 +348,10 @@
             margin-bottom: 8px;
         }
 
-        /* 通话激活状态 */
         .call-active .video-placeholder {
             display: none;
         }
 
-        /* 3D数字美女动画 */
         @keyframes beauty-float {
             0%, 100% { 
                 transform: translateY(0px) rotate(0deg); 
@@ -648,7 +643,6 @@
             opacity: 0.5;
         }
         
-        /* 滚动条样式 */
         .chat-messages::-webkit-scrollbar {
             width: 6px;
         }
@@ -691,7 +685,6 @@
             40% { transform: scale(1); }
         }
 
-        /* 响应式设计 */
         @media (max-width: 768px) {
             .container {
                 padding: 10px;
@@ -816,47 +809,40 @@
             background: linear-gradient(135deg, rgba(102, 126, 234, 0.12), rgba(118, 75, 162, 0.12));
             transform: translateX(5px);
         }
-        /* 隐藏左侧侧边栏（用户信息和对话列） */
+
         .sidebar {
             display: none !important;
         }
 
-        /* 调整主内容区域，使其占满整个宽度 */
         .main-content {
             flex-direction: column !important;
             gap: 0 !important;
         }
 
-        /* 确保聊天界面占据全部空间 */
         .chat-interface {
             width: 100% !important;
             flex: 1 0 100% !important;
         }
 
-
-                /* 隐藏本地视频区域，让数字人占满 */
         #localVideoWrapper {
-            display: none !important;  /* 隐藏"您"的摄像头区域 */
+            display: none !important;
         }
 
-        /* 让数字人视频区域占满整个容器 */
         #digitalHumanVideoWrapper {
-            flex: 1 0 100% !important;  /* 占据100%宽度 */
+            flex: 1 0 100% !important;
             min-height: 250px !important;
         }
 
-        /* 视频容器布局调整 */
         .video-container {
-            flex-direction: column !important;  /* 改为垂直布局 */
+            flex-direction: column !important;
             height: auto !important;
         }
 
-        /* 当开启摄像头时显示小窗 */
         #local-video {
             position: absolute !important;
             bottom: 20px !important;
             right: 20px !important;
-            width: 15px !important;    /* 小窗大小 */
+            width: 15px !important;
             height: 10px !important;
             border: 3px solid #667eea !important;
             border-radius: 12px !important;
@@ -865,212 +851,191 @@
             object-fit: cover !important;
         }
 
-       /* ==================== 竖屏专用样式 ==================== */
-@media (orientation: portrait) and (max-width: 768px) {
-    /* 1. 调整主容器 */
-    .main-content {
-        min-height: calc(100vh - 120px); /* 动态计算高度 */
-        padding: 15px;
-    }
-    
-    /* 2. 视频通话区域优化 */
-    .video-call-section {
-        padding: 15px;
-        margin-bottom: 15px;
-    }
-    
-    .video-container {
-        min-height: 180px !important; /* 减小高度占用 */
-        max-height: 30vh; /* 限制最大高度为视口30% */
-        flex-direction: column !important;
-    }
-    
-    .video-wrapper {
-        min-height: 120px !important; /* 减小最小高度 */
-        height: 45%; /* 两个视频各占45%高度 */
-        margin-bottom: 10px;
-    }
-    
-    /* 3. 数字人视频区域优先显示 */
-    #digitalHumanVideoWrapper {
-        min-height: 140px !important;
-        height: 50% !important;
-        order: -1; /* 数字人视频显示在上面 */
-    }
-    
-    /* 4. 本地视频（画中画）调整 */
-    #local-video {
-        position: absolute !important;
-        bottom: 10px !important;
-        right: 10px !important;
-        width: 80px !important;    /* 竖屏时更小 */
-        height: 60px !important;
-        border-width: 2px !important;
-        z-index: 20 !important;
-    }
-    
-    /* 5. 聊天消息区域优化 */
-    .chat-messages {
-        max-height: 30vh !important; /* 给视频留出更多空间 */
-        margin-bottom: 15px;
-        padding: 15px;
-    }
-    
-    /* 6. 输入区域优化 */
-    .input-area {
-        flex-wrap: wrap;
-    }
-    
-    .message-input {
-        min-height: 45px !important;
-        max-height: 80px;
-        font-size: 14px;
-    }
-    
-    .voice-btn, .send-btn {
-        padding: 12px 15px;
-        min-width: 45px;
-    }
-    
-    /* 7. 快速操作按钮优化 */
-    .quick-actions {
-        gap: 8px;
-        margin-top: 12px;
-    }
-    
-    .quick-btn {
-        padding: 6px 12px;
-        font-size: 12px;
-        margin-bottom: 5px;
-    }
-    
-    /* 8. 通话按钮优化 */
-    .call-controls {
-        gap: 8px;
-        margin-top: 10px;
-    }
-    
-    .call-btn {
-        padding: 10px 12px !important;
-        min-width: 90px !important;
-        font-size: 12px !important;
-        flex: 1; /* 按钮等宽 */
-    }
-    
-    /* 9. 状态显示优化 */
-    .call-status {
-        font-size: 12px;
-        margin-top: 8px;
-        padding: 0 10px;
-    }
-    
-    /* 10. 用户信息卡片简化 */
-    .user-profile-card {
-        padding: 12px;
-        margin-bottom: 15px;
-    }
-    
-    .username {
-        font-size: 14px;
-    }
-    
-    .user-role {
-        font-size: 11px;
-    }
-    
-    /* 11. 侧边栏调整（虽然隐藏了，但以防万一） */
-    .sidebar {
-        display: none !important; /* 确保完全隐藏 */
-    }
-    
-    /* 12. 消息气泡调整 */
-    .message {
-        max-width: 90% !important; /* 竖屏时消息更窄 */
-        padding: 12px;
-        margin-bottom: 10px;
-    }
-    
-    .message-content {
-        font-size: 13px;
-        line-height: 1.4;
-    }
-    
-    /* 13. 头部调整 */
-    .header h1 {
-        font-size: 1.6em;
-        margin-bottom: 5px;
-    }
-    
-    .header p {
-        font-size: 0.95em;
-    }
-    
-    /* 14. 空状态优化 */
-    .empty-state .icon {
-        font-size: 2.2em;
-    }
-    
-    /* 15. 保证内容不被键盘遮挡（iOS Safari 特殊处理） */
-    .main-content {
-        -webkit-overflow-scrolling: touch;
-    }
-    
-    /* 16. Live2D数字人容器优化 */
-    #digital-human-video {
-        background: linear-gradient(135deg, rgba(255,154,158,0.9), rgba(254,207,239,0.9)) !important;
-    }
+        @media (orientation: portrait) and (max-width: 768px) {
+            .main-content {
+                min-height: calc(100vh - 120px);
+                padding: 15px;
+            }
+            
+            .video-call-section {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+            
+            .video-container {
+                min-height: 180px !important;
+                max-height: 30vh;
+                flex-direction: column !important;
+            }
+            
+            .video-wrapper {
+                min-height: 120px !important;
+                height: 45%;
+                margin-bottom: 10px;
+            }
+            
+            #digitalHumanVideoWrapper {
+                min-height: 140px !important;
+                height: 50% !important;
+                order: -1;
+            }
+            
+            #local-video {
+                position: absolute !important;
+                bottom: 10px !important;
+                right: 10px !important;
+                width: 80px !important;
+                height: 60px !important;
+                border-width: 2px !important;
+                z-index: 20 !important;
+            }
+            
+            .chat-messages {
+                max-height: 30vh !important;
+                margin-bottom: 15px;
+                padding: 15px;
+            }
+            
+            .input-area {
+                flex-wrap: wrap;
+            }
+            
+            .message-input {
+                min-height: 45px !important;
+                max-height: 80px;
+                font-size: 14px;
+            }
+            
+            .voice-btn, .send-btn {
+                padding: 12px 15px;
+                min-width: 45px;
+            }
+            
+            .quick-actions {
+                gap: 8px;
+                margin-top: 12px;
+            }
+            
+            .quick-btn {
+                padding: 6px 12px;
+                font-size: 12px;
+                margin-bottom: 5px;
+            }
+            
+            .call-controls {
+                gap: 8px;
+                margin-top: 10px;
+            }
+            
+            .call-btn {
+                padding: 10px 12px !important;
+                min-width: 90px !important;
+                font-size: 12px !important;
+                flex: 1;
+            }
+            
+            .call-status {
+                font-size: 12px;
+                margin-top: 8px;
+                padding: 0 10px;
+            }
+            
+            .user-profile-card {
+                padding: 12px;
+                margin-bottom: 15px;
+            }
+            
+            .username {
+                font-size: 14px;
+            }
+            
+            .user-role {
+                font-size: 11px;
+            }
+            
+            .sidebar {
+                display: none !important;
+            }
+            
+            .message {
+                max-width: 90% !important;
+                padding: 12px;
+                margin-bottom: 10px;
+            }
+            
+            .message-content {
+                font-size: 13px;
+                line-height: 1.4;
+            }
+            
+            .header h1 {
+                font-size: 1.6em;
+                margin-bottom: 5px;
+            }
+            
+            .header p {
+                font-size: 0.95em;
+            }
+            
+            .empty-state .icon {
+                font-size: 2.2em;
+            }
+            
+            .main-content {
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            #digital-human-video {
+                background: linear-gradient(135deg, rgba(255,154,158,0.9), rgba(254,207,239,0.9)) !important;
+            }
+        }
 
-}
+        @media (orientation: portrait) and (max-width: 400px) {
+            .video-container {
+                min-height: 150px !important;
+                max-height: 25vh;
+            }
+            
+            .video-wrapper {
+                min-height: 100px !important;
+            }
+            
+            #digitalHumanVideoWrapper {
+                min-height: 110px !important;
+            }
+            
+            .header h1 {
+                font-size: 1.4em;
+            }
+            
+            .call-btn {
+                min-width: 80px !important;
+                padding: 8px 10px !important;
+                font-size: 11px !important;
+            }
+            
+            #local-video {
+                width: 60px !important;
+                height: 45px !important;
+                bottom: 8px !important;
+                right: 8px !important;
+            }
+        }
 
-/* ==================== 小屏幕竖屏额外优化 ==================== */
-@media (orientation: portrait) and (max-width: 400px) {
-    .video-container {
-        min-height: 150px !important;
-        max-height: 25vh;
-    }
-    
-    .video-wrapper {
-        min-height: 100px !important;
-    }
-    
-    #digitalHumanVideoWrapper {
-        min-height: 110px !important;
-    }
-    
-    .header h1 {
-        font-size: 1.4em;
-    }
-    
-    .call-btn {
-        min-width: 80px !important;
-        padding: 8px 10px !important;
-        font-size: 11px !important;
-    }
-    
-    #local-video {
-        width: 60px !important;
-        height: 45px !important;
-        bottom: 8px !important;
-        right: 8px !important;
-    }
-}
-
-/* ==================== 平板竖屏优化 ==================== */
-@media (orientation: portrait) and (min-width: 769px) and (max-width: 1024px) {
-    .video-container {
-        min-height: 220px !important;
-        max-height: 25vh;
-    }
-    
-    .video-wrapper {
-        min-height: 160px !important;
-    }
-    
-    .chat-messages {
-        max-height: 35vh !important;
-    }
-} 
-
+        @media (orientation: portrait) and (min-width: 769px) and (max-width: 1024px) {
+            .video-container {
+                min-height: 220px !important;
+                max-height: 25vh;
+            }
+            
+            .video-wrapper {
+                min-height: 160px !important;
+            }
+            
+            .chat-messages {
+                max-height: 35vh !important;
+            }
+        }
     </style>
 </head>
 
@@ -1088,9 +1053,7 @@
         </div>
         
         <div class="main-content">
-            <!-- 侧边栏 -->
             <div class="sidebar">
-                <!-- 用户信息卡片 -->
                 <div class="user-profile-card">
                     <div class="user-avatar">
                         <span class="avatar-icon">👤</span>
@@ -1117,11 +1080,9 @@
 
                 <div class="conversation-list" id="conversationList">
                     {% for conversation in conversations %}
-                    <!-- 确保这一行没有 onclick 事件 -->
                     <div class="conversation-item {% if current_conversation and current_conversation.id == conversation.id %}active{% elif not current_conversation and forloop.first %}active{% endif %}" 
                          data-id="{{ conversation.id }}">
                         <div class="conversation-header">
-                            <!-- 只保留这个 onclick -->
                             <div class="conversation-title" onclick="chatInterface.loadConversation({{ conversation.id }}, event)">
                                 {{ conversation.title }}
                             </div>
@@ -1140,11 +1101,8 @@
                 </div>
             </div>
             
-            <!-- 聊天界面 -->
             <div class="chat-interface">
-                <!-- 视频通话区域 -->
                 <div class="video-call-section" id="videoCallSection">
-                    <!-- 视频容器单独一行 -->
                     <div class="video-container">
                         <div class="video-wrapper" id="localVideoWrapper">
                             <div class="video-label">📹 您</div>
@@ -1156,7 +1114,6 @@
                         <div class="video-wrapper" id="digitalHumanVideoWrapper">
                             <div class="video-label">👩💖 Live2D智能助手</div>
                             <div id="digital-human-video" class="video-element">
-                                <!-- 保持占位符，启动时替换为 Live2D -->
                                 <div class="video-placeholder">
                                     <div class="icon">👩💻</div>
                                     <div>等待Live2D助手连接</div>
@@ -1165,7 +1122,6 @@
                         </div>
                     </div>
 
-                    <!-- 控制按钮单独一行 - 完全不变 -->
                     <div class="call-controls">
                         <button class="call-btn video-call-btn" onclick="startDigitalHumanVideoCall()">
                             <span>📹</span>视频通话
@@ -1178,11 +1134,9 @@
                         </button>
                     </div>
                     
-                    <!-- 状态单独一行 -->
                     <div class="call-status" id="callStatus">准备连接Live2D数字人音视频通话...</div>
                 </div>
 
-                <!-- 消息显示区域 -->
                 <div class="chat-messages" id="chatMessages">
                     {% if current_conversation and current_messages %}
                         {% for message in current_messages %}
@@ -1218,7 +1172,6 @@
                     {% endif %}
                 </div>
                 
-                <!-- 快速操作 -->
                 <div class="quick-actions">
                     <button class="quick-btn" onclick="chatInterface.quickAction('你好')">👋 打招呼</button>
                     <button class="quick-btn" onclick="chatInterface.quickAction('现在几点')">🕒 询问时间</button>
@@ -1226,7 +1179,6 @@
                     <button class="quick-btn" onclick="chatInterface.quickAction('你会做什么')">🎯 功能说明</button>
                 </div>
                 
-                <!-- 输入区域 -->
                 <div class="input-area">
                     <div class="input-container">
                         <textarea class="message-input" id="messageInput" 
@@ -1243,457 +1195,438 @@
     </div>
 
 <script>
-        // ==================== 手机音频解锁 - 最小化修复 ====================
+// ==================== 手机音频解锁 - 最小化修复 ====================
 
-        // 1. 移动端检测和音频解锁函数
-        function isMobileDevice() {
-            return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-        }
+function isMobileDevice() {
+    return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+}
 
-        // 2. 音频解锁函数（核心）
-
-        // 3. 在页面加载时检查并解锁
-        document.addEventListener('DOMContentLoaded', function() {
-            // 如果是移动设备且未解锁
-            if (isMobileDevice() && !localStorage.getItem('audio_unlocked')) {
-                // 延迟显示解锁提示，让页面先加载
-                setTimeout(() => {
-                    unlockAudioForMobile();
-                }, 1000);
-            }
-            
-            // 如果是移动设备且已解锁，添加全局音频解锁事件
-            if (isMobileDevice()) {
-                // 添加全局点击事件监听器，在需要时重新解锁
-                document.addEventListener('click', function globalUnlockHandler() {
-                    // 如果音频未解锁，尝试解锁
-                    if (!window.audioUnlockedGlobal) {
-                        const silentAudio = new Audio();
-                        silentAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==';
-                        silentAudio.play().then(() => {
-                            window.audioUnlockedGlobal = true;
-                        }).catch(() => {
-                            // 静默失败
-                        });
-                    }
-                    // 移除事件监听器，避免重复
-                    document.removeEventListener('click', globalUnlockHandler);
+document.addEventListener('DOMContentLoaded', function() {
+    if (isMobileDevice() && !localStorage.getItem('audio_unlocked')) {
+        setTimeout(() => {
+            unlockAudioForMobile();
+        }, 1000);
+    }
+    
+    if (isMobileDevice()) {
+        document.addEventListener('click', function globalUnlockHandler() {
+            if (!window.audioUnlockedGlobal) {
+                const silentAudio = new Audio();
+                silentAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==';
+                silentAudio.play().then(() => {
+                    window.audioUnlockedGlobal = true;
+                }).catch(() => {
+                    // 静默失败
                 });
             }
+            document.removeEventListener('click', globalUnlockHandler);
         });
+    }
+});
 
-        // 4. 增强播放函数（修改原有播放逻辑）
-        function playAudioWithMobileSupport(audioUrl) {
-            return new Promise((resolve, reject) => {
-                if (isMobileDevice() && !localStorage.getItem('audio_unlocked')) {
-                    console.warn('📱 移动端音频未解锁，无法播放');
-                    unlockAudioForMobile(); // 显示解锁提示
-                    reject('音频未解锁');
-                    return;
-                }
-                
-                const audio = new Audio();
-                audio.src = audioUrl;
-                audio.preload = 'auto';
-                audio.crossOrigin = 'anonymous';
-                
-                audio.oncanplaythrough = () => {
-                    console.log('✅ 音频加载完成，可以播放');
-                };
-                
-                audio.onplay = () => {
-                    console.log('🔊 音频开始播放');
-                    resolve(true);
-                };
-                
-                audio.onerror = (error) => {
-                    console.error('❌ 音频播放错误:', error);
-                    reject(error);
-                };
-                
-                audio.onended = () => {
-                    console.log('🏁 音频播放结束');
-                    resolve(true);
-                };
-                
-                // 尝试播放
-                audio.play().catch(error => {
-                    console.error('❌ 播放失败，可能未解锁:', error);
-                    
-                    // 如果是移动端未解锁，显示提示
-                    if (isMobileDevice()) {
-                        unlockAudioForMobile();
-                    }
-                    
-                    reject(error);
-                });
-            });
+function playAudioWithMobileSupport(audioUrl) {
+    return new Promise((resolve, reject) => {
+        if (isMobileDevice() && !localStorage.getItem('audio_unlocked')) {
+            console.warn('📱 移动端音频未解锁，无法播放');
+            unlockAudioForMobile();
+            reject('音频未解锁');
+            return;
         }
-
-        // ==================== 以下是你的原有代码（只做了最小修改） ====================
-
-        // 数字人视频通话核心类
-        class DigitalHumanVideoCall {
-            constructor() {
-                this.client = null;
-                this.localStream = null;
-                this.remoteStream = null;
-                this.isInCall = false;
-                this.currentSessionId = null;
-                this.currentConversationId = null;
-                this.recognition = null;
-                this.isListening = false;
-
-                // 新增：数字人驱动实例
-                this.digitalHumanApp = null;
-                this.digitalHumanModel = null;
-                this.isDigitalHumanReady = false;
-
-                this.isSpeaking = false; // 🔥 新增：标记是否正在播报
-            }
-
-            async startVideoCall() {
-                try {
-                    this.updateCallStatus('正在启动3D数字美女视频通话...');
-                    
-                    const response = await fetch('/chat/digital_human/start_video_call/', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRFToken': this.getCsrfToken()
-                        }
-                    });
-
-                    const data = await response.json();
-                    
-                    if (data.success) {
-                        this.currentSessionId = data.room_id;
-                        this.currentConversationId = data.conversation_id;
-                        
-                        // 启动真正的摄像头
-                        await this.startRealCamera();
-                        
-                        // 初始化3D数字美女
-                        this.initialize3DBeauty();
-                        
-                        // 开始语音识别
-                        this.startVoiceRecognition();
-                        
-                        this.isInCall = true;
-                        this.updateCallUI(true);
-                        this.updateCallStatus('3D数字美女已就绪，请说话...');
-                        this.showToast('3D智能助手已启动', 'success');
-                        
-                    } else {
-                        throw new Error(data.error || '启动失败');
-                    }
-                } catch (error) {
-                    console.error('启动数字人视频通话失败:', error);
-                    this.updateCallStatus('连接失败');
-                    this.showToast('启动失败: ' + error.message, 'error');
-                }
-            }
-
-async startRealCamera() {
-    try {
-        // 🔥 新增：判断调用来源
-        const isVoiceCall = window.currentCallMode === 'voice';
-        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
         
-        const constraints = isVoiceCall ? {
-            // 语音通话：只请求音频
-            audio: {
-                echoCancellation: true,
-                noiseSuppression: true,
-                autoGainControl: true
-            }
-        } : {
-            // 视频通话：请求视频+音频
-            video: {
-                // 🔥 手机端使用更低分辨率
-                width: isMobile ? { ideal: 320 } : { ideal: 640 },
-                height: isMobile ? { ideal: 240 } : { ideal: 480 },
-                frameRate: isMobile ? { ideal: 15 } : { ideal: 30 },
-                facingMode: "user"
-            },
-            audio: {
-                echoCancellation: true,
-                noiseSuppression: true,
-                autoGainControl: true
-            }
+        const audio = new Audio();
+        audio.src = audioUrl;
+        audio.preload = 'auto';
+        audio.crossOrigin = 'anonymous';
+        
+        audio.oncanplaythrough = () => {
+            console.log('✅ 音频加载完成，可以播放');
         };
         
-        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        audio.onplay = () => {
+            console.log('🔊 音频开始播放');
+            resolve(true);
+        };
         
-        const localVideoWrapper = document.getElementById('localVideoWrapper');
+        audio.onerror = (error) => {
+            console.error('❌ 音频播放错误:', error);
+            reject(error);
+        };
         
-        // 隐藏占位符
-        document.querySelectorAll('.video-placeholder').forEach(el => {
-            el.style.display = 'none';
+        audio.onended = () => {
+            console.log('🏁 音频播放结束');
+            resolve(true);
+        };
+        
+        audio.play().catch(error => {
+            console.error('❌ 播放失败，可能未解锁:', error);
+            
+            if (isMobileDevice()) {
+                unlockAudioForMobile();
+            }
+            
+            reject(error);
         });
-        
-        // 创建 video 元素
-        const videoElement = document.createElement('video');
-        videoElement.id = 'local-video';
-        videoElement.autoplay = true;
-        videoElement.playsinline = true;
-        videoElement.muted = true;
-        videoElement.style.width = '100%';
-        videoElement.style.height = '100%';
-        videoElement.style.objectFit = 'cover';
-        videoElement.style.borderRadius = '8px';
-        
-        // 🔥 手机端缩小本地视频预览
-        if (isMobile && !isVoiceCall) {
-            videoElement.style.transform = 'scale(0.8)';
-        }
-        
-        // 清空 wrapper 并添加 video 元素
-        localVideoWrapper.innerHTML = '';
-        localVideoWrapper.appendChild(videoElement);
-        localVideoWrapper.classList.add('call-active');
-        
-        // 设置视频流并播放
-        videoElement.srcObject = stream;
-        await videoElement.play();
-        
-        this.localStream = stream;
-        
-        // ============ 新增：画中画功能 ============
-        if (isVoiceCall) {
-            // 语音通话：不显示本地摄像头
-            videoElement.style.display = 'none';
-            console.log('🎤 语音通话模式：隐藏本地摄像头');
-        } else {
-            // 视频通话：显示画中画小窗
-            console.log('🎥 视频通话模式：显示画中画');
-            
-            // 确保视频在数字人区域内
-            const container = document.getElementById('digitalHumanVideoWrapper');
-            if (container && !container.contains(videoElement)) {
-                container.appendChild(videoElement);
-            }
-            
-            // 应用画中画样式
-            videoElement.style.cssText = `
-                position: absolute !important;
-                bottom: 20px !important;
-                right: 20px !important;
-                width: 150px !important;
-                height: 100px !important;
-                border: 3px solid #667eea !important;
-                border-radius: 12px !important;
-                z-index: 10 !important;
-                box-shadow: 0 8px 25px rgba(0,0,0,0.3) !important;
-                object-fit: cover !important;
-            `;
-        }
-        // ============ 画中画功能结束 ============
-        
-    } catch (error) {
-        console.error('摄像头访问失败:', error);
-        this.showToast('无法访问摄像头: ' + error.message, 'error');
-        this.fallbackToSimulatedCamera();
-    }
+    });
 }
-            initialize3DBeauty() {
-                console.log('初始化3D数字美女...');
+
+// ==================== 数字人视频通话核心类 ====================
+class DigitalHumanVideoCall {
+    constructor() {
+        this.client = null;
+        this.localStream = null;
+        this.remoteStream = null;
+        this.isInCall = false;
+        this.currentSessionId = null;
+        this.currentConversationId = null;
+        this.recognition = null;
+        this.isListening = false;
+        this.digitalHumanApp = null;
+        this.digitalHumanModel = null;
+        this.isDigitalHumanReady = false;
+        this.isSpeaking = false;
+    }
+
+    async startVideoCall() {
+        try {
+            this.updateCallStatus('正在启动3D数字美女视频通话...');
+            
+            const response = await fetch('/chat/digital_human/start_video_call/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': this.getCsrfToken()
+                }
+            });
+
+            const data = await response.json();
+            
+            if (data.success) {
+                this.currentSessionId = data.room_id;
+                this.currentConversationId = data.conversation_id;
                 
-                const container = document.getElementById('digital-human-video');
-                const wrapper = document.getElementById('digitalHumanVideoWrapper');
+                await this.startRealCamera();
                 
-                container.innerHTML = '';
-                container.style.background = 'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)';
-                container.style.borderRadius = '15px';
-                container.style.display = 'flex';
-                container.style.alignItems = 'center';
-                container.style.justifyContent = 'center';
-                container.style.position = 'relative';
-                container.style.overflow = 'hidden';
+                this.initialize3DBeauty();
                 
-                // 创建3D数字美女界面
-                container.innerHTML = `
-                    <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;">
-                        <!-- 3D美女形象 -->
-                        <div id="beautyAvatar" style="font-size:4em;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 10px 20px rgba(0,0,0,0.2));">👩💖</div>
-                        
-                        <!-- 状态显示 -->
-                        <div id="beautyStatus" style="margin-top:20px;background:rgba(255,255,255,0.95);padding:12px 20px;border-radius:25px;font-size:14px;color:#e91e63;font-weight:600;box-shadow:0 5px 15px rgba(0,0,0,0.1);">
-                            <span style="color:#4CAF50;">●</span> <span id="statusText">3D智能助手在线</span>
-                        </div>
-                        
-                        <!-- 交互提示 -->
-                        <div style="margin-top:15px;background:rgba(233,30,99,0.1);padding:8px 16px;border-radius:20px;font-size:12px;color:#e91e63;border:1px solid rgba(233,30,99,0.3);">
-                            🎤 直接对我说句话吧
-                        </div>
-                        
-                        <!-- 语音波纹 -->
-                        <div id="voiceWave" style="margin-top:20px;display:none;">
-                            <div style="display:flex;align-items:center;gap:4px;">
-                                <div style="width:5px;height:10px;background:#e91e63;border-radius:3px;animation:wave 1s infinite;"></div>
-                                <div style="width:5px;height:15px;background:#e91e63;border-radius:3px;animation:wave 1s infinite 0.1s;"></div>
-                                <div style="width:5px;height:20px;background:#e91e63;border-radius:3px;animation:wave 1s infinite 0.2s;"></div>
-                                <div style="width:5px;height:15px;background:#e91e63;border-radius:3px;animation:wave 1s infinite 0.3s;"></div>
-                                <div style="width:5px;height:10px;background:#e91e63;border-radius:3px;animation:wave 1s infinite 0.4s;"></div>
-                            </div>
-                        </div>
-                    </div>
+                this.startVoiceRecognition();
+                
+                this.isInCall = true;
+                this.updateCallUI(true);
+                this.updateCallStatus('3D数字美女已就绪，请说话...');
+                this.showToast('3D智能助手已启动', 'success');
+                
+            } else {
+                throw new Error(data.error || '启动失败');
+            }
+        } catch (error) {
+            console.error('启动数字人视频通话失败:', error);
+            this.updateCallStatus('连接失败');
+            this.showToast('启动失败: ' + error.message, 'error');
+        }
+    }
+
+    async startRealCamera() {
+        try {
+            const isVoiceCall = window.currentCallMode === 'voice';
+            const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+            
+            const constraints = isVoiceCall ? {
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true
+                }
+            } : {
+                video: {
+                    width: isMobile ? { ideal: 320 } : { ideal: 640 },
+                    height: isMobile ? { ideal: 240 } : { ideal: 480 },
+                    frameRate: isMobile ? { ideal: 15 } : { ideal: 30 },
+                    facingMode: "user"
+                },
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true
+                }
+            };
+            
+            const stream = await navigator.mediaDevices.getUserMedia(constraints);
+            
+            const localVideoWrapper = document.getElementById('localVideoWrapper');
+            
+            document.querySelectorAll('.video-placeholder').forEach(el => {
+                el.style.display = 'none';
+            });
+            
+            const videoElement = document.createElement('video');
+            videoElement.id = 'local-video';
+            videoElement.autoplay = true;
+            videoElement.playsinline = true;
+            videoElement.muted = true;
+            videoElement.style.width = '100%';
+            videoElement.style.height = '100%';
+            videoElement.style.objectFit = 'cover';
+            videoElement.style.borderRadius = '8px';
+            
+            if (isMobile && !isVoiceCall) {
+                videoElement.style.transform = 'scale(0.8)';
+            }
+            
+            localVideoWrapper.innerHTML = '';
+            localVideoWrapper.appendChild(videoElement);
+            localVideoWrapper.classList.add('call-active');
+            
+            videoElement.srcObject = stream;
+            await videoElement.play();
+            
+            this.localStream = stream;
+            
+            if (isVoiceCall) {
+                videoElement.style.display = 'none';
+                console.log('🎤 语音通话模式：隐藏本地摄像头');
+            } else {
+                console.log('🎥 视频通话模式：显示画中画');
+                
+                const container = document.getElementById('digitalHumanVideoWrapper');
+                if (container && !container.contains(videoElement)) {
+                    container.appendChild(videoElement);
+                }
+                
+                videoElement.style.cssText = `
+                    position: absolute !important;
+                    bottom: 20px !important;
+                    right: 20px !important;
+                    width: 150px !important;
+                    height: 100px !important;
+                    border: 3px solid #667eea !important;
+                    border-radius: 12px !important;
+                    z-index: 10 !important;
+                    box-shadow: 0 8px 25px rgba(0,0,0,0.3) !important;
+                    object-fit: cover !important;
                 `;
+            }
+            
+        } catch (error) {
+            console.error('摄像头访问失败:', error);
+            this.showToast('无法访问摄像头: ' + error.message, 'error');
+            this.fallbackToSimulatedCamera();
+        }
+    }
+
+    initialize3DBeauty() {
+        console.log('初始化3D数字美女...');
+        
+        const container = document.getElementById('digital-human-video');
+        const wrapper = document.getElementById('digitalHumanVideoWrapper');
+        
+        container.innerHTML = '';
+        container.style.background = 'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)';
+        container.style.borderRadius = '15px';
+        container.style.display = 'flex';
+        container.style.alignItems = 'center';
+        container.style.justifyContent = 'center';
+        container.style.position = 'relative';
+        container.style.overflow = 'hidden';
+        
+        container.innerHTML = `
+            <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;">
+                <div id="beautyAvatar" style="font-size:4em;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 10px 20px rgba(0,0,0,0.2));">👩💖</div>
                 
-                wrapper.classList.add('call-active');
-                // 🔥 关键：保存到全局变量
-                window.digitalHumanModel = model;
+                <div id="beautyStatus" style="margin-top:20px;background:rgba(255,255,255,0.95);padding:12px 20px;border-radius:25px;font-size:14px;color:#e91e63;font-weight:600;box-shadow:0 5px 15px rgba(0,0,0,0.1);">
+                    <span style="color:#4CAF50;">●</span> <span id="statusText">3D智能助手在线</span>
+                </div>
                 
-                console.log('✅ 数字人模型已保存到全局变量');
-                console.log('3D数字美女界面初始化完成');
+                <div style="margin-top:15px;background:rgba(233,30,99,0.1);padding:8px 16px;border-radius:20px;font-size:12px;color:#e91e63;border:1px solid rgba(233,30,99,0.3);">
+                    🎤 直接对我说句话吧
+                </div>
+                
+                <div id="voiceWave" style="margin-top:20px;display:none;">
+                    <div style="display:flex;align-items:center;gap:4px;">
+                        <div style="width:5px;height:10px;background:#e91e63;border-radius:3px;animation:wave 1s infinite;"></div>
+                        <div style="width:5px;height:15px;background:#e91e63;border-radius:3px;animation:wave 1s infinite 0.1s;"></div>
+                        <div style="width:5px;height:20px;background:#e91e63;border-radius:3px;animation:wave 1s infinite 0.2s;"></div>
+                        <div style="width:5px;height:15px;background:#e91e63;border-radius:3px;animation:wave 1s infinite 0.3s;"></div>
+                        <div style="width:5px;height:10px;background:#e91e63;border-radius:3px;animation:wave 1s infinite 0.4s;"></div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        wrapper.classList.add('call-active');
+        window.digitalHumanModel = model;
+        
+        console.log('✅ 数字人模型已保存到全局变量');
+        console.log('3D数字美女界面初始化完成');
+    }
+
+    startVoiceRecognition() {
+        if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+            console.warn('浏览器不支持语音识别');
+            this.showToast('您的浏览器不支持语音识别', 'warning');
+            return;
+        }
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        this.recognition = new SpeechRecognition();
+        
+        this.recognition.continuous = true;
+        this.recognition.interimResults = true;
+        this.recognition.lang = 'zh-CN';
+        this.recognition.maxAlternatives = 1;
+
+        this.recognition.onstart = () => {
+            console.log('语音识别开始');
+            this.isListening = true;
+            this.update3DBeautyState('listening', '倾听中...');
+        };
+
+        this.recognition.onresult = (event) => {
+            if (this.isSpeaking) return;
+            let finalTranscript = '';
+            let interimTranscript = '';
+
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const transcript = event.results[i][0].transcript;
+                if (event.results[i].isFinal) {
+                    finalTranscript += transcript;
+                } else {
+                    interimTranscript += transcript;
+                }
             }
 
-            startVoiceRecognition() {
-                if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-                    console.warn('浏览器不支持语音识别');
-                    this.showToast('您的浏览器不支持语音识别', 'warning');
-                    return;
-                }
+            if (interimTranscript) {
+                this.updateCallStatus(`识别中: ${interimTranscript}`);
+            }
 
-                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-                this.recognition = new SpeechRecognition();
-                
-                this.recognition.continuous = true;
-                this.recognition.interimResults = true;
-                this.recognition.lang = 'zh-CN';
-                this.recognition.maxAlternatives = 1;
+            if (finalTranscript) {
+                console.log('识别到语音:', finalTranscript);
+                this.updateCallStatus(`您说: ${finalTranscript}`);
+                this.update3DBeautyState('thinking', `思考: ${finalTranscript}`);
+                this.sendVoiceMessageToDigitalHuman(finalTranscript);
+            }
+        };
 
-                this.recognition.onstart = () => {
-                    console.log('语音识别开始');
-                    this.isListening = true;
+        this.recognition.onerror = (event) => {
+            console.error('语音识别错误:', event.error);
+            this.update3DBeautyState('listening', '倾听中...');
+        };
+
+        this.recognition.onend = () => {
+            console.log('语音识别结束，重新启动');
+            this.isListening = false;
+            if (this.isInCall) {
+                setTimeout(() => {
+                    this.recognition.start();
                     this.update3DBeautyState('listening', '倾听中...');
-                };
+                }, 100);
+            }
+        };
 
-                this.recognition.onresult = (event) => {
-                    // 🔥 关键修复：如果数字人正在说话，直接忽略用户语音
-                    if (this.isSpeaking) return;
-                    let finalTranscript = '';
-                    let interimTranscript = '';
+        this.recognition.start();
+        this.update3DBeautyState('listening', '语音识别已启动');
+    }
 
-                    for (let i = event.resultIndex; i < event.results.length; i++) {
-                        const transcript = event.results[i][0].transcript;
-                        if (event.results[i].isFinal) {
-                            finalTranscript += transcript;
-                        } else {
-                            interimTranscript += transcript;
+    async sendVoiceMessageToDigitalHuman(message) {
+        if (isMobileDevice() && !localStorage.getItem('audio_unlocked')) {
+            console.log('📱 移动端音频未解锁，先提示用户');
+            unlockAudioForMobile();
+            return;
+        }
+        
+        if (!message.trim()) return;
+
+        try {
+            this.update3DBeautyState('thinking', '思考中...');
+
+            const response = await fetch('/chat/digital_human/video_response/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': this.getCsrfToken()
+                },
+                body: JSON.stringify({
+                    message: message,
+                    session_id: this.currentSessionId,
+                    conversation_id: this.currentConversationId
+                })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                await this.playDigitalHumanResponse(data.response, data.audio_url, data.audio_duration);
+
+                this.showToast('3D助手已回复', 'success');
+            } else {
+                throw new Error(data.error || '回复失败');
+            }
+
+        } catch (error) {
+            console.error('发送语音消息失败:', error);
+            this.showToast('发送失败: ' + error.message, 'error');
+            this.update3DBeautyState('listening', '倾听中...');
+        }
+    }
+
+    playRegularAudio(audioUrl) {
+        return new Promise((resolve, reject) => {
+            const audio = new Audio(audioUrl);
+            audio.onended = () => resolve();
+            audio.onerror = () => reject();
+            audio.play().catch(reject);
+        });
+    }
+
+    async driveDigitalHumanAudio(audioUrl) {
+        try {
+            console.log('🎵 驱动数字人音频:', audioUrl);
+            
+            if (window.live2dManager && window.live2dManager.model) {
+                const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
+                console.log('🔊 通过Live2DManager驱动数字人:', fullAudioUrl);
+                window.live2dManager.model.speak(fullAudioUrl, {
+                    volume: 1,
+                    expression: 8,
+                    resetExpression: true,
+                    crossOrigin: "anonymous"
+                });
+                return;
+            }
+            
+            if (window.digitalHumanModel) {
+                const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
+                console.log('🔊 通过全局模型驱动数字人:', fullAudioUrl);
+                window.digitalHumanModel.speak(fullAudioUrl, {
+                    volume: 1,
+                    expression: 8,
+                    resetExpression: true,
+                    crossOrigin: "anonymous"
+                });
+                return;
+            }
+            
+            const digitalHumanContainer = document.getElementById('digital-human-video');
+            if (digitalHumanContainer) {
+                const canvas = digitalHumanContainer.querySelector('canvas');
+                if (canvas && canvas.__PIXI_APP && canvas.__PIXI_APP.stage) {
+                    const findModel = (displayObject) => {
+                        if (displayObject._model) {
+                            return displayObject;
                         }
-                    }
-
-                    // 显示中间识别结果
-                    if (interimTranscript) {
-                        this.updateCallStatus(`识别中: ${interimTranscript}`);
-                    }
-
-                    // 处理最终识别结果
-                    if (finalTranscript) {
-                        console.log('识别到语音:', finalTranscript);
-                        this.updateCallStatus(`您说: ${finalTranscript}`);
-                        this.update3DBeautyState('thinking', `思考: ${finalTranscript}`);
-                        this.sendVoiceMessageToDigitalHuman(finalTranscript);
-                    }
-                };
-
-                this.recognition.onerror = (event) => {
-                    console.error('语音识别错误:', event.error);
-                    this.update3DBeautyState('listening', '倾听中...');
-                };
-
-                this.recognition.onend = () => {
-                    console.log('语音识别结束，重新启动');
-                    this.isListening = false;
-                    if (this.isInCall) {
-                        setTimeout(() => {
-                            this.recognition.start();
-                            this.update3DBeautyState('listening', '倾听中...');
-                        }, 100);
-                    }
-                };
-
-                // 开始语音识别
-                this.recognition.start();
-                this.update3DBeautyState('listening', '语音识别已启动');
-            }
-
-            async sendVoiceMessageToDigitalHuman(message) {
-                // 🔥 新增：移动端音频解锁检查
-                if (isMobileDevice() && !localStorage.getItem('audio_unlocked')) {
-                    console.log('📱 移动端音频未解锁，先提示用户');
-                    unlockAudioForMobile();
-                    return; // 等待用户解锁后再继续
-                }
-                
-                if (!message.trim()) return;
-
-                try {
-                    this.update3DBeautyState('thinking', '思考中...');
-
-                    const response = await fetch('/chat/digital_human/video_response/', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRFToken': this.getCsrfToken()
-                        },
-                        body: JSON.stringify({
-                            message: message,
-                            session_id: this.currentSessionId,
-                            conversation_id: this.currentConversationId
-                        })
-                    });
-
-                    const data = await response.json();
-
-                    if (data.success) {
-                        // 播放数字人的语音回复，并等待真实时长
-                        await this.playDigitalHumanResponse(data.response, data.audio_url, data.audio_duration);
-
-                        // 只有语音播完才提示"已回复"
-                        this.showToast('3D助手已回复', 'success');
-                    } else {
-                        throw new Error(data.error || '回复失败');
-                    }
-
-                } catch (error) {
-                    console.error('发送语音消息失败:', error);
-                    this.showToast('发送失败: ' + error.message, 'error');
-                    this.update3DBeautyState('listening', '倾听中...');
-                }
-            }
-
-            // 🔥 新增：普通音频播放方法（备用）
-            playRegularAudio(audioUrl) {
-                return new Promise((resolve, reject) => {
-                    const audio = new Audio(audioUrl);
-                    audio.onended = () => resolve();
-                    audio.onerror = () => reject();
-                    audio.play().catch(reject);
-                });
-            }
-
-            // 备用音频播放
-            playRegularAudio(audioUrl) {
-                return new Promise((resolve, reject) => {
-                    const audio = new Audio(audioUrl);
-                    audio.onended = () => resolve();
-                    audio.onerror = () => reject();
-                    audio.play().catch(reject);
-                });
-            }
-
-            // 🔥 新增：驱动数字人音频播放
-            async driveDigitalHumanAudio(audioUrl) {
-                try {
-                    console.log('🎵 驱动数字人音频:', audioUrl);
+                        if (displayObject.children) {
+                            for (let child of displayObject.children) {
+                                const result = findModel(child);
+                                if (result) return result;
+                            }
+                        }
+                        return null;
+                    };
                     
-                    // 方法1：使用 Live2DManager 的实例
-                    if (window.live2dManager && window.live2dManager.model) {
+                    const model = findModel(canvas.__PIXI_APP.stage);
+                    if (model) {
                         const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
-                        console.log('🔊 通过Live2DManager驱动数字人:', fullAudioUrl);
-                        window.live2dManager.model.speak(fullAudioUrl, {
+                        console.log('🔊 通过PIXI应用驱动数字人:', fullAudioUrl);
+                        model.speak(fullAudioUrl, {
                             volume: 1,
                             expression: 8,
                             resetExpression: true,
@@ -1701,1357 +1634,1099 @@ async startRealCamera() {
                         });
                         return;
                     }
-                    
-                    // 方法2：使用全局数字人模型
-                    if (window.digitalHumanModel) {
-                        const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
-                        console.log('🔊 通过全局模型驱动数字人:', fullAudioUrl);
-                        window.digitalHumanModel.speak(fullAudioUrl, {
-                            volume: 1,
-                            expression: 8,
-                            resetExpression: true,
-                            crossOrigin: "anonymous"
-                        });
-                        return;
-                    }
-                    
-                    // 方法3：查找页面中的数字人模型
-                    const digitalHumanContainer = document.getElementById('digital-human-video');
-                    if (digitalHumanContainer) {
-                        const canvas = digitalHumanContainer.querySelector('canvas');
-                        if (canvas && canvas.__PIXI_APP && canvas.__PIXI_APP.stage) {
-                            // 查找数字人模型
-                            const findModel = (displayObject) => {
-                                if (displayObject._model) {
-                                    return displayObject;
-                                }
-                                if (displayObject.children) {
-                                    for (let child of displayObject.children) {
-                                        const result = findModel(child);
-                                        if (result) return result;
-                                    }
-                                }
-                                return null;
-                            };
-                            
-                            const model = findModel(canvas.__PIXI_APP.stage);
-                            if (model) {
-                                const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
-                                console.log('🔊 通过PIXI应用驱动数字人:', fullAudioUrl);
-                                model.speak(fullAudioUrl, {
-                                    volume: 1,
-                                    expression: 8,
-                                    resetExpression: true,
-                                    crossOrigin: "anonymous"
-                                });
-                                return;
-                            }
-                        }
-                    }
-                    
-                    console.warn('❌ 未找到数字人模型实例');
-                    
-                } catch (error) {
-                    console.error('❌ 驱动数字人音频失败:', error);
-                }
-            }
-
-            // ==================== 新增数字人驱动方法 - 不修改原有代码 ====================
-
-            // 在 DigitalHumanVideoCall 类中添加以下方法：
-            async playDigitalHumanResponse(text, audioUrl, audioDuration = 5) {
-                // 🔥 关键：开始播报时设置状态
-                this.isSpeaking = true;
-    
-                console.log('🔊 播放数字人回复:', { text, audioUrl, audioDuration });
-
-                this.updateCallStatus(`3D助手: ${text}`);
-                this.update3DBeautyState('speaking', '回复中...');
-
-                try {
-                    if (audioUrl && audioUrl !== "browser_tts") {
-                        const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
-
-                        console.log('🎵 数字人播放音频:', fullAudioUrl);
-
-                        const model = this.findDigitalHumanModel();
-                        console.log('👤 找到模型:', model);
-
-                        if (model && typeof model.speak === 'function') {
-                            model.speak(fullAudioUrl, {
-                                volume: 1,
-                                expression: 8,
-                                resetExpression: true,
-                                crossOrigin: "anonymous"
-                            });
-                            console.log('✅ speak方法调用成功');
-
-                            // 等待真实语音时长
-                            await new Promise(resolve => setTimeout(resolve, audioDuration * 1000 + 1000));
-                            return;
-                        } else {
-                            console.warn('❌ 未找到数字人模型或speak方法');
-                        }
-                    }
-
-                    console.log('🔊 使用浏览器TTS备用方案');
-                    await this.fallbackToBrowserTTS(text);
-
-                } catch (error) {
-                    console.error('🎵 播放失败:', error);
-                    
-                    // 🔥 新增：移动端音频解锁提示
-                    if (isMobileDevice() && error.message && error.message.includes('play')) {
-                        console.log('📱 移动端播放失败，显示解锁提示');
-                        unlockAudioForMobile();
-                    }
-                    
-                    await this.fallbackToBrowserTTS(text);
-                } finally {
-                    this.isSpeaking = false;
-                    this.update3DBeautyState('listening', '等待下一次对话');
-                    this.updateCallStatus('请继续说话...');
-                }
-            }
-
-            findDigitalHumanModel() {
-                try {
-                    console.log('🔍 开始查找数字人模型...');
-                    
-                    // 方法1：使用Live2DManager（您的代码中正在使用这个）
-                    if (window.live2dManager && window.live2dManager.model) {
-                        console.log('✅ 通过Live2DManager找到模型');
-                        return window.live2dManager.model;
-                    }
-                    
-                    // 方法2：查找PIXI应用中的模型
-                    const container = document.getElementById('digital-human-video');
-                    if (container) {
-                        const canvas = container.querySelector('canvas');
-                        if (canvas) {
-                            console.log('🎨 找到画布:', canvas);
-                            
-                            // 直接查找有speak方法的对象
-                            if (canvas.__PIXI_APP && canvas.__PIXI_APP.stage) {
-                                console.log('🖼️ 找到PIXI应用');
-                                
-                                // 深度遍历查找模型
-                                const stack = [canvas.__PIXI_APP.stage];
-                                while (stack.length > 0) {
-                                    const obj = stack.pop();
-                                    
-                                    // 检查是否有speak方法
-                                    if (obj && typeof obj.speak === 'function') {
-                                        console.log('✅ 找到有speak方法的模型');
-                                        return obj;
-                                    }
-                                    
-                                    // 添加子对象到栈中
-                                    if (obj.children) {
-                                        for (let i = obj.children.length - 1; i >= 0; i--) {
-                                            stack.push(obj.children[i]);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    
-                    console.warn('❌ 未找到数字人模型');
-                    return null;
-                    
-                } catch (error) {
-                    console.error('查找数字人模型失败:', error);
-                    return null;
                 }
             }
             
-            /**
-             * 驱动数字人说话（新增方法）
-             */
-            async driveDigitalHumanWithAudio(audioUrl) {
-                try {
-                    console.log('🎬 驱动数字人说话:', audioUrl);
-                    
-                    // 获取数字人视频容器
-                    const container = document.getElementById('digital-human-video');
-                    if (!container) {
-                        console.warn('数字人视频容器未找到');
-                        return;
-                    }
-                    
-                    // 初始化数字人（如果尚未初始化）
-                    if (!this.isDigitalHumanReady) {
-                        await this.initializeDigitalHuman(container);
-                    }
-                    
-                    if (this.digitalHumanModel && audioUrl && audioUrl !== "browser_tts") {
-                        // 构建完整音频URL
-                        const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
-                        
-                        console.log('🎵 数字人开始驱动口型:', fullAudioUrl);
-                        
-                        // 驱动数字人说话
-                        this.digitalHumanModel.speak(fullAudioUrl, {
-                            volume: 1,
-                            expression: 8,
-                            resetExpression: true,
-                            crossOrigin: "anonymous"
-                        });
-                        
-                        console.log('✅ 数字人口型驱动已启动');
-                    }
-                    
-                } catch (error) {
-                    console.error('❌ 驱动数字人失败:', error);
-                }
-            }
+            console.warn('❌ 未找到数字人模型实例');
+            
+        } catch (error) {
+            console.error('❌ 驱动数字人音频失败:', error);
+        }
+    }
 
-            /**
-             * 初始化数字人（新增方法）
-             */
-            async initializeDigitalHuman(container) {
-                try {
-                    console.log('🔄 初始化视频通话数字人...');
-                    
-                    // 检查必要的库
-                    if (typeof PIXI === 'undefined' || typeof PIXI.live2d === 'undefined') {
-                        console.warn('PIXI或Live2D库未加载');
-                        return;
-                    }
-                    
-                    // 创建画布
-                    const canvas = document.createElement('canvas');
-                    canvas.id = 'video-call-live2d-canvas';
-                    canvas.style.width = '100%';
-                    canvas.style.height = '100%';
-                    canvas.style.position = 'absolute';
-                    canvas.style.top = '0';
-                    canvas.style.left = '0';
-                    canvas.style.zIndex = '10';
-                    
-                    // 清空容器并添加画布
-                    container.innerHTML = '';
-                    container.appendChild(canvas);
-                    
-                    // 初始化PIXI应用
-                    this.digitalHumanApp = new PIXI.Application({
-                        view: canvas,
-                        width: container.clientWidth,
-                        height: container.clientHeight,
-                        transparent: true,
-                        backgroundAlpha: 0
+    async playDigitalHumanResponse(text, audioUrl, audioDuration = 5) {
+        this.isSpeaking = true;
+
+        console.log('🔊 播放数字人回复:', { text, audioUrl, audioDuration });
+
+        this.updateCallStatus(`3D助手: ${text}`);
+        this.update3DBeautyState('speaking', '回复中...');
+
+        try {
+            if (audioUrl && audioUrl !== "browser_tts") {
+                const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
+
+                console.log('🎵 数字人播放音频:', fullAudioUrl);
+
+                const model = this.findDigitalHumanModel();
+                console.log('👤 找到模型:', model);
+
+                if (model && typeof model.speak === 'function') {
+                    model.speak(fullAudioUrl, {
+                        volume: 1,
+                        expression: 8,
+                        resetExpression: true,
+                        crossOrigin: "anonymous"
                     });
+                    console.log('✅ speak方法调用成功');
 
-                    // 加载数字人模型
-                    const modelPath = "/static/digital_human/assets/kei_vowels_pro/kei_vowels_pro.model3.json";
-                    this.digitalHumanModel = await PIXI.live2d.Live2DModel.from(modelPath);
-                    this.digitalHumanApp.stage.addChild(this.digitalHumanModel);
-                    
-                    // 调整模型大小和位置
-                    const scale = Math.min(
-                        container.clientWidth / this.digitalHumanModel.width * 0.7,
-                        container.clientHeight / this.digitalHumanModel.height * 0.7
-                    );
-                    this.digitalHumanModel.scale.set(scale);
-                    this.digitalHumanModel.x = container.clientWidth / 2;
-                    this.digitalHumanModel.y = container.clientHeight * 0.8;
-                    
-                    this.isDigitalHumanReady = true;
-                    console.log('✅ 视频通话数字人初始化完成');
-                    
-                } catch (error) {
-                    console.error('❌ 视频通话数字人初始化失败:', error);
-                    this.isDigitalHumanReady = false;
+                    await new Promise(resolve => setTimeout(resolve, audioDuration * 1000 + 1000));
+                    return;
+                } else {
+                    console.warn('❌ 未找到数字人模型或speak方法');
                 }
             }
 
-            /**
-             * 增强版播放数字人回复（新增方法 - 可选替换）
-             * 如果您不想修改原有方法，可以在原有方法中调用 driveDigitalHumanWithAudio
-             */
-            async playDigitalHumanResponseWithLipSync(text, audioUrl) {
-                // 先驱动数字人说话
-                if (audioUrl && audioUrl !== "browser_tts") {
-                    await this.driveDigitalHumanWithAudio(audioUrl);
-                }
-                
-                // 然后调用原有的播放逻辑
-                return this.playDigitalHumanResponse(text, audioUrl);
-            }
+            console.log('🔊 使用浏览器TTS备用方案');
+            await this.fallbackToBrowserTTS(text);
 
-            // 添加缺失的方法
-            fallbackToBrowserTTS(text) {
-                return new Promise((resolve) => {
-                    if ('speechSynthesis' in window) {
-                        console.log('🔊 使用浏览器TTS');
+        } catch (error) {
+            console.error('🎵 播放失败:', error);
+            
+            if (isMobileDevice() && error.message && error.message.includes('play')) {
+                console.log('📱 移动端播放失败，显示解锁提示');
+                unlockAudioForMobile();
+            }
+            
+            await this.fallbackToBrowserTTS(text);
+        } finally {
+            this.isSpeaking = false;
+            this.update3DBeautyState('listening', '等待下一次对话');
+            this.updateCallStatus('请继续说话...');
+        }
+    }
+
+    findDigitalHumanModel() {
+        try {
+            console.log('🔍 开始查找数字人模型...');
+            
+            if (window.live2dManager && window.live2dManager.model) {
+                console.log('✅ 通过Live2DManager找到模型');
+                return window.live2dManager.model;
+            }
+            
+            const container = document.getElementById('digital-human-video');
+            if (container) {
+                const canvas = container.querySelector('canvas');
+                if (canvas) {
+                    console.log('🎨 找到画布:', canvas);
+                    
+                    if (canvas.__PIXI_APP && canvas.__PIXI_APP.stage) {
+                        console.log('🖼️ 找到PIXI应用');
                         
-                        // 停止任何正在进行的语音
-                        speechSynthesis.cancel();
-                        
-                        const utterance = new SpeechSynthesisUtterance(text);
-                        utterance.lang = 'zh-CN';
-                        utterance.rate = 0.9;
-                        utterance.pitch = 1.0;
-                        utterance.volume = 1.0;
-                        
-                        utterance.onstart = () => {
-                            console.log('✅ 浏览器TTS开始');
-                            this.update3DBeautyState('speaking', '说话中...');
-                        };
-                        
-                        utterance.onend = () => {
-                            console.log('🏁 浏览器TTS结束');
-                            this.update3DBeautyState('listening', '等待下一次对话');
-                            resolve(true);
-                        };
-                        
-                        utterance.onerror = (event) => {
-                            console.error('❌ 浏览器TTS错误:', event);
-                            this.update3DBeautyState('listening', '倾听中...');
-                            resolve(false);
-                        };
-                        
-                        speechSynthesis.speak(utterance);
-                        
-                        // 设置超时
-                        setTimeout(() => {
-                            if (speechSynthesis.speaking) {
-                                speechSynthesis.cancel();
-                                resolve(false);
+                        const stack = [canvas.__PIXI_APP.stage];
+                        while (stack.length > 0) {
+                            const obj = stack.pop();
+                            
+                            if (obj && typeof obj.speak === 'function') {
+                                console.log('✅ 找到有speak方法的模型');
+                                return obj;
                             }
-                        }, 1000000);
-                        
-                    } else {
-                        console.log('❌ 浏览器不支持TTS');
-                        this.update3DBeautyState('listening', '倾听中...');
-                        resolve(false);
+                            
+                            if (obj.children) {
+                                for (let i = obj.children.length - 1; i >= 0; i--) {
+                                    stack.push(obj.children[i]);
+                                }
+                            }
+                        }
                     }
+                }
+            }
+            
+            console.warn('❌ 未找到数字人模型');
+            return null;
+            
+        } catch (error) {
+            console.error('查找数字人模型失败:', error);
+            return null;
+        }
+    }
+    
+    async driveDigitalHumanWithAudio(audioUrl) {
+        try {
+            console.log('🎬 驱动数字人说话:', audioUrl);
+            
+            const container = document.getElementById('digital-human-video');
+            if (!container) {
+                console.warn('数字人视频容器未找到');
+                return;
+            }
+            
+            if (!this.isDigitalHumanReady) {
+                await this.initializeDigitalHuman(container);
+            }
+            
+            if (this.digitalHumanModel && audioUrl && audioUrl !== "browser_tts") {
+                const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
+                
+                console.log('🎵 数字人开始驱动口型:', fullAudioUrl);
+                
+                this.digitalHumanModel.speak(fullAudioUrl, {
+                    volume: 1,
+                    expression: 8,
+                    resetExpression: true,
+                    crossOrigin: "anonymous"
                 });
-            }
-
-            // 确保这个方法也存在
-            update3DBeautyState(state, message = '') {
-                const avatar = document.getElementById('beautyAvatar');
-                const statusText = document.getElementById('statusText');
-                const wave = document.getElementById('voiceWave');
                 
-                if (!avatar || !statusText) return;
+                console.log('✅ 数字人口型驱动已启动');
+            }
+            
+        } catch (error) {
+            console.error('❌ 驱动数字人失败:', error);
+        }
+    }
+
+    async initializeDigitalHuman(container) {
+        try {
+            console.log('🔄 初始化视频通话数字人...');
+            
+            if (typeof PIXI === 'undefined' || typeof PIXI.live2d === 'undefined') {
+                console.warn('PIXI或Live2D库未加载');
+                return;
+            }
+            
+            const canvas = document.createElement('canvas');
+            canvas.id = 'video-call-live2d-canvas';
+            canvas.style.width = '100%';
+            canvas.style.height = '100%';
+            canvas.style.position = 'absolute';
+            canvas.style.top = '0';
+            canvas.style.left = '0';
+            canvas.style.zIndex = '10';
+            
+            container.innerHTML = '';
+            container.appendChild(canvas);
+            
+            this.digitalHumanApp = new PIXI.Application({
+                view: canvas,
+                width: container.clientWidth,
+                height: container.clientHeight,
+                transparent: true,
+                backgroundAlpha: 0
+            });
+
+            const modelPath = "/static/digital_human/assets/kei_vowels_pro/kei_vowels_pro.model3.json";
+            this.digitalHumanModel = await PIXI.live2d.Live2DModel.from(modelPath);
+            this.digitalHumanApp.stage.addChild(this.digitalHumanModel);
+            
+            const scale = Math.min(
+                container.clientWidth / this.digitalHumanModel.width * 0.7,
+                container.clientHeight / this.digitalHumanModel.height * 0.7
+            );
+            this.digitalHumanModel.scale.set(scale);
+            this.digitalHumanModel.x = container.clientWidth / 2;
+            this.digitalHumanModel.y = container.clientHeight * 0.8;
+            
+            this.isDigitalHumanReady = true;
+            console.log('✅ 视频通话数字人初始化完成');
+            
+        } catch (error) {
+            console.error('❌ 视频通话数字人初始化失败:', error);
+            this.isDigitalHumanReady = false;
+        }
+    }
+
+    async playDigitalHumanResponseWithLipSync(text, audioUrl) {
+        if (audioUrl && audioUrl !== "browser_tts") {
+            await this.driveDigitalHumanWithAudio(audioUrl);
+        }
+        
+        return this.playDigitalHumanResponse(text, audioUrl);
+    }
+
+    fallbackToBrowserTTS(text) {
+        return new Promise((resolve) => {
+            if ('speechSynthesis' in window) {
+                console.log('🔊 使用浏览器TTS');
                 
-                switch(state) {
-                    case 'listening':
-                        avatar.innerHTML = '👩💖';
-                        avatar.style.animation = 'float 3s ease-in-out infinite';
-                        statusText.innerHTML = message || '倾听中...';
-                        if (wave) wave.style.display = 'none';
-                        break;
-                        
-                    case 'thinking':
-                        avatar.innerHTML = '👩💭';
-                        avatar.style.animation = 'none';
-                        statusText.innerHTML = message || '思考中...';
-                        if (wave) wave.style.display = 'none';
-                        break;
-                        
-                    case 'speaking':
-                        avatar.innerHTML = '👩🎤';
-                        avatar.style.animation = 'talk 0.6s ease-in-out infinite';
-                        statusText.innerHTML = '🔊 ' + (message || '语音回复中...');
-                        if (wave) wave.style.display = 'block';
-                        break;
-                        
-                    case 'tts_processing':
-                        avatar.innerHTML = '👩⚙️';
-                        avatar.style.animation = 'none';
-                        statusText.innerHTML = '⏳ ' + (message || '生成语音中...');
-                        if (wave) wave.style.display = 'none';
-                        break;
-                }
-            }
-
-            // ... 您其他的现有方法 ...
-
-            fallbackToSimulatedCamera() {
-                const localVideo = document.getElementById('local-video');
-                if (localVideo) {
-                    localVideo.innerHTML = `
-                        <div style="text-align:center;color:white;padding:20px;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#2c3e50;border-radius:8px;">
-                            <div>
-                                <div style="font-size:2em;">📹</div>
-                                <div>摄像头模拟</div>
-                            </div>
-                        </div>
-                    `;
-                    localVideo.style.display = 'flex';
-                }
-            }
-
-            async endCall() {
-                try {
-                    // 简单清理：停止语音识别和摄像头
-                    if (this.recognition) {
-                        this.recognition.stop();
-                    }
-                    
-                    if (this.localStream) {
-                        this.localStream.getTracks().forEach(track => track.stop());
-                        this.localStream = null;
-                    }
-                    
-                    // 显示结束提示
-                    this.showToast('通话已结束', 'info');
-                    
-                    // 🔥 关键：立即刷新页面，彻底停止所有语音
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 500); // 延迟0.5秒让用户看到提示
-                    
-                } catch (error) {
-                    console.error('结束通话失败:', error);
-                    // 即使出错也强制刷新
-                    window.location.reload();
-                }
-            }
-
-            updateCallUI(isInCall) {
-                const endCallBtn = document.getElementById('endCallBtn');
-                if (endCallBtn) {
-                    endCallBtn.style.display = isInCall ? 'flex' : 'none';
-                }
-            }
-
-            updateCallStatus(message) {
-                const statusElement = document.getElementById('callStatus');
-                if (statusElement) {
-                    statusElement.textContent = message;
-                }
-            }
-
-            getCsrfToken() {
-                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
-                return csrfToken ? csrfToken.value : '';
-            }
-
-            showToast(message, type = 'info', durationSeconds = 3) {
-                const toast = document.createElement('div');
-                toast.textContent = message;
-                toast.style.cssText = `
-                    position: fixed;
-                    top: 20px;
-                    right: 20px;
-                    padding: 12px 20px;
-                    background: ${type === 'error' ? '#dc3545' : type === 'warning' ? '#ffc107' : type === 'success' ? '#28a745' : '#007bff'};
-                    color: white;
-                    border-radius: 8px;
-                    z-index: 1000;
-                    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-                `;
+                speechSynthesis.cancel();
                 
-                document.body.appendChild(toast);
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 0.9;
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+                
+                utterance.onstart = () => {
+                    console.log('✅ 浏览器TTS开始');
+                    this.update3DBeautyState('speaking', '说话中...');
+                };
+                
+                utterance.onend = () => {
+                    console.log('🏁 浏览器TTS结束');
+                    this.update3DBeautyState('listening', '等待下一次对话');
+                    resolve(true);
+                };
+                
+                utterance.onerror = (event) => {
+                    console.error('❌ 浏览器TTS错误:', event);
+                    this.update3DBeautyState('listening', '倾听中...');
+                    resolve(false);
+                };
+                
+                speechSynthesis.speak(utterance);
                 
                 setTimeout(() => {
-                    if (toast.parentNode) {
-                        toast.parentNode.removeChild(toast);
+                    if (speechSynthesis.speaking) {
+                        speechSynthesis.cancel();
+                        resolve(false);
                     }
-                }, durationSeconds * 1000 + 1000); // 用动态秒数
-            }
-        }
-
-        // 全局数字人视频通话实例
-        const digitalHumanCall = new DigitalHumanVideoCall();
-
-        // 更新您的现有函数
-        function startVideoCall() {
-            digitalHumanCall.startVideoCall();
-        }
-
-        function startVoiceCall() {
-            digitalHumanCall.startVoiceCall();
-        }
-
-        function endCall() {
-            digitalHumanCall.endCall();
-        }
-
-     
-      // 语音通话启动函数
-        function startDigitalHumanVoiceCall() {
-            window.currentCallMode = 'voice';
-            console.log('🎤 设置语音模式:', window.currentCallMode);
-            
-            // 🔥 新增：在语音通话前关闭摄像头
-            if (digitalHumanCall.localStream) {
-                console.log('📹 检测到摄像头已开启，正在关闭...');
-                digitalHumanCall.localStream.getTracks().forEach(track => {
-                    if (track.kind === 'video') {
-                        track.stop(); // 关闭视频轨道
-                        console.log('✅ 已关闭摄像头');
-                    }
-                });
+                }, 1000000);
                 
-                // 更新本地视频显示
-                const localVideo = document.getElementById('local-video');
-                if (localVideo && localVideo.srcObject) {
-                    localVideo.srcObject = null;
-                    localVideo.style.display = 'none';
-                }
+            } else {
+                console.log('❌ 浏览器不支持TTS');
+                this.update3DBeautyState('listening', '倾听中...');
+                resolve(false);
             }
-    
+        });
+    }
+
+    update3DBeautyState(state, message = '') {
+        const avatar = document.getElementById('beautyAvatar');
+        const statusText = document.getElementById('statusText');
+        const wave = document.getElementById('voiceWave');
+        
+        if (!avatar || !statusText) return;
+        
+        switch(state) {
+            case 'listening':
+                avatar.innerHTML = '👩💖';
+                avatar.style.animation = 'float 3s ease-in-out infinite';
+                statusText.innerHTML = message || '倾听中...';
+                if (wave) wave.style.display = 'none';
+                break;
+                
+            case 'thinking':
+                avatar.innerHTML = '👩💭';
+                avatar.style.animation = 'none';
+                statusText.innerHTML = message || '思考中...';
+                if (wave) wave.style.display = 'none';
+                break;
+                
+            case 'speaking':
+                avatar.innerHTML = '👩🎤';
+                avatar.style.animation = 'talk 0.6s ease-in-out infinite';
+                statusText.innerHTML = '🔊 ' + (message || '语音回复中...');
+                if (wave) wave.style.display = 'block';
+                break;
+                
+            case 'tts_processing':
+                avatar.innerHTML = '👩⚙️';
+                avatar.style.animation = 'none';
+                statusText.innerHTML = '⏳ ' + (message || '生成语音中...');
+                if (wave) wave.style.display = 'none';
+                break;
+        }
+    }
+
+    fallbackToSimulatedCamera() {
+        const localVideo = document.getElementById('local-video');
+        if (localVideo) {
+            localVideo.innerHTML = `
+                <div style="text-align:center;color:white;padding:20px;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#2c3e50;border-radius:8px;">
+                    <div>
+                        <div style="font-size:2em;">📹</div>
+                        <div>摄像头模拟</div>
+                    </div>
+                </div>
+            `;
+            localVideo.style.display = 'flex';
+        }
+    }
+
+    async endCall() {
+        try {
+            if (this.recognition) {
+                this.recognition.stop();
+            }
+            
+            if (this.localStream) {
+                this.localStream.getTracks().forEach(track => track.stop());
+                this.localStream = null;
+            }
+            
+            this.showToast('通话已结束', 'info');
+            
+            setTimeout(() => {
+                window.location.reload();
+            }, 500);
+            
+        } catch (error) {
+            console.error('结束通话失败:', error);
+            window.location.reload();
+        }
+    }
+
+    updateCallUI(isInCall) {
+        const endCallBtn = document.getElementById('endCallBtn');
+        if (endCallBtn) {
+            endCallBtn.style.display = isInCall ? 'flex' : 'none';
+        }
+    }
+
+    updateCallStatus(message) {
+        const statusElement = document.getElementById('callStatus');
+        if (statusElement) {
+            statusElement.textContent = message;
+        }
+    }
+
+    getCsrfToken() {
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+        return csrfToken ? csrfToken.value : '';
+    }
+
+    showToast(message, type = 'info', durationSeconds = 3) {
+        const toast = document.createElement('div');
+        toast.textContent = message;
+        toast.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            background: ${type === 'error' ? '#dc3545' : type === 'warning' ? '#ffc107' : type === 'success' ? '#28a745' : '#007bff'};
+            color: white;
+            border-radius: 8px;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        `;
+        
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.parentNode.removeChild(toast);
+            }
+        }, durationSeconds * 1000 + 1000);
+    }
+}
+
+const digitalHumanCall = new DigitalHumanVideoCall();
+
+function startVideoCall() {
     digitalHumanCall.startVideoCall();
 }
 
-        // 视频通话启动函数  
-        function startDigitalHumanVideoCall() {
-            window.currentCallMode = 'video';
-            console.log('🎥 设置视频模式:', window.currentCallMode);
-            digitalHumanCall.startVideoCall();
+function startVoiceCall() {
+    digitalHumanCall.startVoiceCall();
+}
+
+function endCall() {
+    digitalHumanCall.endCall();
+}
+
+function startDigitalHumanVoiceCall() {
+    window.currentCallMode = 'voice';
+    console.log('🎤 设置语音模式:', window.currentCallMode);
+    
+    if (digitalHumanCall.localStream) {
+        console.log('📹 检测到摄像头已开启，正在关闭...');
+        digitalHumanCall.localStream.getTracks().forEach(track => {
+            if (track.kind === 'video') {
+                track.stop();
+                console.log('✅ 已关闭摄像头');
+            }
+        });
+        
+        const localVideo = document.getElementById('local-video');
+        if (localVideo && localVideo.srcObject) {
+            localVideo.srcObject = null;
+            localVideo.style.display = 'none';
+        }
+    }
+
+digitalHumanCall.startVideoCall();
+}
+
+function startDigitalHumanVideoCall() {
+    window.currentCallMode = 'video';
+    console.log('🎥 设置视频模式:', window.currentCallMode);
+    digitalHumanCall.startVideoCall();
+}
+
+function endDigitalHumanCall() {
+    digitalHumanCall.endCall();
+}
+
+const originalSendMessage = window.chatInterface?.sendMessage;
+if (originalSendMessage) {
+    window.chatInterface.sendMessage = async function() {
+        const message = this.messageInput.value.trim();
+        if (!message) {
+            this.showToast('请输入消息内容', 'warning');
+            return;
         }
 
-        function endDigitalHumanCall() {
-            digitalHumanCall.endCall();
+        if (digitalHumanCall.isInCall) {
+            await digitalHumanCall.sendMessageToDigitalHuman(message);
+            this.messageInput.value = '';
+            return;
         }
 
-        // 修改聊天界面的发送消息函数，使其在视频通话中也能工作
-        const originalSendMessage = window.chatInterface?.sendMessage;
-        if (originalSendMessage) {
-            window.chatInterface.sendMessage = async function() {
-                const message = this.messageInput.value.trim();
-                if (!message) {
-                    this.showToast('请输入消息内容', 'warning');
-                    return;
+        return originalSendMessage.call(this);
+    };
+}
+
+class ChatInterface {
+    constructor() {
+        this.currentConversationId = {% if current_conversation %}{{ current_conversation.id }}{% elif conversations.first %}{{ conversations.first.id }}{% else %}null{% endif %};
+        this.isRecording = false;
+        this.isThinking = false;
+        this.lastAudioContent = '';
+        this.initializeElements();
+        this.attachEventListeners();
+        this.setupTextareaAutoResize();
+    }
+    
+    showToast(message, type = 'info', durationSeconds = 3) {
+        const toast = document.createElement('div');
+        toast.textContent = message;
+        toast.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            background: ${type === 'error' ? '#dc3545' : type === 'warning' ? '#ffc107' : type === 'success' ? '#28a745' : '#007bff'};
+            color: white;
+            border-radius: 8px;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            font-family: inherit;
+        `;
+        
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.parentNode.removeChild(toast);
+            }
+        }, durationSeconds * 1000);
+    }
+
+    async deleteConversation(conversationId, buttonElement) {
+        try {
+            const originalHtml = buttonElement.innerHTML;
+            buttonElement.innerHTML = '⏳';
+            buttonElement.disabled = true;
+            
+            const response = await fetch('/chat/delete_conversation/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': this.getCsrfToken()
+                },
+                body: JSON.stringify({
+                    conversation_id: conversationId
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                this.showToast('对话删除成功', 'success');
+                
+                const conversationItem = buttonElement.closest('.conversation-item');
+                if (conversationItem) {
+                    conversationItem.style.opacity = '0';
+                    conversationItem.style.transform = 'translateX(-100%)';
+                    setTimeout(() => {
+                        conversationItem.remove();
+                        
+                        if (this.currentConversationId == conversationId) {
+                            this.chatMessages.innerHTML = `
+                                <div class="empty-state">
+                                    <div class="icon">🎯</div>
+                                    <p>请选择一个对话或开始新对话</p>
+                                </div>
+                            `;
+                            this.currentConversationId = null;
+                        }
+                        
+                        const remainingItems = document.querySelectorAll('.conversation-item');
+                        if (remainingItems.length === 0) {
+                            this.conversationList.innerHTML = `
+                                <div class="empty-state">
+                                    <div class="icon">💬</div>
+                                    <p>暂无对话记录</p>
+                                </div>
+                            `;
+                        } 
+                    }, 300);
                 }
-
-                // 如果在视频通话中，通过视频通话发送消息
-                if (digitalHumanCall.isInCall) {
-                    await digitalHumanCall.sendMessageToDigitalHuman(message);
-                    this.messageInput.value = '';
-                    return;
-                }
-
-                // 否则使用原来的发送逻辑
-                return originalSendMessage.call(this);
-            };
-        }
-
-        // 保持您原有的ChatInterface类不变
-        class ChatInterface {
-            constructor() {
-                this.currentConversationId = {% if current_conversation %}{{ current_conversation.id }}{% elif conversations.first %}{{ conversations.first.id }}{% else %}null{% endif %};
-                this.isRecording = false;
-                this.isThinking = false;
-                this.lastAudioContent = '';
-                this.initializeElements();
-                this.attachEventListeners();
-                this.setupTextareaAutoResize();
+            } else {
+                throw new Error(data.error || '删除失败');
             }
             
+        } catch (error) {
+            console.error('删除对话失败:', error);
+            this.showToast('删除失败: ' + error.message, 'error');
+            
+            buttonElement.innerHTML = '🗑️';
+            buttonElement.disabled = false;
+        }
+    }
 
-            // 🔥 添加这个缺失的方法
-            showToast(message, type = 'info', durationSeconds = 3) {
-                const toast = document.createElement('div');
-                toast.textContent = message;
-                toast.style.cssText = `
-                    position: fixed;
-                    top: 20px;
-                    right: 20px;
-                    padding: 12px 20px;
-                    background: ${type === 'error' ? '#dc3545' : type === 'warning' ? '#ffc107' : type === 'success' ? '#28a745' : '#007bff'};
-                    color: white;
-                    border-radius: 8px;
-                    z-index: 1000;
-                    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-                    font-family: inherit;
-                `;
-                
-                document.body.appendChild(toast);
-                
-                setTimeout(() => {
-                    if (toast.parentNode) {
-                        toast.parentNode.removeChild(toast);
-                    }
-                }, durationSeconds * 1000);
+    loadConversation(conversationId, event) {
+        if (event) event.preventDefault();
+        
+        this.currentConversationId = conversationId;
+        
+        document.querySelectorAll('.conversation-item').forEach(item => {
+            item.classList.remove('active');
+            if (item.dataset.id == conversationId) {
+                item.classList.add('active');
             }
+        });
+        
+        this.loadConversationMessages(conversationId);
+    }
 
-            // 在 ChatInterface 类中添加这些方法
-            // 修复删除对话方法 - 移除确认提示
-            async deleteConversation(conversationId, buttonElement) {
-                try {
-                    // 显示加载状态
-                    const originalHtml = buttonElement.innerHTML;
-                    buttonElement.innerHTML = '⏳';
-                    buttonElement.disabled = true;
-                    
-                    const response = await fetch('/chat/delete_conversation/', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRFToken': this.getCsrfToken()
-                        },
-                        body: JSON.stringify({
-                            conversation_id: conversationId
-                        })
-                    });
-                    
-                    const data = await response.json();
-                    
-                    if (data.success) {
-                        this.showToast('对话删除成功', 'success');
-                        
-                        // 从界面移除对话项
-                        const conversationItem = buttonElement.closest('.conversation-item');
-                        if (conversationItem) {
-                            conversationItem.style.opacity = '0';
-                            conversationItem.style.transform = 'translateX(-100%)';
-                            setTimeout(() => {
-                                conversationItem.remove();
-                                
-                                // 如果删除的是当前对话，清空消息区域
-                                if (this.currentConversationId == conversationId) {
-                                    this.chatMessages.innerHTML = `
-                                        <div class="empty-state">
-                                            <div class="icon">🎯</div>
-                                            <p>请选择一个对话或开始新对话</p>
-                                        </div>
-                                    `;
-                                    this.currentConversationId = null;
-                                }
-                                
-                                // 如果没有对话了，显示空状态
-                                const remainingItems = document.querySelectorAll('.conversation-item');
-                                if (remainingItems.length === 0) {
-                                    this.conversationList.innerHTML = `
-                                        <div class="empty-state">
-                                            <div class="icon">💬</div>
-                                            <p>暂无对话记录</p>
-                                        </div>
-                                    `;
-                                } 
-                            }, 300);
-                        }
-                    } else {
-                        throw new Error(data.error || '删除失败');
-                    }
-                    
-                } catch (error) {
-                    console.error('删除对话失败:', error);
-                    this.showToast('删除失败: ' + error.message, 'error');
-                    
-                    // 恢复按钮状态
-                    buttonElement.innerHTML = '🗑️';
-                    buttonElement.disabled = false;
-                }
-            }
-
-            // 修改 loadConversation 方法，使其在主页加载而不是跳转
-            // 只修改这个方法，添加 event.preventDefault()
-            loadConversation(conversationId, event) {
-                // 添加这一行
-                if (event) event.preventDefault();
+    async loadConversationMessages(conversationId) {
+        try {
+            this.showToast('加载对话中...', 'info');
+            
+            const response = await fetch(`/chat/get_conversation/${conversationId}/`);
+            const data = await response.json();
+            
+            if (data.success) {
+                this.chatMessages.innerHTML = '';
                 
-                // 原来的代码保持不变
-                this.currentConversationId = conversationId;
-                
-                document.querySelectorAll('.conversation-item').forEach(item => {
-                    item.classList.remove('active');
-                    if (item.dataset.id == conversationId) {
-                        item.classList.add('active');
+                data.messages.forEach(message => {
+                    const messageElement = this.addMessage(message.content, message.message_type, message.message_type === 'assistant');
+                    
+                    if (message.audio_url) {
+                        this.addAudioButtonToMessage(messageElement, message.audio_url, message.content);
                     }
                 });
                 
-                this.loadConversationMessages(conversationId);
+                this.showToast('对话加载成功', 'success');
+                console.log(`✅ 加载对话 ${conversationId}，共 ${data.messages.length} 条消息`);
+            } else {
+                throw new Error(data.error || '加载失败');
             }
+            
+        } catch (error) {
+            console.error('加载对话失败:', error);
+            this.showToast('加载失败: ' + error.message, 'error');
+        }
+    }
 
-            // 添加加载对话消息的方法
-            // 修复加载对话消息的方法
-            async loadConversationMessages(conversationId) {
-                try {
-                    this.showToast('加载对话中...', 'info');
-                    
-                    const response = await fetch(`/chat/get_conversation/${conversationId}/`);
-                    const data = await response.json();
-                    
-                    if (data.success) {
-                        // 清空当前消息区域
-                        this.chatMessages.innerHTML = '';
-                        
-                        // 添加所有消息到界面
-                        data.messages.forEach(message => {
-                            const messageElement = this.addMessage(message.content, message.message_type, message.message_type === 'assistant');
-                            
-                            // 如果有音频URL，添加播放按钮
-                            if (message.audio_url) {
-                                this.addAudioButtonToMessage(messageElement, message.audio_url, message.content);
-                            }
-                        });
-                        
-                        this.showToast('对话加载成功', 'success');
-                        console.log(`✅ 加载对话 ${conversationId}，共 ${data.messages.length} 条消息`);
-                    } else {
-                        throw new Error(data.error || '加载失败');
-                    }
-                    
-                } catch (error) {
-                    console.error('加载对话失败:', error);
-                    this.showToast('加载失败: ' + error.message, 'error');
-                }
-            }
-
-            // 修复添加消息方法，确保正确显示历史消息
-            addMessage(content, type, showActions = false) {
-                const messageDiv = document.createElement('div');
-                messageDiv.className = `message ${type}-message`;
-                
-                const timestamp = new Date().toLocaleTimeString('zh-CN', { 
-                    hour: '2-digit', 
-                    minute: '2-digit' 
-                });
-                
-                if (type === 'assistant' && showActions) {
-                    messageDiv.innerHTML = `
-                        <div class="message-content">${content}</div>
-                        <div class="message-actions">
-                            <button class="play-audio-btn" onclick="chatInterface.playSpecificAudio('${this.escapeHtml(content)}')">
-                                🔊 播放
-                            </button>
-                            <button class="copy-btn" onclick="chatInterface.copyToClipboard('${this.escapeHtml(content)}')">
-                                📋 复制
-                            </button>
-                        </div>
-                        <div class="message-time">${timestamp}</div>
-                    `;
-                } else {
-                    messageDiv.innerHTML = `
-                        <div class="message-content">${content}</div>
-                        <div class="message-time">${timestamp}</div>
-                    `;
-                }
-                
-                this.chatMessages.appendChild(messageDiv);
-                this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
-                
-                return messageDiv; // 返回元素引用以便后续操作
-            }
-
-            // 修改 sendMessage 方法，确保使用当前对话ID
-            async sendMessage() {
-                const message = this.messageInput.value.trim();
-                if (!message) {
-                    this.showToast('请输入消息内容', 'warning');
-                    return;
-                }
-                
-                this.sendBtn.disabled = true;
-                this.sendBtn.textContent = '发送中...';
-                
-                // 立即显示用户消息
-                this.addMessage(message, 'user');
-                this.messageInput.value = '';
-                this.messageInput.style.height = 'auto';
-                
-                this.showThinkingState();
-                
-                try {
-                    const response = await fetch('/chat/send_message/', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRFToken': this.getCsrfToken()
-                        },
-                        body: JSON.stringify({
-                            conversation_id: this.currentConversationId,
-                            message: message,
-                            use_voice: true
-                        })
-                    });
-                    
-                    const data = await response.json();
-                    
-                    this.hideThinkingState();
-                    
-                    if (data.success) {
-                        this.currentConversationId = data.conversation_id;
-                        
-                        // 立即显示AI回复（不带语音按钮）
-                        const messageElement = this.addMessage(data.assistant_message, 'assistant', false);
-                        
-                        // 异步请求语音
-                        this.requestAudioForMessage(data.assistant_message, messageElement);
-                        
-                        this.updateConversationList(data.conversation_id, message);
-                        
-                        this.showToast('回复已收到', 'success');
-                    } else {
-                        this.addMessage('抱歉，出现了错误：' + data.error, 'assistant');
-                        this.showToast('发送失败: ' + data.error, 'error');
-                    }
-                    
-                } catch (error) {
-                    this.hideThinkingState();
-                    this.addMessage('网络错误，请稍后重试', 'assistant');
-                    this.showToast('网络错误，请检查连接', 'error');
-                    console.error('发送消息失败:', error);
-                } finally {
-                    this.sendBtn.disabled = false;
-                    this.sendBtn.textContent = '发送';
-                }
-            }
-
-            // 异步请求语音
-            async requestAudioForMessage(text, messageElement) {
-                try {
-                    const response = await fetch('/chat/text_to_speech/', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRFToken': this.getCsrfToken()
-                        },
-                        body: JSON.stringify({
-                            text: text
-                        })
-                    });
-                    
-                    const data = await response.json();
-                    if (data.success && data.audio_url) {
-                        // 添加语音播放按钮到消息
-                        this.addAudioButtonToMessage(messageElement, data.audio_url, text);
-                        this.showToast('语音已生成', 'info');
-                    }
-                } catch (error) {
-                    console.error('语音生成请求失败:', error);
-                    // 静默失败，不影响用户体验
-                }
-            }
-
-            // 为消息添加语音按钮
-            addAudioButtonToMessage(messageElement, audioUrl, text) {
-                const actionsDiv = document.createElement('div');
-                actionsDiv.className = 'message-actions';
-                actionsDiv.innerHTML = `
-                    <button class="play-audio-btn" onclick="chatInterface.playAudio('${audioUrl}')">
+    addMessage(content, type, showActions = false) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${type}-message`;
+        
+        const timestamp = new Date().toLocaleTimeString('zh-CN', { 
+            hour: '2-digit', 
+            minute: '2-digit' 
+        });
+        
+        if (type === 'assistant' && showActions) {
+            messageDiv.innerHTML = `
+                <div class="message-content">${content}</div>
+                <div class="message-actions">
+                    <button class="play-audio-btn" onclick="chatInterface.playSpecificAudio('${this.escapeHtml(content)}')">
                         🔊 播放
                     </button>
-                    <button class="copy-btn" onclick="chatInterface.copyToClipboard('${this.escapeHtml(text)}')">
+                    <button class="copy-btn" onclick="chatInterface.copyToClipboard('${this.escapeHtml(content)}')">
                         📋 复制
                     </button>
-                `;
-                
-                // 插入到消息内容后面
-                const contentElement = messageElement.querySelector('.message-content');
-                if (contentElement) {
-                    contentElement.parentNode.insertBefore(actionsDiv, contentElement.nextSibling);
-                }
-            }
+                </div>
+                <div class="message-time">${timestamp}</div>
+            `;
+        } else {
+            messageDiv.innerHTML = `
+                <div class="message-content">${content}</div>
+                <div class="message-time">${timestamp}</div>
+            `;
+        }
+        
+        this.chatMessages.appendChild(messageDiv);
+        this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+        
+        return messageDiv;
+    }
 
-            // ... 保持您原有的所有ChatInterface方法不变 ...
-            initializeElements() {
-                this.messageInput = document.getElementById('messageInput');
-                this.voiceBtn = document.getElementById('voiceBtn');
-                this.sendBtn = document.getElementById('sendBtn');
-                this.chatMessages = document.getElementById('chatMessages');
-                this.newChatBtn = document.getElementById('newChatBtn');
-                this.conversationList = document.getElementById('conversationList');
-            }
+    async sendMessage() {
+        const message = this.messageInput.value.trim();
+        if (!message) {
+            this.showToast('请输入消息内容', 'warning');
+            return;
+        }
+        
+        this.sendBtn.disabled = true;
+        this.sendBtn.textContent = '发送中...';
+        
+        this.addMessage(message, 'user');
+        this.messageInput.value = '';
+        this.messageInput.style.height = 'auto';
+        
+        this.showThinkingState();
+        
+        try {
+            const response = await fetch('/chat/send_message/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': this.getCsrfToken()
+                },
+                body: JSON.stringify({
+                    conversation_id: this.currentConversationId,
+                    message: message,
+                    use_voice: true
+                })
+            });
             
-            attachEventListeners() {
-                this.sendBtn.addEventListener('click', () => this.sendMessage());
-                this.messageInput.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                        e.preventDefault();
-                        this.sendMessage();
-                    }
-                });
+            const data = await response.json();
+            
+            this.hideThinkingState();
+            
+            if (data.success) {
+                this.currentConversationId = data.conversation_id;
                 
-                this.voiceBtn.addEventListener('click', () => this.toggleVoiceRecording());
-                this.newChatBtn.addEventListener('click', () => this.createNewChat());
+                const messageElement = this.addMessage(data.assistant_message, 'assistant', false);
                 
-                document.querySelectorAll('.conversation-item').forEach(item => {
-                    if (!item.onclick) {
-                        item.addEventListener('click', () => this.loadConversation(item.dataset.id));
-                    }
-                });
-            }
-            
-            setupTextareaAutoResize() {
-                this.messageInput.addEventListener('input', () => {
-                    this.messageInput.style.height = 'auto';
-                    this.messageInput.style.height = Math.min(this.messageInput.scrollHeight, 110) + 'px';
-                });
-            }
-            
-            async sendMessage() {
-                const message = this.messageInput.value.trim();
-                if (!message) {
-                    this.showToast('请输入消息内容', 'warning');
-                    return;
-                }
+                this.requestAudioForMessage(data.assistant_message, messageElement);
                 
-                this.sendBtn.disabled = true;
-                this.sendBtn.textContent = '发送中...';
+                this.updateConversationList(data.conversation_id, message);
                 
-                this.addMessage(message, 'user');
-                this.messageInput.value = '';
-                this.messageInput.style.height = 'auto';
-                
-                this.showThinkingState();
-                
-                try {
-                    const response = await fetch('/chat/send_message/', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRFToken': this.getCsrfToken()
-                        },
-                        body: JSON.stringify({
-                            conversation_id: this.currentConversationId,
-                            message: message,
-                            use_voice: true
-                        })
-                    });
-                    
-                    const data = await response.json();
-                    
-                    this.hideThinkingState();
-                    
-                    if (data.success) {
-                        this.currentConversationId = data.conversation_id;
-                        this.addMessage(data.assistant_message, 'assistant', true);
-                        
-                        if (data.audio_url) {
-                            this.lastAudioContent = data.assistant_message;
-                            this.playAudio(data.audio_url);
-                        }
-                        
-                        this.updateConversationList(data.conversation_id, message);
-                    } else {
-                        this.addMessage('抱歉，出现了错误：' + data.error, 'assistant');
-                        this.showToast('发送失败: ' + data.error, 'error');
-                    }
-                    
-                } catch (error) {
-                    this.hideThinkingState();
-                    this.addMessage('网络错误，请稍后重试', 'assistant');
-                    this.showToast('网络错误，请检查连接', 'error');
-                    console.error('发送消息失败:', error);
-                } finally {
-                    this.sendBtn.disabled = false;
-                    this.sendBtn.textContent = '发送';
-                }
+                this.showToast('回复已收到', 'success');
+            } else {
+                this.addMessage('抱歉，出现了错误：' + data.error, 'assistant');
+                this.showToast('发送失败: ' + data.error, 'error');
             }
             
-            showThinkingState() {
-                this.isThinking = true;
-                const typingIndicator = document.createElement('div');
-                typingIndicator.className = 'typing-indicator';
-                typingIndicator.id = 'typingIndicator';
-                typingIndicator.innerHTML = `
-                    <div class="typing-dot"></div>
-                    <div class="typing-dot"></div>
-                    <div class="typing-dot"></div>
-                    <span style="margin-left: 10px; color: #6c757d;">丽娃学伴正在思考...</span>
-                `;
-                this.chatMessages.appendChild(typingIndicator);
-                this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
-            }
-            
-            hideThinkingState() {
-                this.isThinking = false;
-                const typingIndicator = document.getElementById('typingIndicator');
-                if (typingIndicator) {
-                    typingIndicator.remove();
-                }
-            }
-            
-            addMessage(content, type, showActions = false) {
-                const messageDiv = document.createElement('div');
-                messageDiv.className = `message ${type}-message`;
-                
-                const timestamp = new Date().toLocaleTimeString('zh-CN', { 
-                    hour: '2-digit', 
-                    minute: '2-digit' 
-                });
-                
-                if (type === 'assistant' && showActions) {
-                    messageDiv.innerHTML = `
-                        <div class="message-content">${content}</div>
-                        <div class="message-actions">
-                            <button class="play-audio-btn" onclick="chatInterface.playSpecificAudio('${this.escapeHtml(content)}')">
-                                🔊 播放
-                            </button>
-                            <button class="copy-btn" onclick="chatInterface.copyToClipboard('${this.escapeHtml(content)}')">
-                                📋 复制
-                            </button>
-                        </div>
-                        <div class="message-time">${timestamp}</div>
-                    `;
-                } else {
-                    messageDiv.innerHTML = `
-                        <div class="message-content">${content}</div>
-                        <div class="message-time">${timestamp}</div>
-                    `;
-                }
-                
-                this.chatMessages.appendChild(messageDiv);
-                this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
-            }
-            
-            escapeHtml(text) {
-                const div = document.createElement('div');
-                div.textContent = text;
-                return div.innerHTML;
-            }
-            
-            async toggleVoiceRecording() {
-                if (this.isRecording) {
-                    this.stopRecording();
-                } else {
-                    await this.startRecording();
-                }
-            }
-            
-            async startRecording() {
-                if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-                    this.showToast('您的浏览器不支持语音识别功能', 'warning');
-                    return;
-                }
-                
-                try {
-                    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-                    this.recognition = new SpeechRecognition();
-                    this.recognition.continuous = false;
-                    this.recognition.interimResults = false;
-                    this.recognition.lang = 'zh-CN';
-                    
-                    this.recognition.onstart = () => {
-                        this.isRecording = true;
-                        this.voiceBtn.classList.add('recording');
-                        this.voiceBtn.textContent = '⏹️';
-                        this.showToast('正在聆听...', 'info');
-                    };
-                    
-                    this.recognition.onresult = (event) => {
-                        const transcript = event.results[0][0].transcript;
-                        this.messageInput.value = transcript;
-                        this.showToast(`识别结果: ${transcript}`, 'success');
-                    };
-                    
-                    this.recognition.onerror = (event) => {
-                        console.error('语音识别错误:', event.error);
-                        this.showToast('语音识别失败: ' + event.error, 'error');
-                    };
-                    
-                    this.recognition.onend = () => {
-                        this.stopRecording();
-                    };
-                    
-                    this.recognition.start();
-                    
-                } catch (error) {
-                    console.error('启动语音识别失败:', error);
-                    this.showToast('启动语音识别失败', 'error');
-                    this.stopRecording();
-                }
-            }
-            
-            stopRecording() {
-                this.isRecording = false;
-                this.voiceBtn.classList.remove('recording');
-                this.voiceBtn.textContent = '🎤';
-                
-                if (this.recognition) {
-                    this.recognition.stop();
-                }
-            }
-            
-            // 🔥 修改播放音频方法，使用增强版
-            playAudio(audioUrl) {
-                // 使用增强版的播放函数
-                playAudioWithMobileSupport(audioUrl).then(() => {
-                    this.showToast('正在播放语音...', 'info');
-                }).catch(error => {
-                    console.error('播放失败:', error);
-                    this.showToast('播放失败，请检查音频权限', 'error');
-                });
-            }
-            
-            async playSpecificAudio(text) {
-                if (!text) return;
-                
-                try {
-                    this.showToast('生成语音中...', 'info');
-                    
-                    const response = await fetch('/chat/text_to_speech/', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRFToken': this.getCsrfToken()
-                        },
-                        body: JSON.stringify({
-                            text: text
-                        })
-                    });
-                    
-                    const data = await response.json();
-                    if (data.success && data.audio_url) {
-                        this.playAudio(data.audio_url);
-                    } else {
-                        this.showToast('语音生成失败', 'error');
-                    }
-                } catch (error) {
-                    console.error('播放特定音频失败:', error);
-                    this.showToast('语音生成失败', 'error');
-                }
-            }
-            
-            async playLastAudio() {
-                if (!this.lastAudioContent) {
-                    this.showToast('没有可播放的内容', 'warning');
-                    return;
-                }
-                await this.playSpecificAudio(this.lastAudioContent);
-            }
-            
-            copyToClipboard(text) {
-                navigator.clipboard.writeText(text).then(() => {
-                    this.showToast('已复制到剪贴板', 'success');
-                }).catch(() => {
-                    this.showToast('复制失败', 'error');
-                });
-            }
-            
-            async createNewChat() {
-                try {
-                    this.showToast('创建新对话中...', 'info');
-                    
-                    const response = await fetch('/chat/new_chat/', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRFToken': this.getCsrfToken()
-                        }
-                    });
-                    
-                    const data = await response.json();
-                    if (data.success) {
-                        // 直接刷新页面到新对话
-                        window.location.reload();
-                    } else {
-                        this.showToast('创建失败: ' + data.error, 'error');
-                    }
-                } catch (error) {
-                    console.error('创建新对话失败:', error);
-                    this.showToast('创建新对话失败', 'error');
-                }
-            }     
+        } catch (error) {
+            this.hideThinkingState();
+            this.addMessage('网络错误，请稍后重试', 'assistant');
+            this.showToast('网络错误，请检查连接', 'error');
+            console.error('发送消息失败:', error);
+        } finally {
+            this.sendBtn.disabled = false;
+            this.sendBtn.textContent = '发送';
+        }
+    }
 
-            loadConversation(conversationId) {
-                window.location.href = `/chat/${conversationId}/`;
-            }
+    async requestAudioForMessage(text, messageElement) {
+        try {
+            const response = await fetch('/chat/text_to_speech/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': this.getCsrfToken()
+                },
+                body: JSON.stringify({
+                    text: text
+                })
+            });
             
-            quickAction(text) {
-                this.messageInput.value = text;
+            const data = await response.json();
+            if (data.success && data.audio_url) {
+                this.addAudioButtonToMessage(messageElement, data.audio_url, text);
+                this.showToast('语音已生成', 'info');
+            }
+        } catch (error) {
+            console.error('语音生成请求失败:', error);
+        }
+    }
+
+    addAudioButtonToMessage(messageElement, audioUrl, text) {
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'message-actions';
+        actionsDiv.innerHTML = `
+            <button class="play-audio-btn" onclick="chatInterface.playAudio('${audioUrl}')">
+                🔊 播放
+            </button>
+            <button class="copy-btn" onclick="chatInterface.copyToClipboard('${this.escapeHtml(text)}')">
+                📋 复制
+            </button>
+        `;
+        
+        const contentElement = messageElement.querySelector('.message-content');
+        if (contentElement) {
+            contentElement.parentNode.insertBefore(actionsDiv, contentElement.nextSibling);
+        }
+    }
+
+    initializeElements() {
+        this.messageInput = document.getElementById('messageInput');
+        this.voiceBtn = document.getElementById('voiceBtn');
+        this.sendBtn = document.getElementById('sendBtn');
+        this.chatMessages = document.getElementById('chatMessages');
+        this.newChatBtn = document.getElementById('newChatBtn');
+        this.conversationList = document.getElementById('conversationList');
+    }
+    
+    attachEventListeners() {
+        this.sendBtn.addEventListener('click', () => this.sendMessage());
+        this.messageInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
                 this.sendMessage();
             }
-            
-            updateConversationList(conversationId, message) {
-                // 更新对话列表的活跃状态
-                document.querySelectorAll('.conversation-item').forEach(item => {
-                    item.classList.remove('active');
-                    if (item.dataset.id == conversationId) {
-                        item.classList.add('active');
-                        
-                        // 更新对话标题
-                        const titleElement = item.querySelector('.conversation-title');
-                        if (titleElement && message) {
-                            const newTitle = message.length > 25 ? message.substring(0, 25) + '...' : message;
-                            titleElement.textContent = newTitle;
-                        }
-                    }
-                });
-            }
-            
-            getCsrfToken() {
-                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
-                return csrfToken ? csrfToken.value : '';
-            }
-        }
-
-        // 初始化聊天界面
-        let chatInterface;
-        document.addEventListener('DOMContentLoaded', () => {
-            chatInterface = new ChatInterface();
         });
-
-        // ==================== Live2D 集成 - 仅追加，不修改原有代码 ====================
-
-        class Live2DManager {
-            constructor() {
-                this.app = null;
-                this.model = null;
-                this.isActive = false;
+        
+        this.voiceBtn.addEventListener('click', () => this.toggleVoiceRecording());
+        this.newChatBtn.addEventListener('click', () => this.createNewChat());
+        
+        document.querySelectorAll('.conversation-item').forEach(item => {
+            if (!item.onclick) {
+                item.addEventListener('click', () => this.loadConversation(item.dataset.id));
             }
-
-            async initializeLive2D() {
-                try {
-                    // 动态加载 Live2D 库
-                    await this.loadScript('/static/digital_human/js/live2dcubismcore.min.js');
-                    await this.loadScript('/static/digital_human/js/live2d.min.js');
-                    await this.loadScript('/static/digital_human/js/pixi.min.js');
-                    await this.loadScript('/static/digital_human/js/cubism4.min.js');
-                    
-                    // 初始化 PixiJS
-                    this.app = new PIXI.Application({
-                        view: document.getElementById('live2d-canvas'),
-                        autoStart: true,
-                        transparent: true,
-                        resizeTo: document.getElementById('digital-human-video')
-                    });
-
-                    // 加载模型
-                    const modelPath = '/static/digital_human/assets/kei_vowels_pro/kei_vowels_pro.model3.json';
-                    this.model = await PIXI.live2d.Live2DModel.from(modelPath);
-                    this.app.stage.addChild(this.model);
-                    
-                    // 调整模型大小
-                    this.fitModelToContainer();
-                    
-                    console.log('Live2D 初始化成功');
-                    return true;
-                    
-                } catch (error) {
-                    console.error('Live2D 初始化失败:', error);
-                    return false;
-                }
-            }
-
-            async loadScript(src) {
-                return new Promise((resolve, reject) => {
-                    if (document.querySelector(`script[src="${src}"]`)) {
-                        resolve();
-                        return;
-                    }
-                    
-                    const script = document.createElement('script');
-                    script.src = src;
-                    script.onload = resolve;
-                    script.onerror = reject;
-                    document.head.appendChild(script);
-                });
-            }
-
-            fitModelToContainer() {
-                const container = document.getElementById('digital-human-video');
-                
-                const scale = Math.min(
-                    container.clientWidth / this.model.width, 
-                    container.clientHeight / this.model.height
-                ) * 0.8;
-                
-                this.model.scale.set(scale);
-                
-                // 更激进地向左上角移动
-                this.model.x = container.clientWidth * 0.2;  // 更向左
-                this.model.y = container.clientHeight * 0.2; // 更向上
-                
-                console.log('Live2D 激进左上角移动');
-            }
-
-            speak() {
-                if (this.model) {
-                    this.model.motion("Tap");
-                }
-            }
-
-            cleanup() {
-                if (this.app) {
-                    this.app.destroy(true);
-                    this.app = null;
-                    this.model = null;
-                }
-            }
+        });
+    }
+    
+    setupTextareaAutoResize() {
+        this.messageInput.addEventListener('input', () => {
+            this.messageInput.style.height = 'auto';
+            this.messageInput.style.height = Math.min(this.messageInput.scrollHeight, 110) + 'px';
+        });
+    }
+    
+    showThinkingState() {
+        this.isThinking = true;
+        const typingIndicator = document.createElement('div');
+        typingIndicator.className = 'typing-indicator';
+        typingIndicator.id = 'typingIndicator';
+        typingIndicator.innerHTML = `
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <span style="margin-left: 10px; color: #6c757d;">丽娃学伴正在思考...</span>
+        `;
+        this.chatMessages.appendChild(typingIndicator);
+        this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+    }
+    
+    hideThinkingState() {
+        this.isThinking = false;
+        const typingIndicator = document.getElementById('typingIndicator');
+        if (typingIndicator) {
+            typingIndicator.remove();
         }
-
-        // Live2D 集成到现有数字人系统
-        // 找到这行代码：
-        const live2dManager = new Live2DManager();
-
-        // 在后面添加：
-        window.live2dManager = live2dManager;
-        console.log('✅ Live2DManager已保存到全局');
-
-        // 重写 initialize3DBeauty 方法为 Live2D 版本
-        const originalInitialize3DBeauty = DigitalHumanVideoCall.prototype.initialize3DBeauty;
-        DigitalHumanVideoCall.prototype.initialize3DBeauty = async function() {
-            console.log('初始化Live2D数字人...');
+    }
+    
+    escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    async toggleVoiceRecording() {
+        if (this.isRecording) {
+            this.stopRecording();
+        } else {
+            await this.startRecording();
+        }
+    }
+    
+    async startRecording() {
+        if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+            this.showToast('您的浏览器不支持语音识别功能', 'warning');
+            return;
+        }
+        
+        try {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            this.recognition = new SpeechRecognition();
+            this.recognition.continuous = false;
+            this.recognition.interimResults = false;
+            this.recognition.lang = 'zh-CN';
             
-            const container = document.getElementById('digital-human-video');
-            const wrapper = document.getElementById('digitalHumanVideoWrapper');
+            this.recognition.onstart = () => {
+                this.isRecording = true;
+                this.voiceBtn.classList.add('recording');
+                this.voiceBtn.textContent = '⏹️';
+                this.showToast('正在聆听...', 'info');
+            };
             
-            container.innerHTML = '';
-            container.style.background = 'transparent';
-            container.style.borderRadius = '15px';
-            container.style.display = 'flex';
-            container.style.alignItems = 'center';
-            container.style.justifyContent = 'center';
-            container.style.position = 'relative';
-            container.style.overflow = 'hidden';
+            this.recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                this.messageInput.value = transcript;
+                this.showToast(`识别结果: ${transcript}`, 'success');
+            };
             
-            // 创建 Live2D 画布
-            const canvas = document.createElement('canvas');
-            canvas.id = 'live2d-canvas';
-            canvas.style.width = '100%';
-            canvas.style.height = '100%';
-            canvas.style.display = 'block';
-            container.appendChild(canvas);
+            this.recognition.onerror = (event) => {
+                console.error('语音识别错误:', event.error);
+                this.showToast('语音识别失败: ' + event.error, 'error');
+            };
             
-            // 初始化 Live2D
-            const success = await live2dManager.initializeLive2D();
+            this.recognition.onend = () => {
+                this.stopRecording();
+            };
             
-            if (success) {
-                wrapper.classList.add('call-active');
-                console.log('Live2D数字人界面初始化完成');
+            this.recognition.start();
+            
+        } catch (error) {
+            console.error('启动语音识别失败:', error);
+            this.showToast('启动语音识别失败', 'error');
+            this.stopRecording();
+        }
+    }
+    
+    stopRecording() {
+        this.isRecording = false;
+        this.voiceBtn.classList.remove('recording');
+        this.voiceBtn.textContent = '🎤';
+        
+        if (this.recognition) {
+            this.recognition.stop();
+        }
+    }
+    
+    playAudio(audioUrl) {
+        playAudioWithMobileSupport(audioUrl).then(() => {
+            this.showToast('正在播放语音...', 'info');
+        }).catch(error => {
+            console.error('播放失败:', error);
+            this.showToast('播放失败，请检查音频权限', 'error');
+        });
+    }
+    
+    async playSpecificAudio(text) {
+        if (!text) return;
+        
+        try {
+            this.showToast('生成语音中...', 'info');
+            
+            const response = await fetch('/chat/text_to_speech/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': this.getCsrfToken()
+                },
+                body: JSON.stringify({
+                    text: text
+                })
+            });
+            
+            const data = await response.json();
+            if (data.success && data.audio_url) {
+                this.playAudio(data.audio_url);
             } else {
-                // 如果 Live2D 失败，回退到原来的 3D 美女
-                originalInitialize3DBeauty.call(this);
+                this.showToast('语音生成失败', 'error');
             }
-        };
+        } catch (error) {
+            console.error('播放特定音频失败:', error);
+            this.showToast('语音生成失败', 'error');
+        }
+    }
+    
+    async playLastAudio() {
+        if (!this.lastAudioContent) {
+            this.showToast('没有可播放的内容', 'warning');
+            return;
+        }
+        await this.playSpecificAudio(this.lastAudioContent);
+    }
+    
+    copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(() => {
+            this.showToast('已复制到剪贴板', 'success');
+        }).catch(() => {
+            this.showToast('复制失败', 'error');
+        });
+    }
+    
+    async createNewChat() {
+        try {
+            this.showToast('创建新对话中...', 'info');
+            
+            const response = await fetch('/chat/new_chat/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': this.getCsrfToken()
+                }
+            });
+            
+            const data = await response.json();
+            if (data.success) {
+                window.location.reload();
+            } else {
+                this.showToast('创建失败: ' + data.error, 'error');
+            }
+        } catch (error) {
+            console.error('创建新对话失败:', error);
+            this.showToast('创建新对话失败', 'error');
+        }
+    }
 
-        // 重写 update3DBeautyState 方法，在说话时让 Live2D 动起来
-        const originalUpdate3DBeautyState = DigitalHumanVideoCall.prototype.update3DBeautyState;
-        DigitalHumanVideoCall.prototype.update3DBeautyState = function(state, message = '') {
-            // 如果是说话状态，让 Live2D 动起来
-            if (state === 'speaking' && live2dManager.model) {
-                live2dManager.speak();
+    loadConversation(conversationId) {
+        window.location.href = `/chat/${conversationId}/`;
+    }
+    
+    quickAction(text) {
+        this.messageInput.value = text;
+        this.sendMessage();
+    }
+    
+    updateConversationList(conversationId, message) {
+        document.querySelectorAll('.conversation-item').forEach(item => {
+            item.classList.remove('active');
+            if (item.dataset.id == conversationId) {
+                item.classList.add('active');
+                
+                const titleElement = item.querySelector('.conversation-title');
+                if (titleElement && message) {
+                    const newTitle = message.length > 25 ? message.substring(0, 25) + '...' : message;
+                    titleElement.textContent = newTitle;
+                }
+            }
+        });
+    }
+    
+    getCsrfToken() {
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+        return csrfToken ? csrfToken.value : '';
+    }
+}
+
+let chatInterface;
+document.addEventListener('DOMContentLoaded', () => {
+    chatInterface = new ChatInterface();
+});
+
+class Live2DManager {
+    constructor() {
+        this.app = null;
+        this.model = null;
+        this.isActive = false;
+    }
+
+    async initializeLive2D() {
+        try {
+            await this.loadScript('/static/digital_human/js/live2dcubismcore.min.js');
+            await this.loadScript('/static/digital_human/js/live2d.min.js');
+            await this.loadScript('/static/digital_human/js/pixi.min.js');
+            await this.loadScript('/static/digital_human/js/cubism4.min.js');
+            
+            this.app = new PIXI.Application({
+                view: document.getElementById('live2d-canvas'),
+                autoStart: true,
+                transparent: true,
+                resizeTo: document.getElementById('digital-human-video')
+            });
+
+            const modelPath = '/static/digital_human/assets/kei_vowels_pro/kei_vowels_pro.model3.json';
+            this.model = await PIXI.live2d.Live2DModel.from(modelPath);
+            this.app.stage.addChild(this.model);
+            
+            this.fitModelToContainer();
+            
+            console.log('Live2D 初始化成功');
+            return true;
+            
+        } catch (error) {
+            console.error('Live2D 初始化失败:', error);
+            return false;
+        }
+    }
+
+    async loadScript(src) {
+        return new Promise((resolve, reject) => {
+            if (document.querySelector(`script[src="${src}"]`)) {
+                resolve();
+                return;
             }
             
-            // 调用原来的方法（如果存在）
-            if (originalUpdate3DBeautyState) {
-                originalUpdate3DBeautyState.call(this, state, message);
-            }
-        };
+            const script = document.createElement('script');
+            script.src = src;
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.appendChild(script);
+        });
+    }
 
-        // 重写 endCall 方法，清理 Live2D 资源
-        const originalEndCall = DigitalHumanVideoCall.prototype.endCall;
-        DigitalHumanVideoCall.prototype.endCall = async function() {
-            // 清理 Live2D 资源
-            live2dManager.cleanup();
-            
-            // 调用原来的方法
-            if (originalEndCall) {
-                await originalEndCall.call(this);
-            }
-        };
+    fitModelToContainer() {
+        const container = document.getElementById('digital-human-video');
+        
+        const scale = Math.min(
+            container.clientWidth / this.model.width, 
+            container.clientHeight / this.model.height
+        ) * 0.8;
+        
+        this.model.scale.set(scale);
+        
+        this.model.x = container.clientWidth * 0.2;
+        this.model.y = container.clientHeight * 0.2;
+        
+        console.log('Live2D 激进左上角移动');
+    }
 
-        console.log('Live2D 集成已加载 - 仅追加代码，未修改原有逻辑');
+    speak() {
+        if (this.model) {
+            this.model.motion("Tap");
+        }
+    }
 
-        // ==================== 最简应急修复 ====================
+    cleanup() {
+        if (this.app) {
+            this.app.destroy(true);
+            this.app = null;
+            this.model = null;
+        }
+    }
+}
 
-        // ==================== 语音通话临时方案 ====================
-        // 暂时让语音通话使用视频通话的功能
-        // 下次再优化为纯语音模式
+const live2dManager = new Live2DManager();
 
+window.live2dManager = live2dManager;
+console.log('✅ Live2DManager已保存到全局');
+
+const originalInitialize3DBeauty = DigitalHumanVideoCall.prototype.initialize3DBeauty;
+DigitalHumanVideoCall.prototype.initialize3DBeauty = async function() {
+    console.log('初始化Live2D数字人...');
+    
+    const container = document.getElementById('digital-human-video');
+    const wrapper = document.getElementById('digitalHumanVideoWrapper');
+    
+    container.innerHTML = '';
+    container.style.background = 'transparent';
+    container.style.borderRadius = '15px';
+    container.style.display = 'flex';
+    container.style.alignItems = 'center';
+    container.style.justifyContent = 'center';
+    container.style.position = 'relative';
+    container.style.overflow = 'hidden';
+    
+    const canvas = document.createElement('canvas');
+    canvas.id = 'live2d-canvas';
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    canvas.style.display = 'block';
+    container.appendChild(canvas);
+    
+    const success = await live2dManager.initializeLive2D();
+    
+    if (success) {
+        wrapper.classList.add('call-active');
+        console.log('Live2D数字人界面初始化完成');
+    } else {
+        originalInitialize3DBeauty.call(this);
+    }
+};
+
+const originalUpdate3DBeautyState = DigitalHumanVideoCall.prototype.update3DBeautyState;
+DigitalHumanVideoCall.prototype.update3DBeautyState = function(state, message = '') {
+    if (state === 'speaking' && live2dManager.model) {
+        live2dManager.speak();
+    }
+    
+    if (originalUpdate3DBeautyState) {
+        originalUpdate3DBeautyState.call(this, state, message);
+    }
+};
+
+const originalEndCall = DigitalHumanVideoCall.prototype.endCall;
+DigitalHumanVideoCall.prototype.endCall = async function() {
+    live2dManager.cleanup();
+    
+    if (originalEndCall) {
+        await originalEndCall.call(this);
+    }
+};
+
+console.log('Live2D 集成已加载 - 仅追加代码，未修改原有逻辑');
 </script>
-
-
- 
 </body>
 </html>
