@@ -2607,6 +2607,19 @@ class Live2DManager {
                 resizeTo: document.getElementById('digital-human-video')
             });
 
+        // ========== 添加背景图片 START ==========
+        // 1. 加载背景图片 - 使用相对路径
+        const bgTexture = PIXI.Texture.from('/static/images/Hiecho.png');
+        const background = new PIXI.Sprite(bgTexture);
+
+        // 2. 设置背景大小适配容器
+        background.width = this.app.screen.width;
+        background.height = this.app.screen.height;
+
+        // 3. 将背景添加到最底层（索引0）
+        this.app.stage.addChildAt(background, 0);
+        // ========== 添加背景图片 END ==========
+
             const modelPath = '/static/digital_human/assets/kei_vowels_pro/kei_vowels_pro.model3.json';
             this.model = await PIXI.live2d.Live2DModel.from(modelPath);
             this.app.stage.addChild(this.model);
