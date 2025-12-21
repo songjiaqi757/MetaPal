@@ -1046,106 +1046,6 @@
         }
 
         // 2. 音频解锁函数（核心）
-        function unlockAudioForMobile() {
-            if (!isMobileDevice()) return; // 只有移动端需要
-            
-            console.log('📱 检测到移动设备，需要用户交互解锁音频');
-            
-            // 创建解锁提示
-            const unlockOverlay = document.createElement('div');
-            unlockOverlay.id = 'audio-unlock-overlay';
-            unlockOverlay.style.cssText = `
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                background: rgba(0, 0, 0, 0.85);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                z-index: 9999;
-                backdrop-filter: blur(5px);
-            `;
-            
-            unlockOverlay.innerHTML = `
-                <div style="
-                    background: linear-gradient(135deg, #667eea, #764ba2);
-                    padding: 30px;
-                    border-radius: 20px;
-                    max-width: 90%;
-                    text-align: center;
-                    color: white;
-                    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-                ">
-                    <div style="font-size: 2.5em; margin-bottom: 15px;">🔊</div>
-                    <h3 style="margin-bottom: 10px; font-size: 1.2em;">启用语音功能</h3>
-                    <p style="margin-bottom: 20px; opacity: 0.9; line-height: 1.4;">
-                        手机浏览器需要您的授权才能播放语音。<br>
-                        请点击下方按钮启用数字人的语音功能。
-                    </p>
-                    <button id="unlock-audio-btn" style="
-                        background: white;
-                        color: #667eea;
-                        border: none;
-                        padding: 12px 30px;
-                        border-radius: 25px;
-                        font-size: 1em;
-                        font-weight: bold;
-                        cursor: pointer;
-                        transition: all 0.3s;
-                    ">点击启用语音</button>
-                </div>
-            `;
-            
-            document.body.appendChild(unlockOverlay);
-            
-            // 解锁按钮点击事件
-            document.getElementById('unlock-audio-btn').addEventListener('click', function() {
-                console.log('🔓 用户点击解锁音频');
-                
-                // 播放无声音频以解锁
-                const silentAudio = new Audio();
-                silentAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==';
-                
-                silentAudio.play().then(() => {
-                    console.log('✅ 音频解锁成功');
-                    
-                    // 移除解锁提示
-                    if (unlockOverlay.parentNode) {
-                        unlockOverlay.style.opacity = '0';
-                        unlockOverlay.style.transition = 'opacity 0.3s';
-                        setTimeout(() => {
-                            unlockOverlay.remove();
-                        }, 300);
-                    }
-                    
-                    // 保存解锁状态到本地存储
-                    localStorage.setItem('audio_unlocked', 'true');
-                    
-                    // 显示成功提示
-                    const toast = document.createElement('div');
-                    toast.textContent = '✅ 语音功能已启用，可以开始使用了！';
-                    toast.style.cssText = `
-                        position: fixed;
-                        top: 20px;
-                        right: 20px;
-                        padding: 12px 20px;
-                        background: #28a745;
-                        color: white;
-                        border-radius: 8px;
-                        z-index: 10000;
-                        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-                    `;
-                    document.body.appendChild(toast);
-                    setTimeout(() => toast.remove(), 3000);
-                    
-                }).catch(error => {
-                    console.error('❌ 音频解锁失败:', error);
-                    alert('音频解锁失败，请检查浏览器权限或重试');
-                });
-            });
-        }
 
         // 3. 在页面加载时检查并解锁
         document.addEventListener('DOMContentLoaded', function() {
@@ -2068,12 +1968,32 @@ async startRealCamera() {
             digitalHumanCall.endCall();
         }
 
-        // 语音通话启动函数
+     
+      // 语音通话启动函数
         function startDigitalHumanVoiceCall() {
             window.currentCallMode = 'voice';
             console.log('🎤 设置语音模式:', window.currentCallMode);
-            digitalHumanCall.startVideoCall();
-        }
+            
+            // 🔥 新增：在语音通话前关闭摄像头
+            if (digitalHumanCall.localStream) {
+                console.log('📹 检测到摄像头已开启，正在关闭...');
+                digitalHumanCall.localStream.getTracks().forEach(track => {
+                    if (track.kind === 'video') {
+                        track.stop(); // 关闭视频轨道
+                        console.log('✅ 已关闭摄像头');
+                    }
+                });
+                
+                // 更新本地视频显示
+                const localVideo = document.getElementById('local-video');
+                if (localVideo && localVideo.srcObject) {
+                    localVideo.srcObject = null;
+                    localVideo.style.display = 'none';
+                }
+            }
+    
+    digitalHumanCall.startVideoCall();
+}
 
         // 视频通话启动函数  
         function startDigitalHumanVideoCall() {
