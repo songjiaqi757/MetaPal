@@ -8,16 +8,19 @@ SECRET_KEY = "django-insecure-hiecho-project-2024-mac-version"
 DEBUG = True
 
 # ================== 🔹 自动适配 CloudStudio & 本地域名 ==================
-current_host = (
-    os.environ.get("HTTP_HOST") or
-    os.environ.get("HTTP_X_FORWARDED_HOST")
-)
+current_host = os.environ.get("HTTP_HOST") or os.environ.get("HTTP_X_FORWARDED_HOST")
 if current_host:
     # 去掉端口（如果有）
     current_host = current_host.split(":")[0]
-    ALLOWED_HOSTS = [current_host, ".app.cloudstudio.work", "localhost", "127.0.0.1"]
+    ALLOWED_HOSTS = [
+        current_host,
+        ".app.cloudstudio.work",
+        "localhost",
+        "127.0.0.1",
+        "172.30.174.0",
+    ]
 else:
-    ALLOWED_HOSTS = [".app.cloudstudio.work", "localhost", "127.0.0.1"]
+    ALLOWED_HOSTS = [".app.cloudstudio.work", "localhost", "127.0.0.1", "172.30.174.0"]
 
 # ✅ 自动生成 CSRF_TRUSTED_ORIGINS，包括当前公网域名
 CSRF_TRUSTED_ORIGINS = []
@@ -31,10 +34,7 @@ for host in ALLOWED_HOSTS:
         CSRF_TRUSTED_ORIGINS.append(f"https://{host}")
 
 # 本地调试也加入
-CSRF_TRUSTED_ORIGINS += [
-    "http://localhost",
-    "http://127.0.0.1"
-]
+CSRF_TRUSTED_ORIGINS += ["http://localhost", "http://127.0.0.1", "http://172.30.174.0"]
 
 # ================== 🔹 手动追加新的公网地址 ==================
 NEW_PUBLIC_HOST = "adb0f9b7223d47928f0c11ad48ca2db3--8000.ap-shanghai2.cloudstudio.club"
@@ -56,7 +56,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "corsheaders",  # CORS 支持
-    "chat",         # 你的聊天应用
+    "chat",  # 你的聊天应用
 ]
 
 # 中间件
@@ -102,7 +102,9 @@ DATABASES = {
 
 # 密码验证
 AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"
+    },
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
@@ -137,6 +139,7 @@ CORS_ALLOWED_ORIGINS = [
     "http://127.0.0.1:8080",
     "http://localhost:8000",
     "http://127.0.0.1:8000",
+    "http://172.30.174.0:8000",
 ]
 CORS_ALLOW_METHODS = ["DELETE", "GET", "OPTIONS", "PATCH", "POST", "PUT"]
 CORS_ALLOW_HEADERS = [
