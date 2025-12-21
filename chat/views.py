@@ -326,13 +326,13 @@ def get_enhanced_ai_response(user_message):
             messages=[
                 {
                     "role": "system",
-                    "content": "你是一个温暖幽默的华东师范大学老师。请确保回复内容控制在60字以内。",
+                    "content": "你是一个温暖幽默的华东师范大学老师。请确保回复内容控制在100字以内。",
                 },
                 {"role": "user", "content": user_message},
             ],
             temperature=0.8,
             top_p=0.9,
-            max_tokens=60,  # 添加token限制进一步控制长度
+            max_tokens=100,  # 添加token限制进一步控制长度
         )
         return response.choices[0].message.content
     except Exception:
