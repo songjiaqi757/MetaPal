@@ -856,8 +856,8 @@
             position: absolute !important;
             bottom: 20px !important;
             right: 20px !important;
-            width: 150px !important;    /* 小窗大小 */
-            height: 100px !important;
+            width: 15px !important;    /* 小窗大小 */
+            height: 10px !important;
             border: 3px solid #667eea !important;
             border-radius: 12px !important;
             z-index: 10 !important;
@@ -865,7 +865,212 @@
             object-fit: cover !important;
         }
 
-        
+       /* ==================== 竖屏专用样式 ==================== */
+@media (orientation: portrait) and (max-width: 768px) {
+    /* 1. 调整主容器 */
+    .main-content {
+        min-height: calc(100vh - 120px); /* 动态计算高度 */
+        padding: 15px;
+    }
+    
+    /* 2. 视频通话区域优化 */
+    .video-call-section {
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+    
+    .video-container {
+        min-height: 180px !important; /* 减小高度占用 */
+        max-height: 30vh; /* 限制最大高度为视口30% */
+        flex-direction: column !important;
+    }
+    
+    .video-wrapper {
+        min-height: 120px !important; /* 减小最小高度 */
+        height: 45%; /* 两个视频各占45%高度 */
+        margin-bottom: 10px;
+    }
+    
+    /* 3. 数字人视频区域优先显示 */
+    #digitalHumanVideoWrapper {
+        min-height: 140px !important;
+        height: 50% !important;
+        order: -1; /* 数字人视频显示在上面 */
+    }
+    
+    /* 4. 本地视频（画中画）调整 */
+    #local-video {
+        position: absolute !important;
+        bottom: 10px !important;
+        right: 10px !important;
+        width: 80px !important;    /* 竖屏时更小 */
+        height: 60px !important;
+        border-width: 2px !important;
+        z-index: 20 !important;
+    }
+    
+    /* 5. 聊天消息区域优化 */
+    .chat-messages {
+        max-height: 30vh !important; /* 给视频留出更多空间 */
+        margin-bottom: 15px;
+        padding: 15px;
+    }
+    
+    /* 6. 输入区域优化 */
+    .input-area {
+        flex-wrap: wrap;
+    }
+    
+    .message-input {
+        min-height: 45px !important;
+        max-height: 80px;
+        font-size: 14px;
+    }
+    
+    .voice-btn, .send-btn {
+        padding: 12px 15px;
+        min-width: 45px;
+    }
+    
+    /* 7. 快速操作按钮优化 */
+    .quick-actions {
+        gap: 8px;
+        margin-top: 12px;
+    }
+    
+    .quick-btn {
+        padding: 6px 12px;
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+    
+    /* 8. 通话按钮优化 */
+    .call-controls {
+        gap: 8px;
+        margin-top: 10px;
+    }
+    
+    .call-btn {
+        padding: 10px 12px !important;
+        min-width: 90px !important;
+        font-size: 12px !important;
+        flex: 1; /* 按钮等宽 */
+    }
+    
+    /* 9. 状态显示优化 */
+    .call-status {
+        font-size: 12px;
+        margin-top: 8px;
+        padding: 0 10px;
+    }
+    
+    /* 10. 用户信息卡片简化 */
+    .user-profile-card {
+        padding: 12px;
+        margin-bottom: 15px;
+    }
+    
+    .username {
+        font-size: 14px;
+    }
+    
+    .user-role {
+        font-size: 11px;
+    }
+    
+    /* 11. 侧边栏调整（虽然隐藏了，但以防万一） */
+    .sidebar {
+        display: none !important; /* 确保完全隐藏 */
+    }
+    
+    /* 12. 消息气泡调整 */
+    .message {
+        max-width: 90% !important; /* 竖屏时消息更窄 */
+        padding: 12px;
+        margin-bottom: 10px;
+    }
+    
+    .message-content {
+        font-size: 13px;
+        line-height: 1.4;
+    }
+    
+    /* 13. 头部调整 */
+    .header h1 {
+        font-size: 1.6em;
+        margin-bottom: 5px;
+    }
+    
+    .header p {
+        font-size: 0.95em;
+    }
+    
+    /* 14. 空状态优化 */
+    .empty-state .icon {
+        font-size: 2.2em;
+    }
+    
+    /* 15. 保证内容不被键盘遮挡（iOS Safari 特殊处理） */
+    .main-content {
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    /* 16. Live2D数字人容器优化 */
+    #digital-human-video {
+        background: linear-gradient(135deg, rgba(255,154,158,0.9), rgba(254,207,239,0.9)) !important;
+    }
+
+}
+
+/* ==================== 小屏幕竖屏额外优化 ==================== */
+@media (orientation: portrait) and (max-width: 400px) {
+    .video-container {
+        min-height: 150px !important;
+        max-height: 25vh;
+    }
+    
+    .video-wrapper {
+        min-height: 100px !important;
+    }
+    
+    #digitalHumanVideoWrapper {
+        min-height: 110px !important;
+    }
+    
+    .header h1 {
+        font-size: 1.4em;
+    }
+    
+    .call-btn {
+        min-width: 80px !important;
+        padding: 8px 10px !important;
+        font-size: 11px !important;
+    }
+    
+    #local-video {
+        width: 60px !important;
+        height: 45px !important;
+        bottom: 8px !important;
+        right: 8px !important;
+    }
+}
+
+/* ==================== 平板竖屏优化 ==================== */
+@media (orientation: portrait) and (min-width: 769px) and (max-width: 1024px) {
+    .video-container {
+        min-height: 220px !important;
+        max-height: 25vh;
+    }
+    
+    .video-wrapper {
+        min-height: 160px !important;
+    }
+    
+    .chat-messages {
+        max-height: 35vh !important;
+    }
+} 
+
     </style>
 </head>
 
