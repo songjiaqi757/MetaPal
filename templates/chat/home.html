@@ -1036,6 +1036,348 @@
                 max-height: 35vh !important;
             }
         }
+
+ /* ==================== 手机竖屏数字人全屏优化 START ==================== */
+@media (orientation: portrait) and (max-width: 768px) {
+    /* 通话激活状态下的全屏布局 */
+    .call-active.video-call-section {
+        padding: 0 !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        border: none !important;
+        height: 70vh !important;
+        min-height: 70vh !important;
+        display: flex !important;
+        flex-direction: column !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+    
+    /* 通话激活时视频容器占满整个区域 */
+    .call-active .video-container {
+        flex: 1 !important;
+        min-height: 100% !important;
+        max-height: 100% !important;
+        height: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 0 !important;
+        flex-direction: column !important;
+        position: relative !important;
+    }
+    
+    /* 通话激活时数字人视频容器 - 占满大部分屏幕 */
+    .call-active #digitalHumanVideoWrapper {
+        flex: 1 !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 100% !important;
+        max-height: 100% !important;
+        border-radius: 0 !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%) !important;
+        position: relative !important;
+        order: 1 !important;
+    }
+    
+    /* 通话激活时数字人视频元素 - 确保充满容器 */
+    .call-active #digital-human-video {
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        position: relative !important;
+        overflow: hidden !important;
+    }
+    
+    /* 通话激活时本地视频窗口缩小并置于角落 */
+    .call-active #localVideoWrapper {
+        position: absolute !important;
+        top: 10px !important;
+        right: 10px !important;
+        width: 80px !important;
+        height: 60px !important;
+        z-index: 100 !important;
+        border-radius: 8px !important;
+        border: 2px solid #667eea !important;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3) !important;
+        overflow: hidden !important;
+        background: #000 !important;
+    }
+    
+    /* 通话激活时本地视频元素 */
+    .call-active #local-video {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        position: static !important;
+        top: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+        left: auto !important;
+    }
+    
+    /* 通话激活时通话控制按钮区域 - 置于底部 */
+    .call-active .call-controls {
+        position: absolute !important;
+        bottom: 20px !important;
+        left: 0 !important;
+        width: 100% !important;
+        display: flex !important;
+        justify-content: center !important;
+        gap: 10px !important;
+        padding: 0 15px !important;
+        z-index: 50 !important;
+        background: transparent !important;
+        margin-top: 0 !important;
+    }
+    
+    /* 通话激活时通话按钮优化 */
+    .call-active .call-btn {
+        min-width: 100px !important;
+        padding: 12px 16px !important;
+        font-size: 12px !important;
+        border-radius: 25px !important;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2) !important;
+        backdrop-filter: blur(10px) !important;
+        background: rgba(255, 255, 255, 0.9) !important;
+        color: #333 !important;
+        border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    }
+    
+    .call-active .video-call-btn {
+        background: linear-gradient(135deg, #28a745, #20c997) !important;
+        color: white !important;
+    }
+    
+    .call-active .voice-call-btn {
+        background: linear-gradient(135deg, #667eea, #764ba2) !important;
+        color: white !important;
+    }
+    
+    .call-active .end-call-btn {
+        background: linear-gradient(135deg, #dc3545, #c82333) !important;
+        color: white !important;
+    }
+    
+    /* 通话激活时通话状态文本 */
+    .call-active .call-status {
+        position: absolute !important;
+        top: 10px !important;
+        left: 0 !important;
+        width: 100% !important;
+        text-align: center !important;
+        color: white !important;
+        font-size: 12px !important;
+        font-weight: 500 !important;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.5) !important;
+        padding: 0 10px !important;
+        z-index: 50 !important;
+        background: rgba(0,0,0,0.3) !important;
+        margin: 0 !important;
+        padding: 5px !important;
+        border-radius: 0 0 8px 8px !important;
+    }
+    
+    /* 通话激活时视频标签样式 */
+    .call-active .video-label {
+        background: rgba(0, 0, 0, 0.7) !important;
+        color: white !important;
+        font-size: 10px !important;
+        padding: 3px 8px !important;
+        border-radius: 6px !important;
+        z-index: 50 !important;
+    }
+    
+    /* 通话激活时Live2D画布优化 */
+    .call-active #live2d-canvas {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain !important;
+        transform: scale(1.2) !important;
+    }
+    
+    /* 通话激活时数字人占位符 */
+    .call-active .video-placeholder {
+        width: 100% !important;
+        height: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex-direction: column !important;
+        color: white !important;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.5) !important;
+    }
+    
+    .call-active .video-placeholder .icon {
+        font-size: 3em !important;
+        margin-bottom: 10px !important;
+        animation: float 3s ease-in-out infinite !important;
+    }
+    
+    /* 通话激活时调整主内容区域高度 */
+    .call-active ~ .chat-interface {
+        flex: 1 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        margin-top: 10px !important;
+        padding: 15px !important;
+        background: rgba(255, 255, 255, 0.95) !important;
+        border-radius: 15px !important;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1) !important;
+    }
+    
+    /* 通话激活时聊天消息区域减小高度 */
+    .call-active ~ .chat-interface .chat-messages {
+        max-height: 20vh !important;
+        min-height: 20vh !important;
+        flex-shrink: 0 !important;
+        margin-bottom: 10px !important;
+    }
+}
+
+/* 超小屏幕通话激活状态优化 */
+@media (orientation: portrait) and (max-width: 400px) {
+    .call-active.video-call-section {
+        height: 65vh !important;
+        min-height: 65vh !important;
+    }
+    
+    .call-active #digitalHumanVideoWrapper {
+        background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%) !important;
+    }
+    
+    .call-active .call-btn {
+        min-width: 90px !important;
+        padding: 10px 12px !important;
+        font-size: 11px !important;
+    }
+    
+    .call-active #localVideoWrapper {
+        width: 70px !important;
+        height: 50px !important;
+        top: 8px !important;
+        right: 8px !important;
+    }
+    
+    .call-active .call-status {
+        font-size: 11px !important;
+    }
+    
+    .call-active .video-placeholder .icon {
+        font-size: 2.5em !important;
+    }
+}
+
+/* 平板竖屏通话激活状态优化 */
+@media (orientation: portrait) and (min-width: 769px) and (max-width: 1024px) {
+    .call-active.video-call-section {
+        height: 75vh !important;
+        min-height: 75vh !important;
+    }
+    
+    .call-active #digitalHumanVideoWrapper {
+        background: linear-gradient(135deg, #a29bfe 0%, #74b9ff 100%) !important;
+    }
+    
+    .call-active #localVideoWrapper {
+        width: 100px !important;
+        height: 75px !important;
+        top: 15px !important;
+        right: 15px !important;
+    }
+    
+    .call-active .call-btn {
+        min-width: 120px !important;
+        padding: 14px 20px !important;
+        font-size: 13px !important;
+    }
+    
+    .call-active .call-status {
+        font-size: 13px !important;
+    }
+}
+
+/* 确保数字人区域在通话激活时正确显示 */
+.call-active #digitalHumanVideoWrapper {
+    background: transparent !important;
+}
+
+.call-active #digital-human-video {
+    background: transparent !important;
+}
+
+/* 优化数字人表情动画 */
+@keyframes beauty-float {
+    0%, 100% { 
+        transform: translateY(0px) scale(1.2) rotate(0deg); 
+    }
+    50% { 
+        transform: translateY(-15px) scale(1.25) rotate(2deg); 
+    }
+}
+
+@keyframes beauty-talk {
+    0%, 100% { 
+        transform: scale(1.2); 
+    }
+    50% { 
+        transform: scale(1.3); 
+    }
+}
+
+/* 优化语音波形动画 */
+@keyframes wave {
+    0%, 100% { 
+        transform: scaleY(0.5); 
+        opacity: 0.5; 
+    }
+    50% { 
+        transform: scaleY(2.0); 
+        opacity: 1; 
+    }
+}
+
+/* 确保数字人容器内的元素正确定位 */
+#beautyAvatar,
+#beautyStatus,
+#voiceWave {
+    position: absolute !important;
+    z-index: 20 !important;
+}
+
+#beautyAvatar {
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    font-size: 5em !important;
+}
+
+#beautyStatus {
+    bottom: 60px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    background: rgba(255, 255, 255, 0.95) !important;
+    padding: 8px 16px !important;
+    border-radius: 20px !important;
+    font-size: 12px !important;
+    color: #e91e63 !important;
+    font-weight: 600 !important;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1) !important;
+    min-width: 150px !important;
+    text-align: center !important;
+}
+
+#voiceWave {
+    bottom: 30px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+}
+/* ==================== 手机竖屏数字人全屏优化 END ==================== */ 
     </style>
 </head>
 
@@ -1312,8 +1654,8 @@ class DigitalHumanVideoCall {
                 
                 this.isInCall = true;
                 this.updateCallUI(true);
-                this.updateCallStatus('3D数字美女已就绪，请说话...');
-                this.showToast('3D智能助手已启动', 'success');
+                this.updateCallStatus('丽娃学伴已就绪，请说话...');
+                this.showToast('丽娃学伴已启动', 'success');
                 
             } else {
                 throw new Error(data.error || '启动失败');
@@ -1962,8 +2304,27 @@ class DigitalHumanVideoCall {
         if (endCallBtn) {
             endCallBtn.style.display = isInCall ? 'flex' : 'none';
         }
+        
+        // 添加这行代码：切换call-active类
+        const videoCallSection = document.getElementById('videoCallSection');
+        if (videoCallSection) {
+            if (isInCall) {
+                videoCallSection.classList.add('call-active');
+            } else {
+                videoCallSection.classList.remove('call-active');
+            }
+        }
+        
+        // 如果需要，也可以给其他相关元素添加类
+        const digitalHumanWrapper = document.getElementById('digitalHumanVideoWrapper');
+        if (digitalHumanWrapper) {
+            if (isInCall) {
+                digitalHumanWrapper.classList.add('call-active');
+            } else {
+                digitalHumanWrapper.classList.remove('call-active');
+            }
+        }
     }
-
     updateCallStatus(message) {
         const statusElement = document.getElementById('callStatus');
         if (statusElement) {
