@@ -45,14 +45,12 @@ def chat_home_public(request):
     if not request.user.is_authenticated:
         default_username = "shaohui"
         default_password = "Sh521125"
-        
+
         # 尝试认证
         user = authenticate(
-            request, 
-            username=default_username, 
-            password=default_password
+            request, username=default_username, password=default_password
         )
-        
+
         # 如果用户不存在，创建用户
         if not user:
             try:
@@ -65,29 +63,25 @@ def chat_home_public(request):
             except User.DoesNotExist:
                 # 创建新用户
                 user = User.objects.create_user(
-                    username=default_username,
-                    password=default_password
+                    username=default_username, password=default_password
                 )
                 print(f"✅ 已创建新用户: {user.username}")
-            
+
             # 重新认证
             user = authenticate(
-                request, 
-                username=default_username, 
-                password=default_password
+                request, username=default_username, password=default_password
             )
-        
+
         # 登录用户
         if user:
             login(request, user)
             print(f"✅ 已自动登录用户: {user.username}")
         else:
             # 如果所有方法都失败，返回错误
-            return JsonResponse({
-                "success": False, 
-                "error": "无法自动登录默认用户"
-            }, status=500)
-    
+            return JsonResponse(
+                {"success": False, "error": "无法自动登录默认用户"}, status=500
+            )
+
     # 调用原来的聊天主页逻辑
     return render_chat_home(request)
 
@@ -326,7 +320,7 @@ def get_enhanced_ai_response(user_message):
             messages=[
                 {
                     "role": "system",
-                    "content": "你是一个温暖幽默的华东师范大学老师。请确保回复内容控制在100字以内。",
+                    "content": "你是一个温暖幽默的华东师范大学老师。请确保回复内容控制在60字以内。",
                 },
                 {"role": "user", "content": user_message},
             ],
