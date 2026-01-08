@@ -9,6 +9,7 @@ from chat import views as chat_views
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("chat/", include("chat.urls")),
+    path("demo/", include("demo.urls")),
     # 认证相关URL
     path(
         "accounts/login/",

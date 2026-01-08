@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "corsheaders",  # CORS 支持
     "chat",  # 你的聊天应用
+    "demo",  # 演示应用
 ]
 
 # 中间件

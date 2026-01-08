@@ -219,7 +219,7 @@ def send_message(request):
         )
 
         # AI回复
-        ai_response = get_enhanced_ai_response(message_content)
+        ai_response = get_enhanced_ai_response(conversation, message_content)
         assistant_message = Message.objects.create(
             conversation=conversation, message_type="assistant", content=ai_response
         )
@@ -311,26 +311,67 @@ def create_new_chat(request):
         return JsonResponse({"success": False, "error": str(e)})
 
 
-def get_enhanced_ai_response(user_message):
-    """智谱AI回复"""
+def get_enhanced_ai_response(conversation, user_message, max_history_rounds=12):
+    """
+    基于 Conversation 的多轮对话 LLM 调用
+    - max_history_rounds: 保留最近多少轮（user+assistant 为一轮）
+    """
+
     try:
         client = zhipuai.ZhipuAI(api_key=settings.ZHIPU_API_KEY)
+
+        # 1. system prompt（只放一次）
+        messages = [
+            {
+                "role": "system",
+                "content": (
+                    "假设你是一个老师，你在教hsk 【2】级的学生，"
+                    "你与他对话，对话的用词水平不能超过他自身的难度等级，请回复下面内容"
+                    "请确保回复内容控制在60字以内。"
+                ),
+            }
+        ]
+
+        # 2. 取历史消息（按时间）
+        history = (
+            conversation.messages
+            .filter(message_type__in=["user", "assistant"])
+            .order_by("timestamp")
+        )
+
+        # 3. 只保留最近 N 轮（2 * N 条 message）
+        if history.count() > max_history_rounds * 2:
+            history = history[ -max_history_rounds * 2 : ]
+
+        # 4. 转成 LLM messages
+        for msg in history:
+            role = "user" if msg.message_type == "user" else "assistant"
+            messages.append({
+                "role": role,
+                "content": msg.content
+            })
+
+        # 5. 加上当前用户输入
+        messages.append({
+            "role": "user",
+            "content": user_message
+        })
+
+        # 6. 调用 LLM
         response = client.chat.completions.create(
             model="glm-4",
-            messages=[
-                {
-                    "role": "system",
-                    "content": "你是一个温暖幽默的华东师范大学老师。请确保回复内容控制在60字以内。",
-                },
-                {"role": "user", "content": user_message},
-            ],
+            messages=messages,
             temperature=0.8,
             top_p=0.9,
-            max_tokens=100,  # 添加token限制进一步控制长度
+            max_tokens=100,
         )
+
         return response.choices[0].message.content
-    except Exception:
-        return "抱歉，暂时无法获取信息。"
+
+    except Exception as e:
+        print("LLM 调用失败:", e)
+        return "抱歉，我刚刚走神了一下，可以再说一遍吗？"
+
 
 
 @csrf_exempt
@@ -389,7 +430,7 @@ def digital_human_video_response(request):
             except Conversation.DoesNotExist:
                 pass
 
-        ai_response = get_enhanced_ai_response(user_message)
+        ai_response = get_enhanced_ai_response(conversation, user_message)
         audio_url, audio_duration = voice_service.text_to_speech(
             ai_response, request.user
         )
