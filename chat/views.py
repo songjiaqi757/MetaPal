@@ -312,15 +312,9 @@ def create_new_chat(request):
 
 
 def get_enhanced_ai_response(conversation, user_message, max_history_rounds=12):
-    """
-    基于 Conversation 的多轮对话 LLM 调用
-    - max_history_rounds: 保留最近多少轮（user+assistant 为一轮）
-    """
-
     try:
         client = zhipuai.ZhipuAI(api_key=settings.ZHIPU_API_KEY)
 
-        # 1. system prompt（只放一次）
         messages = [
             {
                 "role": "system",
@@ -332,32 +326,24 @@ def get_enhanced_ai_response(conversation, user_message, max_history_rounds=12):
             }
         ]
 
-        # 2. 取历史消息（按时间）
-        history = (
-            conversation.messages
-            .filter(message_type__in=["user", "assistant"])
-            .order_by("timestamp")
-        )
+        # 获取历史消息
+        history_qs = conversation.messages.filter(
+            message_type__in=["user", "assistant"]
+        ).order_by("timestamp")
 
-        # 3. 只保留最近 N 轮（2 * N 条 message）
-        if history.count() > max_history_rounds * 2:
-            history = history[ -max_history_rounds * 2 : ]
+        # ✅ 修复：转换为列表再负索引切片
+        history_list = list(history_qs)
 
-        # 4. 转成 LLM messages
-        for msg in history:
+        if len(history_list) > max_history_rounds * 2:
+            history_list = history_list[-max_history_rounds * 2 :]
+
+        # 转成 LLM messages
+        for msg in history_list:
             role = "user" if msg.message_type == "user" else "assistant"
-            messages.append({
-                "role": role,
-                "content": msg.content
-            })
+            messages.append({"role": role, "content": msg.content})
 
-        # 5. 加上当前用户输入
-        messages.append({
-            "role": "user",
-            "content": user_message
-        })
+        messages.append({"role": "user", "content": user_message})
 
-        # 6. 调用 LLM
         response = client.chat.completions.create(
             model="glm-4",
             messages=messages,
@@ -371,7 +357,6 @@ def get_enhanced_ai_response(conversation, user_message, max_history_rounds=12):
     except Exception as e:
         print("LLM 调用失败:", e)
         return "抱歉，我刚刚走神了一下，可以再说一遍吗？"
-
 
 
 @csrf_exempt
