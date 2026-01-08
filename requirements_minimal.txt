@@ -1,0 +1,26 @@
+# Django核心依赖
+Django==5.2.7
+django-cors-headers==4.9.0
+asgiref==3.10.0
+sqlparse==0.5.3
+
+# 语音服务（前端需要）
+edge-tts==7.2.3
+gTTS==2.5.4
+mutagen==1.47.0  # 用于音频时长获取
+pygame==2.6.1    # 音频播放
+
+# AI服务（智谱AI）
+zhipuai==2.1.5.20250825
+
+# HTTP请求（edge-tts依赖）
+httpx==0.28.1
+httpcore==1.0.9
+certifi==2025.10.5
+idna==3.11
+h11==0.16.0
+sniffio==1.3.1
+
+# 基础工具
+charset-normalizer==3.4.4
+urllib3==2.5.0
