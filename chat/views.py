@@ -325,7 +325,7 @@ def get_enhanced_ai_response(conversation, user_message, max_history_rounds=12):
             {
                 "role": "system",
                 "content": (
-                    "假设你是一个老师，你在教hsk 【1】级的学生，"
+                    "假设你是一个老师，你在教hsk 【2】级的学生，"
                     "你与他对话，对话的用词水平不能超过他自身的难度等级，请回复下面内容"
                     "请确保回复内容控制在60字以内。"
                 ),
