@@ -98,7 +98,8 @@ python manage.py migrate
 # 10. 创建超级用户(可选)
 python manage.py createsuperuser
 
-# 11. 运行开发服务器
+# 11. 运行开发服务器（权限不同可选择使用）
+python manage.py runserver
 python manage.py runserver 0.0.0.0:8000
 python manage.py runserver 0.0.0.0:8000 --settings=hiecho.settings_dev  ipconfig getifaddr en0
 # 12. 访问应用
