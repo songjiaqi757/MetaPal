@@ -49,7 +49,7 @@ python3 -m venv venv
 source venv/bin/activate
 
 # 3. 安装依赖
-pip install django gtts pygame
+pip install requirements
 
 # 4. 创建Django项目
 django-admin startproject hiecho .
