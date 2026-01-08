@@ -1,9 +1,6 @@
-华东师范大学丽娃学伴（复旦AI科技赋能华师大智慧教育），丽娃学伴面向国际教育场景未来app上市重点外国人使用，产品我们作为导师王龑团队合作成果会成为实验室代言长期贡献。
+宣言：华东师范大学丽娃学伴（复旦AI科技赋能华师大智慧教育），丽娃学伴面向国际教育场景未来app上市重点外国人使用，产品我们作为导师王龑团队合作成果会成为实验室代言长期贡献。
 
-
-
-
-
+致敬团队开发者：请务必工作前先pull一下最新的main以免发生push冲突，为避免带来合并的问题所以务必在main之下创建自己的分支来PR，即Fork + PR 工作流程，我们携手一路同行。
 
 Hiecho/
 ├── 📁 venv/                          # Python虚拟环境
@@ -56,7 +53,7 @@ python3 -m venv venv
 source venv/bin/activate
 
 # 3. 安装依赖
-pip install django gtts pygame
+pip install requirements
 
 # 4. 创建Django项目
 django-admin startproject hiecho .
