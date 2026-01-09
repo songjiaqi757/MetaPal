@@ -45,13 +45,11 @@ class SubtitleService:
             return ""  # 翻译失败时返回空，不影响主流程
 
     def split_by_punctuation(self, text):
-        """按标点符号分段（中文标点）"""
+        """全字幕环绕"""
         if not text:
             return []
 
-        # 匹配中文句号、感叹号、问号、分号
-        # sentences = re.split(r"[。！？；]", text)
-        sentences = re.split(r"[。！？；.!?;]", text)
+        sentences = re.split(r"[&]", text)
         # 过滤空字符串并去除空白
         sentences = [s.strip() for s in sentences if s.strip()]
 
