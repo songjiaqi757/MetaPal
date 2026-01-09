@@ -546,3 +546,83 @@ def delete_conversation(request):
         return JsonResponse({"success": True, "message": "删除成功"})
     except Exception as e:
         return JsonResponse({"success": False, "error": str(e)})
+
+
+# ========== 新增：双语字幕API ==========
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@login_required
+def generate_subtitles_api(request):
+    """
+    独立字幕生成API
+    不依赖现有业务逻辑，完全旁路处理
+    """
+    try:
+        data = json.loads(request.body)
+        chinese_text = data.get("text", "")
+        audio_duration = data.get("audio_duration", 0)
+
+        if not chinese_text:
+            return JsonResponse(
+                {
+                    "success": False,
+                    "error": "文本不能为空",
+                    "subtitles": {
+                        "full_chinese": "",
+                        "full_english": "",
+                        "segments": [],
+                    },
+                }
+            )
+
+        # 使用独立的字幕服务
+        try:
+            from .services.subtitles_service import get_subtitle_service
+
+            subtitle_service = get_subtitle_service()
+            subtitles = subtitle_service.generate_subtitles(
+                chinese_text, audio_duration
+            )
+
+            return JsonResponse(
+                {"success": True, "subtitles": subtitles, "message": "字幕生成成功"}
+            )
+        except ImportError:
+            # 如果字幕服务不可用，返回降级数据
+            return JsonResponse(
+                {
+                    "success": True,
+                    "subtitles": {
+                        "full_chinese": chinese_text,
+                        "full_english": "",
+                        "segments": [
+                            {
+                                "chinese": chinese_text,
+                                "english": "",
+                                "start_time": 0,
+                                "duration": max(3, min(8, len(chinese_text) / 10)),
+                            }
+                        ],
+                    },
+                    "message": "字幕服务未启用，仅显示中文",
+                }
+            )
+
+    except json.JSONDecodeError:
+        return JsonResponse(
+            {
+                "success": False,
+                "error": "无效的JSON数据",
+                "subtitles": {"full_chinese": "", "full_english": "", "segments": []},
+            }
+        )
+    except Exception as e:
+        return JsonResponse(
+            {
+                "success": False,
+                "error": f"字幕生成失败: {str(e)}",
+                "subtitles": {"full_chinese": "", "full_english": "", "segments": []},
+            }
+        )

@@ -1378,6 +1378,104 @@
             transform: translateX(-50%) !important;
         }
         /* ==================== 手机竖屏数字人全屏优化 END ==================== */ 
+
+        /* ==================== 双语字幕样式 START ==================== */
+        .subtitles-overlay {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 800px;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.75);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            text-align: center;
+            display: none;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .subtitles-overlay.visible {
+            display: block;
+        }
+
+        .chinese-line {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            line-height: 1.4;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .english-line {
+            font-size: 16px;
+            opacity: 0.9;
+            line-height: 1.3;
+            font-style: italic;
+            color: #e0e0e0;
+        }
+
+        /* 字幕淡入动画 */
+        @keyframes subtitleFadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        .subtitles-overlay {
+            animation: subtitleFadeIn 0.3s ease forwards;
+        }
+
+        /* 手机端适配 */
+        @media (max-width: 768px) {
+            .subtitles-overlay {
+                top: 10px;
+                width: 95%;
+                padding: 10px 15px;
+                border-radius: 10px;
+            }
+            
+            .chinese-line {
+                font-size: 16px;
+                margin-bottom: 4px;
+            }
+            
+            .english-line {
+                font-size: 14px;
+            }
+        }
+
+        /* 通话激活状态下的字幕位置调整 */
+        .call-active .subtitles-overlay {
+            top: 15px;
+            background: rgba(0, 0, 0, 0.85);
+        }
+
+        /* 暗色模式适配 */
+        @media (prefers-color-scheme: dark) {
+            .subtitles-overlay {
+                background: rgba(0, 0, 0, 0.85);
+                border: 1px solid rgba(255, 255, 255, 0.15);
+            }
+        }
+        /* ==================== 双语字幕样式 END ==================== */
+
+
+
+
+
+
+
     </style>
 </head>
 
@@ -1969,6 +2067,28 @@ class DigitalHumanVideoCall {
         this.updateCallStatus(`3D助手: ${text}`);
         this.update3DBeautyState('speaking', '回复中...');
 
+        // ========== 新增：显示双语字幕 START ==========
+        if (window.subtitleManager && text && text.trim()) {
+            console.log('🎬 开始显示双语字幕...');
+            try {
+                // 异步获取并显示字幕（不等待）
+                window.subtitleManager.showSubtitlesForText(text, audioDuration)
+                    .then(success => {
+                        if (success) {
+                            console.log('✅ 双语字幕显示成功');
+                        } else {
+                            console.warn('⚠️ 双语字幕显示失败');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('❌ 字幕显示异常:', error);
+                    });
+            } catch (error) {
+                console.error('❌ 字幕处理出错:', error);
+            }
+        }
+        // ========== 新增：显示双语字幕 END ==========
+
         try {
             if (audioUrl && audioUrl !== "browser_tts") {
                 const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
@@ -2006,9 +2126,17 @@ class DigitalHumanVideoCall {
             this.isSpeaking = false;
             this.update3DBeautyState('listening', '等待下一次对话');
             this.updateCallStatus('请继续说话...');
+            
+            // ========== 新增：语音播放完延迟隐藏字幕 ==========
+            if (window.subtitleManager) {
+                // 延迟隐藏，让用户看完字幕
+                setTimeout(() => {
+                    window.subtitleManager.hideSubtitles();
+                }, 2000); // 比语音晚2秒隐藏
+            }
         }
     }
-
+    
     findDigitalHumanModel() {
         try {
             console.log('🔍 开始查找数字人模型...');
@@ -2918,6 +3046,14 @@ class ChatInterface {
 let chatInterface;
 document.addEventListener('DOMContentLoaded', () => {
     chatInterface = new ChatInterface();
+    
+    // ========== 新增：初始化双语字幕管理器 ==========
+    try {
+        window.subtitleManager = new SubtitleManager();
+        console.log('✅ 双语字幕管理器已全局初始化');
+    } catch (error) {
+        console.error('❌ 字幕管理器初始化失败:', error);
+    }
 });
 
 class Live2DManager {
@@ -3014,6 +3150,230 @@ class Live2DManager {
         }
     }
 }
+
+// ==================== 双语字幕管理器 START ====================
+class SubtitleManager {
+    constructor() {
+        this.overlay = null;
+        this.chineseLine = null;
+        this.englishLine = null;
+        this.currentSegments = [];
+        this.currentIndex = 0;
+        this.timers = [];
+        this.isShowing = false;
+        
+        this.initOverlay();
+        console.log('✅ 双语字幕管理器初始化完成');
+    }
+    
+    initOverlay() {
+        // 检查是否已存在字幕层
+        if (document.getElementById('subtitlesOverlay')) {
+            this.overlay = document.getElementById('subtitlesOverlay');
+            this.chineseLine = document.getElementById('chineseLine');
+            this.englishLine = document.getElementById('englishLine');
+            return;
+        }
+        
+        // 创建字幕覆盖层
+        const overlay = document.createElement('div');
+        overlay.id = 'subtitlesOverlay';
+        overlay.className = 'subtitles-overlay';
+        overlay.innerHTML = `
+            <div class="chinese-line" id="chineseLine"></div>
+            <div class="english-line" id="englishLine"></div>
+        `;
+        
+        // 插入到视频区域
+        const videoSection = document.querySelector('.video-call-section');
+        if (videoSection) {
+            videoSection.style.position = 'relative';
+            videoSection.appendChild(overlay);
+            
+            this.overlay = overlay;
+            this.chineseLine = document.getElementById('chineseLine');
+            this.englishLine = document.getElementById('englishLine');
+        } else {
+            console.warn('⚠️ 未找到视频区域，字幕功能受限');
+        }
+    }
+    
+    async fetchSubtitles(chineseText, audioDuration = 0) {
+        try {
+            const response = await fetch('/chat/api/generate_subtitles/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': this.getCsrfToken()
+                },
+                body: JSON.stringify({
+                    text: chineseText,
+                    audio_duration: audioDuration
+                })
+            });
+            
+            const data = await response.json();
+            if (data.success && data.subtitles) {
+                console.log('🎬 字幕获取成功:', data.subtitles);
+                return data.subtitles;
+            } else {
+                console.warn('⚠️ 字幕获取失败:', data.error);
+                // 返回降级字幕
+                return this.createFallbackSubtitles(chineseText, audioDuration);
+            }
+        } catch (error) {
+            console.error('❌ 获取字幕失败:', error);
+            return this.createFallbackSubtitles(chineseText, audioDuration);
+        }
+    }
+    
+    createFallbackSubtitles(chineseText, audioDuration) {
+        // 降级方案：只显示中文
+        const duration = audioDuration > 0 ? audioDuration : Math.max(3, Math.min(8, chineseText.length / 10));
+        
+        return {
+            full_chinese: chineseText,
+            full_english: "",
+            segments: [{
+                chinese: chineseText,
+                english: "",
+                start_time: 0,
+                duration: duration
+            }],
+            total_duration: duration
+        };
+    }
+    
+    async showSubtitlesForText(chineseText, audioDuration = 0) {
+        if (!chineseText || !this.overlay) {
+            return false;
+        }
+        
+        // 清除现有定时器
+        this.clearTimers();
+        
+        // 获取字幕
+        const subtitles = await this.fetchSubtitles(chineseText, audioDuration);
+        
+        if (subtitles && subtitles.segments && subtitles.segments.length > 0) {
+            this.showSubtitles(subtitles);
+            return true;
+        }
+        
+        return false;
+    }
+    
+    showSubtitles(subtitles) {
+        if (!subtitles || !subtitles.segments || !this.overlay) {
+            return;
+        }
+        
+        this.currentSegments = subtitles.segments;
+        this.currentIndex = 0;
+        this.isShowing = true;
+        
+        // 显示字幕层
+        this.overlay.classList.add('visible');
+        
+        // 如果有分段，逐段显示
+        if (this.currentSegments.length > 1) {
+            this.showNextSegment();
+        } else {
+            // 单段显示
+            const segment = this.currentSegments[0];
+            this.displaySegment(segment);
+            
+            // 设置自动隐藏
+            if (segment.duration > 0) {
+                const timer = setTimeout(() => {
+                    this.hideSubtitles();
+                }, segment.duration * 1000);
+                this.timers.push(timer);
+            }
+        }
+    }
+    
+    showNextSegment() {
+        if (this.currentIndex >= this.currentSegments.length || !this.isShowing) {
+            this.hideSubtitles();
+            return;
+        }
+        
+        const segment = this.currentSegments[this.currentIndex];
+        this.displaySegment(segment);
+        
+        this.currentIndex++;
+        
+        // 设置下一段显示
+        const timer = setTimeout(() => {
+            this.showNextSegment();
+        }, segment.duration * 1000);
+        this.timers.push(timer);
+    }
+    
+    displaySegment(segment) {
+        if (!this.chineseLine || !this.englishLine) {
+            return;
+        }
+        
+        // 显示中文
+        this.chineseLine.textContent = segment.chinese || '';
+        
+        // 显示英文（如果有）
+        if (segment.english && segment.english.trim()) {
+            this.englishLine.textContent = segment.english;
+            this.englishLine.style.display = 'block';
+        } else {
+            this.englishLine.style.display = 'none';
+        }
+        
+        console.log(`📝 显示字幕段 ${this.currentIndex}:`, {
+            chinese: segment.chinese,
+            english: segment.english,
+            duration: segment.duration
+        });
+    }
+    
+    hideSubtitles() {
+        if (this.overlay) {
+            this.overlay.classList.remove('visible');
+        }
+        
+        this.clearTimers();
+        this.currentSegments = [];
+        this.currentIndex = 0;
+        this.isShowing = false;
+        
+        // 清空文本内容
+        if (this.chineseLine) this.chineseLine.textContent = '';
+        if (this.englishLine) this.englishLine.textContent = '';
+        
+        console.log('📝 字幕已隐藏');
+    }
+    
+    clearTimers() {
+        this.timers.forEach(timer => clearTimeout(timer));
+        this.timers = [];
+    }
+    
+    toggleSubtitles() {
+        if (this.isShowing) {
+            this.hideSubtitles();
+        } else if (this.currentSegments.length > 0) {
+            this.showSubtitles({ segments: this.currentSegments });
+        }
+    }
+    
+    getCsrfToken() {
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+        return csrfToken ? csrfToken.value : '';
+    }
+}
+// ==================== 双语字幕管理器 END ====================
+
+
+
+
 
 const live2dManager = new Live2DManager();
 
