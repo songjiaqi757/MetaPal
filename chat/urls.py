@@ -4,11 +4,9 @@ from . import views
 urlpatterns = [
     # 主页使用自动登录版本
     path("", views.chat_home_public, name="chat_home"),
-    
     # 注册和登录相关
     path("register/", views.register, name="register"),
     path("logout/", views.custom_logout, name="logout"),
-    
     # 会话相关
     path("<int:conversation_id>/", views.chat_session, name="chat_session"),
     path(
@@ -16,22 +14,24 @@ urlpatterns = [
         views.get_conversation,
         name="get_conversation",
     ),
-    
     # 消息相关
     path("send_message/", views.send_message, name="send_message"),
     path("text_to_speech/", views.text_to_speech, name="text_to_speech"),
     path("new_chat/", views.create_new_chat, name="create_new_chat"),
-    
     # 删除对话路由
     path("delete_conversation/", views.delete_conversation, name="delete_conversation"),
-    
     # Live2D 数字人音频生成 API
     path(
         "api/generate-audio/",
         views.generate_audio_api,
         name="generate_audio_api",
     ),
-    
+    # ========== 新增：字幕生成API ==========
+    path(
+        "api/generate_subtitles/",
+        views.generate_subtitles_api,
+        name="generate_subtitles",
+    ),
     # 数字人视频通话路由
     path(
         "digital_human/start_video_call/",
