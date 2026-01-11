@@ -2,6 +2,7 @@
 
 提供统一的 `create_chat_completion` 接口以保持现有调用逻辑不变。
 """
+
 from django.conf import settings
 
 _provider = None
@@ -14,6 +15,7 @@ def _init_provider():
     if _provider is not None:
         return
     import importlib
+
     try:
         _deepseek = importlib.import_module("deepseek")
         _provider = "deepseek"
@@ -45,7 +47,9 @@ def create_chat_completion(model, messages, temperature=0.8, top_p=0.9, max_toke
             # Deepseek 新版接口：deepseek.api.DeepSeekAPI
             api_mod = getattr(_deepseek, "api", None)
             if api_mod and hasattr(api_mod, "DeepSeekAPI"):
-                api_client = api_mod.DeepSeekAPI(api_key=getattr(settings, "DEEPSEEK_API_KEY", None))
+                api_client = api_mod.DeepSeekAPI(
+                    api_key=getattr(settings, "DEEPSEEK_API_KEY", None)
+                )
 
                 # deepseek 的 chat_completion 接口接受 messages 列表或字符串
                 # deepseek 的可用模型与原来不同，尝试选择合适的模型名称
@@ -77,10 +81,15 @@ def create_chat_completion(model, messages, temperature=0.8, top_p=0.9, max_toke
                 import types
 
                 resp = types.SimpleNamespace()
-                resp.choices = [types.SimpleNamespace(message=types.SimpleNamespace(content=content))]
+                resp.choices = [
+                    types.SimpleNamespace(
+                        message=types.SimpleNamespace(content=content)
+                    )
+                ]
                 return resp
         except Exception:
             import traceback
+
             print("Deepseek chat_completion exception:\n", traceback.format_exc())
             pass
         except Exception:
@@ -90,7 +99,13 @@ def create_chat_completion(model, messages, temperature=0.8, top_p=0.9, max_toke
     if _provider == "zhipuai":
         client = _zhipuai.ZhipuAI(api_key=getattr(settings, "ZHIPU_API_KEY", None))
         return client.chat.completions.create(
-            model=model, messages=messages, temperature=temperature, top_p=top_p, max_tokens=max_tokens
+            model=model,
+            messages=messages,
+            temperature=temperature,
+            top_p=top_p,
+            max_tokens=max_tokens,
         )
 
-    raise RuntimeError("没有可用的 LLM 提供者：请安装 deepseek 或 zhipuai，并在设置中配置对应的 API key。")
+    raise RuntimeError(
+        "没有可用的 LLM 提供者：请安装 deepseek 或 zhipuai，并在设置中配置对应的 API key。"
+    )
