@@ -165,3 +165,4 @@ webrtcvad==2.0.10
 yacs==0.1.8
 yarl==1.22.0
 zhipuai==2.1.5.20250825
+deepseek

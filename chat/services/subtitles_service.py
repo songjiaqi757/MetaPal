@@ -40,9 +40,29 @@ class SubtitleService:
             english_text = english_text.replace('"', "").strip()
 
             return english_text
-        except Exception as e:
-            print(f"⚠️ 字幕翻译失败: {e}")
-            return ""  # 翻译失败时返回空，不影响主流程
+                    try:
+                        response = create_chat_completion(
+                            model="glm-4",
+                            messages=[
+                                {
+                                    "role": "system",
+                                    "content": "你是一个专业的翻译器，将中文翻译成英文。只返回英文翻译，不要任何解释。",
+                                },
+                                {"role": "user", "content": f"翻译：{chinese_text}"},
+                            ],
+                            temperature=0.3,
+                            max_tokens=100,
+                        )
+                        # 兼容 deepseek 或 zhipuai 的返回结构
+                        english_text = ""
+                        try:
+                            english_text = response.choices[0].message.content.strip()
+                        except Exception:
+                            try:
+                                # 有些 SDK 可能返回 'text' 或 'content'
+                                english_text = response["choices"][0]["message"]["content"].strip()
+                            except Exception:
+                                english_text = str(response).strip()
 
     def split_by_punctuation(self, text):
         """全字幕环绕"""
