@@ -159,3 +159,10 @@ CORS_ALLOW_CREDENTIALS = True
 
 # 你的 API Key
 ZHIPU_API_KEY = "ef7afb499634472e95848f76ed706ce4.KDcQbkINvZuWkUj6"
+
+# Deepseek API Key：优先使用环境变量，不建议直接把真实密钥提交到代码库。
+# 你可以在部署环境中设置环境变量 `DEEPSEEK_API_KEY`，否则会回落到下面的默认值（你提供的）。
+DEEPSEEK_API_KEY = os.environ.get(
+    "DEEPSEEK_API_KEY",
+    "sk-3763c990472343749048edbe8cece233",
+)

@@ -16,6 +16,7 @@ pygame==2.6.1    # 音频播放
 
 # AI服务（智谱AI）
 zhipuai==2.1.5.20250825
+deepseek
 
 # HTTP请求（edge-tts依赖）
 httpx==0.28.1

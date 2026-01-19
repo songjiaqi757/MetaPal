@@ -8,11 +8,11 @@ from django.utils import timezone
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 import json
-import zhipuai
 from django.conf import settings
 from .models import Conversation, Message, VoiceSettings
 from .services.voice_service import VoiceService
 from .services.digital_human import DigitalHumanService
+from .services.llm_service import create_chat_completion
 
 # 初始化服务
 voice_service = VoiceService()
@@ -313,8 +313,6 @@ def create_new_chat(request):
 
 def get_enhanced_ai_response(conversation, user_message, max_history_rounds=12):
     try:
-        client = zhipuai.ZhipuAI(api_key=settings.ZHIPU_API_KEY)
-
         messages = [
             {
                 "role": "system",
@@ -344,7 +342,7 @@ def get_enhanced_ai_response(conversation, user_message, max_history_rounds=12):
 
         messages.append({"role": "user", "content": user_message})
 
-        response = client.chat.completions.create(
+        response = create_chat_completion(
             model="glm-4",
             messages=messages,
             temperature=0.8,
@@ -352,7 +350,13 @@ def get_enhanced_ai_response(conversation, user_message, max_history_rounds=12):
             max_tokens=100,
         )
 
-        return response.choices[0].message.content
+        try:
+            return response.choices[0].message.content
+        except Exception:
+            try:
+                return response["choices"][0]["message"]["content"]
+            except Exception:
+                return str(response)
 
     except Exception as e:
         print("LLM 调用失败:", e)
