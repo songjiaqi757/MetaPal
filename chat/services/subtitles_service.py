@@ -5,23 +5,20 @@
 import re
 import json
 from django.conf import settings
-import zhipuai
+from .llm_service import create_chat_completion
 
 
 class SubtitleService:
     """双语字幕生成服务"""
 
-    def __init__(self):
-        self.client = zhipuai.ZhipuAI(api_key=settings.ZHIPU_API_KEY)
-
     def translate_chinese_to_english(self, chinese_text):
         """
-        使用GLM-4翻译中文到英文
-        独立翻译，不影响原有AI回复流程
+        使用LLM翻译中文到英文
+        优先使用Deepseek，否则回退到zhipuai
         """
         try:
-            response = self.client.chat.completions.create(
-                model="glm-4",
+            response = create_chat_completion(
+                model="glm-4",  # 模型名称会根据可用提供者自动调整
                 messages=[
                     {
                         "role": "system",
@@ -40,29 +37,9 @@ class SubtitleService:
             english_text = english_text.replace('"', "").strip()
 
             return english_text
-                    try:
-                        response = create_chat_completion(
-                            model="glm-4",
-                            messages=[
-                                {
-                                    "role": "system",
-                                    "content": "你是一个专业的翻译器，将中文翻译成英文。只返回英文翻译，不要任何解释。",
-                                },
-                                {"role": "user", "content": f"翻译：{chinese_text}"},
-                            ],
-                            temperature=0.3,
-                            max_tokens=100,
-                        )
-                        # 兼容 deepseek 或 zhipuai 的返回结构
-                        english_text = ""
-                        try:
-                            english_text = response.choices[0].message.content.strip()
-                        except Exception:
-                            try:
-                                # 有些 SDK 可能返回 'text' 或 'content'
-                                english_text = response["choices"][0]["message"]["content"].strip()
-                            except Exception:
-                                english_text = str(response).strip()
+        except Exception as e:
+            print(f"翻译失败: {e}")
+            return ""  # 返回空字符串，避免影响字幕显示
 
     def split_by_punctuation(self, text):
         """全字幕环绕"""
