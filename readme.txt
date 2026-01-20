@@ -45,13 +45,13 @@ Hiecho/
 │       ├── 📄 subtitles_service      # 中英文字幕服务
 │       └── 📄 trtc_bridge.py         # TTS驱动Live2D逻辑中枢
 │       └── 📄 llm_service.py         # 大模型重构prompt：输入情感因素还有ASR的评级且输出服务TTS，中英文字幕，还有交互逻辑三大服务
-├── 📁 templates/                     # 模板文件
-│   ├── 📁 registration/              # 认证模板
-│   │   ├── 📄 login.html             # 登录页面(动态背景)
-│   │   └── 📄 register.html          # 注册页面(动态背景)
-│   └── 📁 chat/                      # 聊天模板
+|
+├── 📁 templates/                     # 模板文件 
+│   └── 📁 chat/                      
 │       ├── 📄 home.html              # 主聊天页面
-│       └── 📄 chat_session.html      # 具体会话页面
+│       └── 📄 chat_css.html          # 聊天所需的css
+│       └── 📄 chat_css.html          # 聊天所需的脚本
+|
 ├── 📁 static/                        # 静态资源
 │   ├── 📁 css/                       # 样式文件
 │   ├── 📁 js/                        # JavaScript文件
