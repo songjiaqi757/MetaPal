@@ -1,0 +1,1466 @@
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+        background-size: 400% 400%;
+        animation: gradient 15s ease infinite;
+        min-height: 100vh;
+        overflow-x: hidden;
+        padding: 20px;
+    }
+    
+    @keyframes gradient {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    .floating-elements {
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        z-index: 0;
+    }
+
+    .floating-element {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        animation: float 8s ease-in-out infinite;
+    }
+
+    .floating-element:nth-child(1) {
+        width: 80px;
+        height: 80px;
+        top: 15%;
+        left: 10%;
+        animation-delay: 0s;
+    }
+
+    .floating-element:nth-child(2) {
+        width: 120px;
+        height: 120px;
+        top: 65%;
+        left: 85%;
+        animation-delay: -2s;
+    }
+
+    .floating-element:nth-child(3) {
+        width: 60px;
+        height: 60px;
+        top: 80%;
+        left: 15%;
+        animation-delay: -4s;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(180deg); }
+    }
+    
+    .container {
+        max-width: 1000px;
+        margin: 0 auto;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .header {
+        text-align: center;
+        color: white;
+        margin-bottom: 25px;
+        text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+        padding: 0 20px;
+    }
+    
+    .header h1 {
+        font-size: 2.8em;
+        margin-bottom: 8px;
+        background: linear-gradient(135deg, #fff, #e3f2fd);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 700;
+    }
+    
+    .header p {
+        font-size: 1.2em;
+        opacity: 0.95;
+        font-weight: 300;
+    }
+    
+    .main-content {
+        display: flex;
+        gap: 25px;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(15px);
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        min-height: 500px;
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        animation: contentEntrance 0.8s ease-out;
+    }
+
+    @keyframes contentEntrance {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .sidebar {
+        flex: 1;
+        border-right: 1px solid rgba(0,0,0,0.1);
+        padding-right: 20px;
+        display: flex;
+        flex-direction: column;
+        min-width: 280px;
+    }
+    
+    .user-profile-card {
+        display: flex;
+        align-items: center;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.9), rgba(118, 75, 162, 0.9));
+        padding: 18px;
+        border-radius: 16px;
+        margin-bottom: 20px;
+        color: white;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        backdrop-filter: blur(10px);
+    }
+
+    .user-avatar {
+        margin-right: 12px;
+    }
+
+    .avatar-icon {
+        font-size: 28px;
+        display: block;
+        animation: bounce 3s infinite;
+    }
+
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
+    }
+
+    .user-info {
+        flex: 1;
+    }
+
+    .username {
+        font-weight: 600;
+        font-size: 16px;
+        margin-bottom: 4px;
+    }
+
+    .user-role {
+        font-size: 12px;
+        opacity: 0.9;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 3px 10px;
+        border-radius: 10px;
+        display: inline-block;
+    }
+
+    .logout-section {
+        margin-left: auto;
+    }
+
+    .logout-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        text-decoration: none;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .logout-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: translateY(-2px);
+    }
+    
+    .sidebar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+    }
+    
+    .sidebar-header h3 {
+        color: #333;
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0;
+    }
+    
+    .new-chat-btn {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 16px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    
+    .new-chat-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+    }
+    
+    .conversation-list {
+        flex: 1;
+        overflow-y: auto;
+        max-height: 300px;
+    }
+    
+    .conversation-item {
+        padding: 15px;
+        border-bottom: 1px solid rgba(0,0,0,0.08);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border-radius: 12px;
+        margin-bottom: 6px;
+        background: rgba(255, 255, 255, 0.7);
+    }
+    
+    .conversation-item:hover {
+        background: rgba(102, 126, 234, 0.08);
+        transform: translateX(5px);
+    }
+    
+    .conversation-item.active {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.12), rgba(118, 75, 162, 0.12));
+        transform: translateX(5px);
+    }
+    
+    .conversation-title {
+        font-weight: 500;
+        margin-bottom: 4px;
+        color: #333;
+        font-size: 14px;
+    }
+    
+    .conversation-time {
+        font-size: 11px;
+        opacity: 0.7;
+        color: #666;
+    }
+    
+    .chat-interface {
+        flex: 2;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+    
+    .video-call-section {
+        background: linear-gradient(135deg, rgba(227, 242, 253, 0.9), rgba(187, 222, 251, 0.9));
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        position: relative;
+    }
+
+    .video-container {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 15px;
+        min-height: 250px;
+    }
+
+    .video-wrapper {
+        flex: 1;
+        position: relative;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 12px;
+        overflow: hidden;
+        border: 2px solid rgba(102, 126, 234, 0.3);
+        min-height: 200px;
+    }
+
+    .video-element {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .video-label {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: rgba(0, 0, 0, 0.6);
+        color: white;
+        padding: 4px 8px;
+        border-radius: 8px;
+        font-size: 12px;
+        z-index: 10;
+    }
+
+    .video-placeholder {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        width: 100%;
+        height: 100%;
+        color: #667eea;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .video-placeholder .icon {
+        font-size: 2em;
+        margin-bottom: 8px;
+    }
+
+    .call-active .video-placeholder {
+        display: none;
+    }
+
+    @keyframes beauty-float {
+        0%, 100% { 
+            transform: translateY(0px) rotate(0deg); 
+        }
+        50% { 
+            transform: translateY(-10px) rotate(3deg); 
+        }
+    }
+
+    @keyframes beauty-talk {
+        0%, 100% { 
+            transform: scale(1); 
+        }
+        50% { 
+            transform: scale(1.1); 
+        }
+    }
+
+    @keyframes wave {
+        0%, 100% { 
+            transform: scaleY(0.5); 
+            opacity: 0.5; 
+        }
+        50% { 
+            transform: scaleY(1.5); 
+            opacity: 1; 
+        }
+    }
+    
+    .call-controls {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+    }
+    
+    .call-btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 120px;
+        justify-content: center;
+    }
+    
+    .video-call-btn {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+        box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+    }
+    
+    .voice-call-btn {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    .end-call-btn {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        color: white;
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+    }
+    
+    .call-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+    
+    .call-status {
+        text-align: center;
+        margin-top: 10px;
+        font-size: 13px;
+        color: #666;
+        font-weight: 500;
+    }
+    
+    .chat-messages {
+        flex: 1;
+        border: 1px solid rgba(233, 236, 239, 0.8);
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 20px;
+        max-height: 250px;
+        overflow-y: auto;
+        background: rgba(255, 255, 255, 0.9);
+    }
+    
+    .message {
+        margin-bottom: 15px;
+        padding: 15px;
+        border-radius: 16px;
+        max-width: 85%;
+        position: relative;
+        animation: fadeIn 0.3s ease;
+        line-height: 1.5;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .user-message {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        margin-left: auto;
+        border-bottom-right-radius: 6px;
+    }
+    
+    .assistant-message {
+        background: white;
+        color: #333;
+        border: 1px solid rgba(102, 126, 234, 0.2);
+        border-bottom-left-radius: 6px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    
+    .message-content {
+        margin-bottom: 8px;
+        white-space: pre-line;
+        font-size: 14px;
+    }
+    
+    .message-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+    }
+    
+    .play-audio-btn, .copy-btn {
+        padding: 4px 10px;
+        border: none;
+        border-radius: 12px;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .play-audio-btn {
+        background: #28a745;
+        color: white;
+    }
+    
+    .play-audio-btn:hover {
+        background: #218838;
+    }
+    
+    .copy-btn {
+        background: #6c757d;
+        color: white;
+    }
+    
+    .copy-btn:hover {
+        background: #545b62;
+    }
+    
+    .message-time {
+        font-size: 11px;
+        opacity: 0.6;
+        margin-top: 6px;
+    }
+    
+    .input-area {
+        display: flex;
+        gap: 12px;
+        align-items: flex-end;
+    }
+    
+    .input-container {
+        flex: 1;
+        position: relative;
+    }
+    
+    .message-input {
+        width: 100%;
+        padding: 15px 20px;
+        border: 2px solid rgba(102, 126, 234, 0.3);
+        border-radius: 25px;
+        outline: none;
+        font-size: 15px;
+        resize: none;
+        min-height: 55px;
+        max-height: 110px;
+        font-family: inherit;
+        transition: all 0.3s ease;
+        background: rgba(255, 255, 255, 0.9);
+    }
+    
+    .message-input:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+    }
+    
+    .input-actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .voice-btn, .send-btn {
+        padding: 15px 18px;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 15px;
+        min-width: 55px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .voice-btn {
+        background: #6c757d;
+        color: white;
+    }
+    
+    .voice-btn:hover {
+        background: #545b62;
+    }
+    
+    .voice-btn.recording {
+        background: #dc3545;
+        animation: recording-pulse 1s infinite;
+    }
+    
+    .send-btn {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+    }
+    
+    .send-btn:hover {
+        background: linear-gradient(135deg, #5a6fd8, #6a42a0);
+        transform: translateY(-2px);
+    }
+    
+    @keyframes recording-pulse {
+        0% { 
+            box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7);
+            transform: scale(1);
+        }
+        70% { 
+            box-shadow: 0 0 0 15px rgba(220, 53, 69, 0);
+            transform: scale(1.05);
+        }
+        100% { 
+            box-shadow: 0 0 0 0 rgba(220, 53, 69, 0);
+            transform: scale(1);
+        }
+    }
+    
+    .quick-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+        flex-wrap: wrap;
+    }
+    
+    .quick-btn {
+        padding: 8px 16px;
+        border: 1px solid #667eea;
+        background: white;
+        color: #667eea;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 13px;
+        transition: all 0.3s ease;
+    }
+    
+    .quick-btn:hover {
+        background: #667eea;
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .empty-state {
+        text-align: center;
+        color: #6c757d;
+        padding: 40px 20px;
+    }
+    
+    .empty-state .icon {
+        font-size: 3em;
+        margin-bottom: 15px;
+        opacity: 0.5;
+    }
+    
+    .chat-messages::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    .chat-messages::-webkit-scrollbar-track {
+        background: rgba(0,0,0,0.05);
+        border-radius: 3px;
+    }
+    
+    .chat-messages::-webkit-scrollbar-thumb {
+        background: rgba(102, 126, 234, 0.4);
+        border-radius: 3px;
+    }
+    
+    .typing-indicator {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 15px;
+        background: white;
+        border-radius: 16px;
+        margin-bottom: 15px;
+        max-width: 85%;
+        border: 1px solid rgba(102, 126, 234, 0.2);
+    }
+    
+    .typing-dot {
+        width: 8px;
+        height: 8px;
+        background: #667eea;
+        border-radius: 50%;
+        animation: typing-bounce 1.4s infinite ease-in-out;
+    }
+    
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+    
+    @keyframes typing-bounce {
+        0%, 80%, 100% { transform: scale(0); }
+        40% { transform: scale(1); }
+    }
+
+    @media (max-width: 768px) {
+        .container {
+            padding: 10px;
+        }
+        
+        .header h1 {
+            font-size: 2.2em;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+        }
+        
+        .main-content {
+            flex-direction: column;
+            gap: 20px;
+            padding: 20px;
+        }
+        
+        .sidebar {
+            border-right: none;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            padding-right: 0;
+            padding-bottom: 20px;
+            min-width: auto;
+        }
+        
+        .video-container {
+            flex-direction: column;
+            min-height: 400px;
+        }
+        
+        .video-wrapper {
+            min-height: 180px;
+        }
+        
+        .call-controls {
+            flex-wrap: wrap;
+        }
+        
+        .call-btn {
+            min-width: 100px;
+            padding: 10px 16px;
+            font-size: 13px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .header h1 {
+            font-size: 1.8em;
+        }
+        
+        .main-content {
+            padding: 15px;
+        }
+        
+        .user-profile-card {
+            flex-direction: column;
+            text-align: center;
+            gap: 10px;
+        }
+        
+        .user-avatar {
+            margin-right: 0;
+        }
+        
+        .logout-section {
+            margin-left: 0;
+        }
+    }
+
+    .conversation-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 4px;
+    }
+
+    .conversation-title {
+        flex: 1;
+        cursor: pointer;
+        font-weight: 500;
+        margin-bottom: 4px;
+        color: #333;
+        font-size: 14px;
+        padding: 4px 0;
+    }
+
+    .delete-conversation-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        opacity: 0.6;
+        transition: all 0.3s ease;
+        margin-left: 8px;
+    }
+
+    .delete-conversation-btn:hover {
+        opacity: 1;
+        background: rgba(220, 53, 69, 0.1);
+        color: #dc3545;
+    }
+
+    .conversation-item {
+        padding: 15px;
+        border-bottom: 1px solid rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+        border-radius: 12px;
+        margin-bottom: 6px;
+        background: rgba(255, 255, 255, 0.7);
+    }
+
+    .conversation-item:hover {
+        background: rgba(102, 126, 234, 0.08);
+        transform: translateX(5px);
+    }
+
+    .conversation-item.active {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.12), rgba(118, 75, 162, 0.12));
+        transform: translateX(5px);
+    }
+
+    .sidebar {
+        display: none !important;
+    }
+
+    .main-content {
+        flex-direction: column !important;
+        gap: 0 !important;
+    }
+
+    .chat-interface {
+        width: 100% !important;
+        flex: 1 0 100% !important;
+    }
+
+    #localVideoWrapper {
+        display: none !important;
+    }
+
+    #digitalHumanVideoWrapper {
+        flex: 1 0 100% !important;
+        min-height: 250px !important;
+    }
+
+    .video-container {
+        flex-direction: column !important;
+        height: auto !important;
+    }
+
+    #local-video {
+        position: absolute !important;
+        bottom: 20px !important;
+        right: 20px !important;
+        width: 15px !important;
+        height: 10px !important;
+        border: 3px solid #667eea !important;
+        border-radius: 12px !important;
+        z-index: 10 !important;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.3) !important;
+        object-fit: cover !important;
+    }
+
+    @media (orientation: portrait) and (max-width: 768px) {
+        .main-content {
+            min-height: calc(100vh - 120px);
+            padding: 15px;
+        }
+        
+        .video-call-section {
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .video-container {
+            min-height: 180px !important;
+            max-height: 30vh;
+            flex-direction: column !important;
+        }
+        
+        .video-wrapper {
+            min-height: 120px !important;
+            height: 45%;
+            margin-bottom: 10px;
+        }
+        
+        #digitalHumanVideoWrapper {
+            min-height: 140px !important;
+            height: 50% !important;
+            order: -1;
+        }
+        
+        #local-video {
+            position: absolute !important;
+            bottom: 10px !important;
+            right: 10px !important;
+            width: 80px !important;
+            height: 60px !important;
+            border-width: 2px !important;
+            z-index: 20 !important;
+        }
+        
+        .chat-messages {
+            max-height: 30vh !important;
+            margin-bottom: 15px;
+            padding: 15px;
+        }
+        
+        .input-area {
+            flex-wrap: wrap;
+        }
+        
+        .message-input {
+            min-height: 45px !important;
+            max-height: 80px;
+            font-size: 14px;
+        }
+        
+        .voice-btn, .send-btn {
+            padding: 12px 15px;
+            min-width: 45px;
+        }
+        
+        .quick-actions {
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        .quick-btn {
+            padding: 6px 12px;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+        
+        .call-controls {
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .call-btn {
+            padding: 10px 12px !important;
+            min-width: 90px !important;
+            font-size: 12px !important;
+            flex: 1;
+        }
+        
+        .call-status {
+            font-size: 12px;
+            margin-top: 8px;
+            padding: 0 10px;
+        }
+        
+        .user-profile-card {
+            padding: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .username {
+            font-size: 14px;
+        }
+        
+        .user-role {
+            font-size: 11px;
+        }
+        
+        .sidebar {
+            display: none !important;
+        }
+        
+        .message {
+            max-width: 90% !important;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .message-content {
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        
+        .header h1 {
+            font-size: 1.6em;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 0.95em;
+        }
+        
+        .empty-state .icon {
+            font-size: 2.2em;
+        }
+        
+        .main-content {
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        #digital-human-video {
+            background: linear-gradient(135deg, rgba(255,154,158,0.9), rgba(254,207,239,0.9)) !important;
+        }
+    }
+
+    @media (orientation: portrait) and (max-width: 400px) {
+        .video-container {
+            min-height: 150px !important;
+            max-height: 25vh;
+        }
+        
+        .video-wrapper {
+            min-height: 100px !important;
+        }
+        
+        #digitalHumanVideoWrapper {
+            min-height: 110px !important;
+        }
+        
+        .header h1 {
+            font-size: 1.4em;
+        }
+        
+        .call-btn {
+            min-width: 80px !important;
+            padding: 8px 10px !important;
+            font-size: 11px !important;
+        }
+        
+        #local-video {
+            width: 60px !important;
+            height: 45px !important;
+            bottom: 8px !important;
+            right: 8px !important;
+        }
+    }
+
+    @media (orientation: portrait) and (min-width: 769px) and (max-width: 1024px) {
+        .video-container {
+            min-height: 220px !important;
+            max-height: 25vh;
+        }
+        
+        .video-wrapper {
+            min-height: 160px !important;
+        }
+        
+        .chat-messages {
+            max-height: 35vh !important;
+        }
+    }
+
+     /* ==================== 手机竖屏数字人全屏优化 START ==================== */
+    @media (orientation: portrait) and (max-width: 768px) {
+        /* 通话激活状态下的全屏布局 */
+        .call-active.video-call-section {
+            padding: 0 !important;
+            margin: 0 !important;
+            border-radius: 0 !important;
+            border: none !important;
+            height: 80vh !important;
+            min-height: 80vh !important;
+            display: flex !important;
+            flex-direction: column !important;
+            background: transparent !important;
+            box-shadow: none !important;
+        }
+        
+        /* 通话激活时视频容器占满整个区域 */
+        .call-active .video-container {
+            flex: 1 !important;
+            min-height: 100% !important;
+            max-height: 100% !important;
+            height: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            gap: 0 !important;
+            flex-direction: column !important;
+            position: relative !important;
+        }
+        
+        /* 通话激活时数字人视频容器 - 占满大部分屏幕 */
+        .call-active #digitalHumanVideoWrapper {
+            flex: 1 !important;
+            width: 100% !important;
+            height: 100% !important;
+            min-height: 100% !important;
+            max-height: 100% !important;
+            border-radius: 0 !important;
+            border: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%) !important;
+            position: relative !important;
+            order: 1 !important;
+        }
+        
+        /* 通话激活时数字人视频元素 - 确保充满容器 */
+        .call-active #digital-human-video {
+            width: 100% !important;
+            height: 100% !important;
+            min-height: 100% !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            position: relative !important;
+            overflow: hidden !important;
+        }
+        
+        /* 通话激活时本地视频窗口缩小并置于角落 */
+        .call-active #localVideoWrapper {
+            position: absolute !important;
+            top: 10px !important;
+            right: 10px !important;
+            width: 80px !important;
+            height: 60px !important;
+            z-index: 100 !important;
+            border-radius: 8px !important;
+            border: 2px solid #667eea !important;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3) !important;
+            overflow: hidden !important;
+            background: #000 !important;
+        }
+        
+        /* 通话激活时本地视频元素 */
+        .call-active #local-video {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            position: static !important;
+            top: auto !important;
+            right: auto !important;
+            bottom: auto !important;
+            left: auto !important;
+        }
+        
+        /* 通话激活时通话控制按钮区域 - 置于底部 */
+        .call-active .call-controls {
+            position: absolute !important;
+            bottom: 20px !important;
+            left: 0 !important;
+            width: 100% !important;
+            display: flex !important;
+            justify-content: center !important;
+            gap: 10px !important;
+            padding: 0 15px !important;
+            z-index: 50 !important;
+            background: transparent !important;
+            margin-top: 0 !important;
+        }
+        
+        /* 通话激活时通话按钮优化 */
+        .call-active .call-btn {
+            min-width: 100px !important;
+            padding: 12px 16px !important;
+            font-size: 12px !important;
+            border-radius: 25px !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2) !important;
+            backdrop-filter: blur(10px) !important;
+            background: rgba(255, 255, 255, 0.9) !important;
+            color: #333 !important;
+            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+        }
+        
+        .call-active .video-call-btn {
+            background: linear-gradient(135deg, #28a745, #20c997) !important;
+            color: white !important;
+        }
+        
+        .call-active .voice-call-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2) !important;
+            color: white !important;
+        }
+        
+        .call-active .end-call-btn {
+            background: linear-gradient(135deg, #dc3545, #c82333) !important;
+            color: white !important;
+        }
+        
+        /* 通话激活时通话状态文本 */
+        .call-active .call-status {
+            position: absolute !important;
+            top: 10px !important;
+            left: 0 !important;
+            width: 100% !important;
+            text-align: center !important;
+            color: white !important;
+            font-size: 12px !important;
+            font-weight: 500 !important;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5) !important;
+            padding: 0 10px !important;
+            z-index: 50 !important;
+            background: rgba(0,0,0,0.3) !important;
+            margin: 0 !important;
+            padding: 5px !important;
+            border-radius: 0 0 8px 8px !important;
+        }
+        
+        /* 通话激活时视频标签样式 */
+        .call-active .video-label {
+            background: rgba(0, 0, 0, 0.7) !important;
+            color: white !important;
+            font-size: 10px !important;
+            padding: 3px 8px !important;
+            border-radius: 6px !important;
+            z-index: 50 !important;
+        }
+        
+        /* 通话激活时Live2D画布优化 */
+        .call-active #live2d-canvas {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: contain !important;
+            transform: scale(1.2) translateX(-11%) !important;  /* 添加向左平移 */
+        }
+        
+        /* 通话激活时数字人占位符 */
+        .call-active .video-placeholder {
+            width: 100% !important;
+            height: 100% !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            flex-direction: column !important;
+            color: white !important;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5) !important;
+        }
+        
+        .call-active .video-placeholder .icon {
+            font-size: 3em !important;
+            margin-bottom: 10px !important;
+            animation: float 3s ease-in-out infinite !important;
+        }
+        
+        /* 通话激活时调整主内容区域高度 */
+        .call-active ~ .chat-interface {
+            flex: 1 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            margin-top: 10px !important;
+            padding: 15px !important;
+            background: rgba(255, 255, 255, 0.95) !important;
+            border-radius: 15px !important;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1) !important;
+        }
+        
+        /* 通话激活时聊天消息区域减小高度 */
+        .call-active ~ .chat-interface .chat-messages {
+            max-height: 20vh !important;
+            min-height: 20vh !important;
+            flex-shrink: 0 !important;
+            margin-bottom: 10px !important;
+        }
+    }
+
+    /* 超小屏幕通话激活状态优化 */
+    @media (orientation: portrait) and (max-width: 400px) {
+        .call-active.video-call-section {
+            height: 75vh !important;
+            min-height: 75vh !important;
+        }
+        
+        .call-active #digitalHumanVideoWrapper {
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%) !important;
+        }
+        
+        .call-active .call-btn {
+            min-width: 90px !important;
+            padding: 10px 12px !important;
+            font-size: 11px !important;
+        }
+        
+        .call-active #localVideoWrapper {
+            width: 70px !important;
+            height: 50px !important;
+            top: 8px !important;
+            right: 8px !important;
+        }
+        
+        .call-active .call-status {
+            font-size: 11px !important;
+        }
+        
+        .call-active .video-placeholder .icon {
+            font-size: 2.5em !important;
+        }
+    }
+
+    /* 平板竖屏通话激活状态优化 */
+    @media (orientation: portrait) and (min-width: 769px) and (max-width: 1024px) {
+        .call-active.video-call-section {
+            height: 85vh !important;
+            min-height: 85vh !important;
+        }
+        
+        .call-active #digitalHumanVideoWrapper {
+            background: linear-gradient(135deg, #a29bfe 0%, #74b9ff 100%) !important;
+        }
+        
+        .call-active #localVideoWrapper {
+            width: 100px !important;
+            height: 75px !important;
+            top: 15px !important;
+            right: 15px !important;
+        }
+        
+        .call-active .call-btn {
+            min-width: 120px !important;
+            padding: 14px 20px !important;
+            font-size: 13px !important;
+        }
+        
+        .call-active .call-status {
+            font-size: 13px !important;
+        }
+    }
+
+    /* 确保数字人区域在通话激活时正确显示 */
+    .call-active #digitalHumanVideoWrapper {
+        background: transparent !important;
+    }
+
+    .call-active #digital-human-video {
+        background: transparent !important;
+    }
+
+    /* 优化数字人表情动画 */
+    @keyframes beauty-float {
+        0%, 100% { 
+            transform: translateY(0px) scale(1.2) rotate(0deg); 
+        }
+        50% { 
+            transform: translateY(-15px) scale(1.25) rotate(2deg); 
+        }
+    }
+
+    @keyframes beauty-talk {
+        0%, 100% { 
+            transform: scale(1.2); 
+        }
+        50% { 
+            transform: scale(1.3); 
+        }
+    }
+
+    /* 优化语音波形动画 */
+    @keyframes wave {
+        0%, 100% { 
+            transform: scaleY(0.5); 
+            opacity: 0.5; 
+        }
+        50% { 
+            transform: scaleY(2.0); 
+            opacity: 1; 
+        }
+    }
+
+    /* 确保数字人容器内的元素正确定位 */
+    #beautyAvatar,
+    #beautyStatus,
+    #voiceWave {
+        position: absolute !important;
+        z-index: 20 !important;
+    }
+
+    #beautyAvatar {
+        top: 50% !important;
+        left: 50% !important;
+        transform: translate(-50%, -50%) !important;
+        font-size: 5em !important;
+    }
+
+    #beautyStatus {
+        bottom: 60px !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        background: rgba(255, 255, 255, 0.95) !important;
+        padding: 8px 16px !important;
+        border-radius: 20px !important;
+        font-size: 12px !important;
+        color: #e91e63 !important;
+        font-weight: 600 !important;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1) !important;
+        min-width: 150px !important;
+        text-align: center !important;
+    }
+
+    #voiceWave {
+        bottom: 30px !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+    }
+    /* ==================== 手机竖屏数字人全屏优化 END ==================== */ 
+
+    /* ==================== 双语字幕样式 START ==================== */
+    .subtitles-overlay {
+        position: absolute;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 90%;
+        max-width: 800px;
+        z-index: 100;
+        background: rgba(0, 0, 0, 0.75);
+        color: white;
+        padding: 12px 20px;
+        border-radius: 12px;
+        text-align: center;
+        display: none;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        animation: fadeIn 0.3s ease;
+    }
+
+    .subtitles-overlay.visible {
+        display: block;
+    }
+
+    .chinese-line {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 6px;
+        line-height: 1.4;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .english-line {
+        font-size: 16px;
+        opacity: 0.9;
+        line-height: 1.3;
+        font-style: italic;
+        color: #e0e0e0;
+    }
+
+    /* 字幕淡入动画 */
+    @keyframes subtitleFadeIn {
+        from {
+            opacity: 0;
+            transform: translateX(-50%) translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    }
+
+    .subtitles-overlay {
+        animation: subtitleFadeIn 0.3s ease forwards;
+    }
+
+    /* 手机端适配 */
+    @media (max-width: 768px) {
+        .subtitles-overlay {
+            top: 10px;
+            width: 95%;
+            padding: 10px 15px;
+            border-radius: 10px;
+        }
+        
+        .chinese-line {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+        
+        .english-line {
+            font-size: 14px;
+        }
+    }
+
+    /* 通话激活状态下的字幕位置调整 */
+    .call-active .subtitles-overlay {
+        top: 15px;
+        background: rgba(0, 0, 0, 0.85);
+    }
+
+    /* 暗色模式适配 */
+    @media (prefers-color-scheme: dark) {
+        .subtitles-overlay {
+            background: rgba(0, 0, 0, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+    }
+    /* ==================== 双语字幕样式 END ==================== */
+</style>
