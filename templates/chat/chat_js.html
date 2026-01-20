@@ -1788,4 +1788,228 @@
     };
 
     console.log('权限检查代码已移除，手机和电脑使用相同逻辑');
+
+
+
+
+
+
+
+
+
+
+
+// ==================== 交互共情鼓励特效管理器 START ====================
+    class EncouragementEffectManager {
+        constructor() {
+            this.effects = [
+                { emoji: "💐", text: "送花", className: "flower-effect", color: "#e91e63" },
+                { emoji: "👏", text: "鼓掌", className: "clap-effect", color: "#FF9800" },
+                { emoji: "✅", text: "对号", className: "check-effect", color: "#4CAF50" }
+            ];
+            this.container = null;
+            this.initialize();
+        }
+        
+        initialize() {
+            console.log('初始化鼓励特效容器...');
+            
+            // 先检查容器是否存在
+            let container = document.getElementById('encouragement-effects');
+            
+            // 如果不存在或者不在digital-human-video中，重新创建
+            const digitalHumanVideo = document.getElementById('digital-human-video');
+            if (!container || !digitalHumanVideo?.contains(container)) {
+                console.log('🔄 需要创建/修复特效容器');
+                
+                // 先清除可能残留的旧容器（在其他位置）
+                if (container && container.parentElement) {
+                    container.parentElement.removeChild(container);
+                }
+                
+                container = document.createElement('div');
+                container.id = 'encouragement-effects';
+                container.className = 'effects-container';
+                
+                // 强制样式 - 确保在最上层
+                Object.assign(container.style, {
+                    position: 'absolute',
+                    top: '0',
+                    left: '0',
+                    width: '100%',
+                    height: '100%',
+                    pointerEvents: 'none',
+                    zIndex: '2147483647', // 最大可能的z-index
+                    overflow: 'visible'
+                });
+                
+                if (digitalHumanVideo) {
+                    // 确保容器在画布前面
+                    digitalHumanVideo.insertBefore(container, digitalHumanVideo.firstChild);
+                    console.log('✅ 鼓励特效容器已创建（在最上层）');
+                } else {
+                    console.warn('❌ digital-human-video容器未找到');
+                }
+            }
+            this.container = container;
+        }
+        
+        // 安全检查辅助方法
+        ensureContainer() {
+            if (!this.container || !document.body.contains(this.container)) {
+                console.log('🛡️ 安全检查：容器丢失，重新初始化');
+                this.initialize();
+            }
+            return this.container;
+        }
+            
+        // 随机选择一个特效
+        getRandomEffect() {
+            return this.effects[Math.floor(Math.random() * this.effects.length)];
+        }
+        
+        // 显示特效
+        showEffect() {
+            const container = this.ensureContainer();
+            if (!container) return;
+            
+            const effect = this.getRandomEffect();
+            
+            // 创建特效元素
+            const effectEl = document.createElement('div');
+            effectEl.className = `encouragement-effect ${effect.className}`;
+            effectEl.innerHTML = effect.emoji;
+            
+            // 随机水平位置（30%-70%之间）
+            const leftPos = 30 + Math.random() * 40;
+            effectEl.style.left = `${leftPos}%`;
+            
+            // 随机延迟（0-0.5秒）
+            const delay = Math.random() * 0.5;
+            effectEl.style.animationDelay = `${delay}s`;
+            
+            // 添加特效到容器
+            container.appendChild(effectEl);
+            
+            console.log(`🎉 显示鼓励特效: ${effect.text} ${effect.emoji}`);
+            
+            // 特效结束后移除元素
+            setTimeout(() => {
+                if (effectEl.parentNode === container) {
+                    effectEl.remove();
+                }
+            }, 2000);
+        }
+        
+        // 批量显示特效（可指定数量）
+        showMultipleEffects(count = 3) {
+            this.ensureContainer();
+            
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => this.showEffect(), i * 300);
+            }
+        }
+    }
+// ==================== 交互共情鼓励特效管理器 END ====================
+
+    // ==================== 事件监听方式集成（更安全） ====================
+
+    // 监听数字人开始说话的事件
+    document.addEventListener('digitalHumanSpeaking', function(event) {
+        const { text, audioDuration } = event.detail || {};
+        
+        if (window.encouragementManager) {
+            const effectCount = Math.floor(Math.random() * 3) + 1;
+            console.log(`🎉 显示 ${effectCount} 个鼓励特效`);
+            
+            setTimeout(() => {
+                window.encouragementManager.showMultipleEffects(effectCount);
+            }, 500);
+        }
+    });
+
+    // ==================== 修改原始方法（最小化修改） ====================
+
+    // 保存原始方法
+    const originalPlayDigitalHumanResponse = DigitalHumanVideoCall.prototype.playDigitalHumanResponse;
+
+    // 覆盖playDigitalHumanResponse方法
+    DigitalHumanVideoCall.prototype.playDigitalHumanResponse = async function(...args) {
+        const text = args[0];
+        const audioDuration = args[2] || 5;
+        
+        // 触发特效事件
+        try {
+            const effectEvent = new CustomEvent('digitalHumanSpeaking', {
+                detail: { text, audioDuration }
+            });
+            document.dispatchEvent(effectEvent);
+        } catch (error) {
+            console.error('触发特效事件失败:', error);
+        }
+        
+        // 调用原始方法
+        return originalPlayDigitalHumanResponse.apply(this, args);
+    };
+
+    // ==================== 全局初始化 ====================
+
+    // 确保在DOM加载后初始化
+    function initEncouragementEffects() {
+        try {
+            window.encouragementManager = new EncouragementEffectManager();
+            console.log('✅ 鼓励特效管理器已全局初始化');
+        } catch (error) {
+            console.error('❌ 鼓励特效管理器初始化失败:', error);
+            // 3秒后重试
+            setTimeout(initEncouragementEffects, 3000);
+        }
+    }
+
+    // 合并到现有的DOMContentLoaded事件
+    const originalDOMContentLoaded = window.addEventListener('DOMContentLoaded', function(e) {
+        // 调用原有的初始化
+        if (typeof chatInterface === 'undefined') {
+            window.chatInterface = new ChatInterface();
+        }
+        
+        // 初始化双语字幕管理器
+        if (typeof SubtitleManager !== 'undefined' && !window.subtitleManager) {
+            try {
+                window.subtitleManager = new SubtitleManager();
+                console.log('✅ 双语字幕管理器已全局初始化');
+            } catch (error) {
+                console.error('❌ 字幕管理器初始化失败:', error);
+            }
+        }
+        
+        // 初始化鼓励特效管理器
+        initEncouragementEffects();
+    });
+
+    // 如果想让用户也可以通过按钮手动触发特效（用于测试）
+    function testEncouragementEffects() {
+        if (window.encouragementManager) {
+            window.encouragementManager.showMultipleEffects(3);
+            console.log('🧪 测试特效已触发');
+            return '测试特效已触发';
+        } else {
+            console.warn('⚠️ 鼓励特效管理器未初始化');
+            return '鼓励特效管理器未初始化';
+        }
+    }
+
+    // 可选：在控制台暴露测试函数
+    window.testEffects = testEncouragementEffects;
+
+    // 立即尝试初始化（如果DOM已加载）
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initEncouragementEffects);
+    } else {
+        // DOM已加载，直接初始化
+        setTimeout(initEncouragementEffects, 1000);
+    }
+
+    console.log('🎉 鼓励特效模块已加载完毕');
+
 </script>
