@@ -1,6 +1,6 @@
 """
 Copyright (c) 2025 华东师范大学王龑导师团队
-HiEcho（丽娃学伴） is licensed under Mulan PSL v2.
+LiwaPal（丽娃学伴） is licensed under Mulan PSL v2.
 You can use this software according to the terms and conditions of the Mulan PSL v2.
 You may obtain a copy of Mulan PSL v2 at:
          http://license.coscl.org.cn/MulanPSL2
@@ -23,7 +23,7 @@ else:
     print("\n⚠️ 启动后请在 CloudStudio 右上角 [端口] 面板查看公网 URL")
 def main():
     """Run administrative tasks."""
-    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "hiecho.settings")
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "LiwaPal.settings")
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:

@@ -3,7 +3,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = "django-insecure-hiecho-project-2024-mac-version"
+SECRET_KEY = "django-insecure-LiwaPal-project-2024-mac-version"
 
 DEBUG = True
 
@@ -72,7 +72,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = "hiecho.urls"
+ROOT_URLCONF = "LiwaPal.urls"
 
 # 模板设置
 TEMPLATES = [
@@ -91,7 +91,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = "hiecho.wsgi.application"
+WSGI_APPLICATION = "LiwaPal.wsgi.application"
 
 # 数据库
 DATABASES = {

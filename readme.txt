@@ -5,10 +5,10 @@
 
 
 
-## HiEcho项目协作指南
+## LiwaPal项目协作指南
 
 ### 对于团队成员（有开发者权限）
-1. 直接克隆主仓库：`git clone https://gitee.com/shaohui520/hi-echo.git`
+1. 直接克隆主仓库：`git clone https://gitee.com/shaohui520/LiwaPal.git`
 2. 创建功能分支：`git checkout -b xxx`
 3. 推送到主仓库：`git push origin xxx`
 4. 在主仓库创建PR
@@ -21,12 +21,12 @@
 5. 从Fork向主仓库创建PR
 
 
-Hiecho/
+LiwaPal/
 ├── 📁 venv/                          # Python虚拟环境
 ├── 📄 manage.py                      # Django项目管理脚本
 ├── 📄 db.sqlite3                     # SQLite数据库
 ├── 📄 requirements.txt               # Python依赖包列表
-├── 📁 hiecho/                        # 项目主配置
+├── 📁 LiwaPal/                        # 项目主配置
 │   ├── 📄 __init__.py
 │   ├── 📄 settings.py                # 项目配置文件
 │   ├── 📄 urls.py                    # 主URL路由配置
@@ -67,13 +67,13 @@ Hiecho/
 
 bash
 # 1. 克隆项目
-git clone https://gitee.com/shaohui520/hi-echo.git
-cd hi-echo
+git clone https://gitee.com/shaohui520/LiwaPal.git
+cd LiwaPal
 
 # 2. 创建并激活虚拟环境（二选一）
 # 方法A：conda
-conda create -n hiecho python=3.9
-conda activate hiecho
+conda create -n LiwaPal python=3.9
+conda activate LiwaPal
 
 # 方法B：venv
 python -m venv venv

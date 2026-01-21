@@ -1,5 +1,5 @@
 # Copyright (c) 2025 华东师范大学王龑导师团队
-# HiEcho（丽娃学伴） is licensed under Mulan PSL v2.
+# LiwaPal（丽娃学伴） is licensed under Mulan PSL v2.
 # See LICENSE file for details.
 
 accelerate==1.11.0

@@ -2,7 +2,7 @@ import os
 from importlib import reload
 
 os.environ.setdefault("DEEPSEEK_API_KEY", "sk-3763c990472343749048edbe8cece233")
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "hiecho.settings")
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "LiwaPal.settings")
 
 from chat.services import llm_service
 reload(llm_service)
