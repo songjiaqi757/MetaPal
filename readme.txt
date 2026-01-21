@@ -4,6 +4,7 @@
 
 
 
+
 ## HiEcho项目协作指南
 
 ### 对于团队成员（有开发者权限）
@@ -12,12 +13,13 @@
 3. 推送到主仓库：`git push origin xxx`
 4. 在主仓库创建PR
 
-### 对于外部贡献者（无权限）
+### 对于外部贡献者（无开发者权限）
 1. Fork仓库
 2. 克隆你的Fork
 3. 创建功能分支
 4. 推送到你的Fork
 5. 从Fork向主仓库创建PR
+
 
 Hiecho/
 ├── 📁 venv/                          # Python虚拟环境
@@ -50,7 +52,7 @@ Hiecho/
 │   └── 📁 chat/                      
 │       ├── 📄 home.html              # 主聊天页面
 │       └── 📄 chat_css.html          # 聊天所需的css
-│       └── 📄 chat_css.html          # 聊天所需的脚本
+│       └── 📄 chat_js.html          # 聊天所需的脚本
 |
 ├── 📁 static/                        # 静态资源
 │   ├── 📁 css/                       # 样式文件
@@ -61,49 +63,48 @@ Hiecho/
 
 
 
+******项目初始化（首次部署）
 
+bash
+# 1. 克隆项目
+git clone https://gitee.com/shaohui520/hi-echo.git
+cd hi-echo
 
+# 2. 创建并激活虚拟环境（二选一）
+# 方法A：conda
+conda create -n hiecho python=3.9
+conda activate hiecho
 
-# 1. 克隆或创建项目目录
-mkdir Hiecho
-cd Hiecho
-
-# 2. 创建虚拟环境
-python3 -m venv venv
+# 方法B：venv
+python -m venv venv
+# Windows:
+venv\Scripts\activate
+# Mac/Linux:
 source venv/bin/activate
 
 # 3. 安装依赖
-pip install requirements
+pip install -r requirements.txt
 
-# 4. 创建Django项目
-django-admin startproject hiecho .
-
-# 5. 创建聊天应用
-python manage.py startapp chat
-
-# 6. 创建项目目录结构
-mkdir -p templates/chat templates/registration static/css static/js static/images media/audio chat/services
-
-# 7. 创建必要的初始化文件
-touch chat/services/__init__.py
-touch templates/base.html
-touch templates/registration/login.html
-touch templates/registration/register.html
-touch templates/chat/chat_session.html
-
-# 8. 复制项目文件到相应目录
-# - 将提供的代码文件复制到对应位置
-
-# 9. 数据库迁移
-python manage.py makemigrations
+# 4. 数据库迁移
 python manage.py migrate
 
-# 10. 创建超级用户(可选)
+# 5. 创建超级用户（可选）
 python manage.py createsuperuser
 
-# 11. 运行开发服务器（权限不同可选择使用）
+# 6. 运行开发服务器
 python manage.py runserver
-python manage.py runserver 0.0.0.0:8000
-python manage.py runserver 0.0.0.0:8000 --settings=hiecho.settings_dev  ipconfig getifaddr en0
-# 12. 访问应用
-# 打开浏览器访问: https://lnqnfd-olqbri-8000.app.cloudstudio.work---后续转移腾讯云到华师大服务器映射外网上线
+
+
+
+
+*****日常开发者工作流程
+
+每次开始工作前：
+# 1. 拉取最新代码（重要！）
+git checkout main
+git pull origin main
+
+# 2. 创建功能分支
+git checkout -b feature/your-feature-name
+
+# 3. 开始开发...
