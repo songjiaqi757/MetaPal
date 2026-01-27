@@ -1808,6 +1808,7 @@
                 { emoji: "✅", text: "对号", className: "check-effect", color: "#4CAF50" }
             ];
             this.container = null;
+            this.maxConcurrentEffects = 30; // 最大同时存在的特效数量
             this.initialize();
         }
         
@@ -1873,6 +1874,13 @@
             const container = this.ensureContainer();
             if (!container) return;
             
+            // 检查当前特效数量是否超过上限
+            const currentEffects = container.querySelectorAll('.encouragement-effect');
+            if (currentEffects.length >= this.maxConcurrentEffects) {
+                console.log('⚠️ 特效数量已达上限，跳过此次显示');
+                return;
+            }
+            
             const effect = this.getRandomEffect();
             
             // 创建特效元素
@@ -1880,18 +1888,22 @@
             effectEl.className = `encouragement-effect ${effect.className}`;
             effectEl.innerHTML = effect.emoji;
             
-            // 随机水平位置（30%-70%之间）
-            const leftPos = 30 + Math.random() * 40;
+            // 随机水平位置（0%-100%全范围覆盖）
+            const leftPos = Math.random() * 100;
             effectEl.style.left = `${leftPos}%`;
             
-            // 随机延迟（0-0.5秒）
-            const delay = Math.random() * 0.5;
+            // 随机垂直起始位置（60%-90%之间，从底部开始）
+            const bottomPos = 60 + Math.random() * 30;
+            effectEl.style.bottom = `${bottomPos}%`;
+            
+            // 随机延迟（0-0.8秒）
+            const delay = Math.random() * 0.8;
             effectEl.style.animationDelay = `${delay}s`;
             
             // 添加特效到容器
             container.appendChild(effectEl);
             
-            console.log(`🎉 显示鼓励特效: ${effect.text} ${effect.emoji}`);
+            console.log(`🎉 显示鼓励特效: ${effect.text} ${effect.emoji} at ${leftPos.toFixed(1)}%`);
             
             // 特效结束后移除元素
             setTimeout(() => {
@@ -1902,11 +1914,11 @@
         }
         
         // 批量显示特效（可指定数量）
-        showMultipleEffects(count = 3) {
+        showMultipleEffects(count = 5) {
             this.ensureContainer();
             
             for (let i = 0; i < count; i++) {
-                setTimeout(() => this.showEffect(), i * 300);
+                setTimeout(() => this.showEffect(), i * 80);
             }
         }
     }
@@ -1919,7 +1931,7 @@
         const { text, audioDuration } = event.detail || {};
         
         if (window.encouragementManager) {
-            const effectCount = Math.floor(Math.random() * 3) + 1;
+            const effectCount = 10; // 固定10个特效
             console.log(`🎉 显示 ${effectCount} 个鼓励特效`);
             
             setTimeout(() => {
