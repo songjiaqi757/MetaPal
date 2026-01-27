@@ -44,6 +44,18 @@ class Message(models.Model):
     # 🔥 新增字段：音频时长（秒）
     audio_duration = models.FloatField(default=0.0)
 
+    # 🔥 讯飞ISE语音评测结果字段
+    ise_total_score = models.FloatField(null=True, blank=True, verbose_name="ISE总评分")
+    ise_accuracy_score = models.FloatField(null=True, blank=True, verbose_name="准确度")
+    ise_fluency_score = models.FloatField(null=True, blank=True, verbose_name="流利度")
+    ise_integrity_score = models.FloatField(null=True, blank=True, verbose_name="完整度")
+    ise_emotion_score = models.FloatField(null=True, blank=True, verbose_name="情感分数")
+    ise_phone_score = models.FloatField(null=True, blank=True, verbose_name="音素分数")
+    ise_tone_score = models.FloatField(null=True, blank=True, verbose_name="声调分数")
+    ise_audio_duration = models.IntegerField(null=True, blank=True, verbose_name="音频时长(ms)")
+    ise_is_rejected = models.BooleanField(default=False, verbose_name="是否被拒绝")
+    ise_result_xml = models.TextField(null=True, blank=True, verbose_name="完整XML结果")
+
     timestamp = models.DateTimeField(auto_now_add=True)
 
     class Meta:

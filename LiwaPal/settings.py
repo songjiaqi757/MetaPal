@@ -166,3 +166,10 @@ DEEPSEEK_API_KEY = os.environ.get(
     "DEEPSEEK_API_KEY",
     "sk-3763c990472343749048edbe8cece233",
 )
+
+# ================== 🔹 讯飞ISE语音评测配置 ==================
+XUNFEI_ISE_APP_ID = os.environ.get("XUNFEI_ISE_APP_ID", "365937d9")
+XUNFEI_ISE_API_KEY = os.environ.get("XUNFEI_ISE_API_KEY", "418c0c913acca49edc1cd546bef31aa4")
+XUNFEI_ISE_API_SECRET = os.environ.get("XUNFEI_ISE_API_SECRET", "NzQ5ZTg0MmIxMTg2MzY2MDE3NTE1YzA3")
+XUNFEI_ISE_WS_URL = "wss://ise-api.xfyun.cn/v2/open-ise"
+# ============================================================
