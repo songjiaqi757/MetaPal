@@ -13,6 +13,7 @@ from .models import Conversation, Message, VoiceSettings
 from .services.voice_service import VoiceService
 from .services.digital_human import DigitalHumanService
 from .services.llm_service import create_chat_completion
+from .services.interaction_service import InteractionService
 
 # 初始化服务
 voice_service = VoiceService()
@@ -317,9 +318,7 @@ def get_enhanced_ai_response(conversation, user_message, max_history_rounds=12):
             {
                 "role": "system",
                 "content": (
-                    "假设你是一个老师，你在教hsk 【2】级的学生，"
-                    "你与他对话，对话的用词水平不能超过他自身的难度等级，请回复下面内容"
-                    "请确保回复内容控制在60字以内。"
+                    """严格按照下面剧本，输出丽娃学伴冒号后的内容 学生：你好，我在上海虹桥机场，想去华东师范大学。 丽娃学伴：你好，欢迎你。你现在在虹桥机场对吗？ 学生：对的，我来自新加坡，中文不太好。 丽娃学伴：没关系，我会慢慢说。你去哪个学院？ 学生：我是国际交流学院的学生。 丽娃学伴：好的，在中山北路校区。 学生：我想坐地铁去，可以吗？ 丽娃学伴：可以，很方便。 学生：请问要坐哪条线？ 丽娃学伴：先坐2号线，到中山公园。 学生：然后呢？ 丽娃学伴：换3号线，到金沙江路，走几分钟就到。"""
                 ),
             }
         ]
@@ -630,3 +629,57 @@ def generate_subtitles_api(request):
                 "subtitles": {"full_chinese": "", "full_english": "", "segments": []},
             }
         )
+
+
+# ========== 新增：交互特效触发API ==========
+@csrf_exempt
+@require_http_methods(["POST"])
+def trigger_interaction_effect(request):
+    """
+    触发前端交互特效的中转接口
+
+    接收LLM输出的4种信号：鲜花、鼓掌、对号、不交互
+    返回特效配置信息，驱动前端显示相应特效
+
+    请求体示例：
+    {
+        "signal": "flower",  // 或 "clap", "check", "none"
+        "count": 10          // 可选，特效数量，默认10
+    }
+    """
+    try:
+        data = json.loads(request.body)
+        signal = data.get("signal", "").strip()
+        count = data.get("count", 10)
+
+        if not signal:
+            return JsonResponse({
+                "success": False,
+                "error": "必须提供signal参数"
+            })
+
+        # 验证信号
+        if not InteractionService.validate_signal(signal):
+            return JsonResponse({
+                "success": False,
+                "error": f"无效的信号类型: {signal}。支持的信号: flower, clap, check, none"
+            })
+
+        # 触发特效
+        result = InteractionService.trigger_effect(signal, count)
+
+        return JsonResponse({
+            "success": True,
+            "data": result
+        })
+
+    except json.JSONDecodeError:
+        return JsonResponse({
+            "success": False,
+            "error": "无效的JSON格式"
+        })
+    except Exception as e:
+        return JsonResponse({
+            "success": False,
+            "error": f"特效触发失败: {str(e)}"
+        })

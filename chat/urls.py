@@ -53,4 +53,10 @@ urlpatterns = [
         views.get_digital_human_status,
         name="get_digital_human_status",
     ),
+    # ========== 新增：交互特效触发API ==========
+    path(
+        "api/trigger_effect/",
+        views.trigger_interaction_effect,
+        name="trigger_interaction_effect",
+    ),
 ]

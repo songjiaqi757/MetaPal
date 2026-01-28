@@ -1809,6 +1809,7 @@
             ];
             this.container = null;
             this.maxConcurrentEffects = 30; // 最大同时存在的特效数量
+            this.responseCount = 0; // 回复轮数计数器
             this.initialize();
         }
         
@@ -1864,7 +1865,14 @@
             return this.container;
         }
             
-        // 随机选择一个特效
+        // 顺序选择特效（第2,4,6轮分别对应送花、鼓掌、对号）
+        getSequentialEffect() {
+            // 偶数轮触发特效：第2轮=送花，第4轮=鼓掌，第6轮=对号，第8轮=送花...
+            const effectIndex = Math.floor((this.responseCount / 2) - 1) % this.effects.length;
+            return this.effects[effectIndex];
+        }
+        
+        // 随机选择一个特效（保留作为备用方法）
         getRandomEffect() {
             return this.effects[Math.floor(Math.random() * this.effects.length)];
         }
@@ -1881,7 +1889,7 @@
                 return;
             }
             
-            const effect = this.getRandomEffect();
+            const effect = this.getSequentialEffect();
             
             // 创建特效元素
             const effectEl = document.createElement('div');
@@ -1921,6 +1929,54 @@
                 setTimeout(() => this.showEffect(), i * 80);
             }
         }
+        
+        // ========== 新增：通过API触发特效的方法 ==========
+        async triggerEffectFromAPI(signal, count = 10) {
+            try {
+                console.log(`🔄 调用后端API触发特效: ${signal}`);
+                
+                const response = await fetch('/chat/api/trigger_effect/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCsrfToken() // 如果需要CSRF token
+                    },
+                    body: JSON.stringify({
+                        signal: signal,
+                        count: count
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success && result.data.trigger_effect) {
+                    const effectConfig = result.data.effect_config;
+                    const effectCount = result.data.count;
+                    
+                    console.log(`🎉 API返回特效配置: ${effectConfig.text} ${effectConfig.emoji}, 数量: ${effectCount}`);
+                    
+                    // 显示特效
+                    this.showMultipleEffects(effectCount);
+                    
+                    return result.data;
+                } else if (result.success && !result.data.trigger_effect) {
+                    console.log(`⏭️ API返回不触发特效: ${result.data.message}`);
+                    return result.data;
+                } else {
+                    console.error('❌ API调用失败:', result.error);
+                    throw new Error(result.error);
+                }
+            } catch (error) {
+                console.error('❌ 触发特效API调用失败:', error);
+                throw error;
+            }
+        }
+        
+        // 获取CSRF token的辅助方法
+        getCsrfToken() {
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+            return csrfToken ? csrfToken.value : '';
+        }
     }
 // ==================== 交互共情鼓励特效管理器 END ====================
 
@@ -1931,12 +1987,21 @@
         const { text, audioDuration } = event.detail || {};
         
         if (window.encouragementManager) {
-            const effectCount = 10; // 固定10个特效
-            console.log(`🎉 显示 ${effectCount} 个鼓励特效`);
+            // 增加回复轮数计数器
+            window.encouragementManager.responseCount++;
             
-            setTimeout(() => {
-                window.encouragementManager.showMultipleEffects(effectCount);
-            }, 500);
+            // 只有偶数轮（2,4,6,8,...）才触发特效
+            if (window.encouragementManager.responseCount % 2 === 0) {
+                const effectCount = 10; // 固定10个特效
+                const currentEffectType = window.encouragementManager.getSequentialEffect();
+                console.log(`🎉 第${window.encouragementManager.responseCount}轮回复 - 显示 ${effectCount} 个 ${currentEffectType.text} 特效`);
+                
+                setTimeout(() => {
+                    window.encouragementManager.showMultipleEffects(effectCount);
+                }, 500);
+            } else {
+                console.log(`⏭️ 第${window.encouragementManager.responseCount}轮回复 - 跳过特效显示`);
+            }
         }
     });
 
@@ -2014,12 +2079,57 @@
     // 可选：在控制台暴露测试函数
     window.testEffects = testEncouragementEffects;
 
+    // ========== 新增：特效测试按钮事件监听 ==========
+    function initEffectTestButtons() {
+        const testButtons = document.querySelectorAll('.effect-test-btn');
+        const resultDiv = document.getElementById('effectTestResult');
+        
+        testButtons.forEach(button => {
+            button.addEventListener('click', async function() {
+                const signal = this.getAttribute('data-signal');
+                const count = 5; // 测试时使用较少的数量
+                
+                try {
+                    if (resultDiv) {
+                        resultDiv.textContent = `正在测试 ${signal} 信号...`;
+                        resultDiv.style.color = '#007bff';
+                    }
+                    
+                    // 调用API触发特效
+                    const result = await window.encouragementManager.triggerEffectFromAPI(signal, count);
+                    
+                    if (resultDiv) {
+                        resultDiv.textContent = `✅ 测试成功: ${result.message}`;
+                        resultDiv.style.color = '#28a745';
+                    }
+                    
+                    console.log('🎉 特效测试结果:', result);
+                    
+                } catch (error) {
+                    console.error('❌ 特效测试失败:', error);
+                    if (resultDiv) {
+                        resultDiv.textContent = `❌ 测试失败: ${error.message}`;
+                        resultDiv.style.color = '#dc3545';
+                    }
+                }
+            });
+        });
+        
+        console.log('✅ 特效测试按钮已初始化');
+    }
+
     // 立即尝试初始化（如果DOM已加载）
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initEncouragementEffects);
+        document.addEventListener('DOMContentLoaded', function() {
+            initEncouragementEffects();
+            initEffectTestButtons();
+        });
     } else {
         // DOM已加载，直接初始化
-        setTimeout(initEncouragementEffects, 1000);
+        setTimeout(function() {
+            initEncouragementEffects();
+            initEffectTestButtons();
+        }, 1000);
     }
 
     console.log('🎉 鼓励特效模块已加载完毕');
