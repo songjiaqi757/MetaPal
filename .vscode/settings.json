@@ -56,5 +56,11 @@
         "**/static": true,
         "**/media": true,
         "**/migrations": true
-    }
+    },
+    "cursorpyright.analysis.autoImportCompletions": true,
+    "cursorpyright.analysis.extraPaths": [
+        "./",
+        "./voice_module/learningfriend_clean"
+    ],
+    "cursorpyright.analysis.typeCheckingMode": "basic"
 }

@@ -59,4 +59,15 @@ urlpatterns = [
         views.trigger_interaction_effect,
         name="trigger_interaction_effect",
     ),
+    # ========== 新增：讯飞ISE语音评测API ==========
+    path(
+        "api/ise-auth-token/",
+        views.get_ise_auth_token,
+        name="get_ise_auth_token",
+    ),
+    path(
+        "api/save-ise-result/",
+        views.save_ise_result,
+        name="save_ise_result",
+    ),
 ]
