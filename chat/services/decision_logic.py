@@ -7,7 +7,7 @@ class InteractionDecision:
     """
 
     def __init__(
-        self, strategy, ui_effect, avatar_action, system_instruction, correction_level
+        self, strategy, ui_effect, avatar_action, system_instruction, correction_level, effect_signal="none"
     ):
         self.strategy = strategy  # 策略名称 (用于日志统计/前端调试显示)
         self.ui_effect = ui_effect  # 前端 CSS 类名 (控制背景光效/氛围)
@@ -16,6 +16,7 @@ class InteractionDecision:
             system_instruction  # 注入给 LLM 的 System Prompt 核心指令
         )
         self.correction_level = correction_level  # 纠错严格程度: "None"(不纠), "Soft"(隐性), "Standard"(标准), "Hard"(严格)
+        self.effect_signal = effect_signal  # 特效信号: "flower", "clap", "check", "none"
 
 
 def decide_teaching_strategy(
@@ -83,6 +84,7 @@ def decide_teaching_strategy(
             ui_effect="mode-healing",  # UI：治愈系柔光 (蓝/淡紫)
             avatar_action="concern",  # 动作：担忧/安抚手势
             correction_level="None",  # 纠错：绝对禁止
+            effect_signal="none",  # 安抚模式不触发特效
             system_instruction=(
                 f"User is expressing strong negative emotion ({emotion}). "
                 "STOP TEACHING immediately. Do NOT correct any grammar or pronunciation errors. "
@@ -102,6 +104,7 @@ def decide_teaching_strategy(
             ui_effect="mode-warm-glow",  # UI：暖光 (橙/黄)
             avatar_action="warm_smile",  # 动作：温暖微笑
             correction_level="None",  # 纠错：暂时忽略，保护自尊
+            effect_signal="clap",  # 鼓励模式触发鼓掌特效
             system_instruction=(
                 "User seems sad or frustrated with low performance. "
                 "Ignore mistakes for now. Validate their effort (e.g., 'Good try'). "
@@ -119,6 +122,7 @@ def decide_teaching_strategy(
             ui_effect="mode-helper-hint",  # UI：提示卡片风格
             avatar_action="lean_forward",  # 动作：身体前倾 (倾听)
             correction_level="Soft",  # 纠错：隐性纠错
+            effect_signal="check",  # 引导模式触发对号特效
             system_instruction=(
                 "User is confused or couldn't finish the sentence. "
                 "Do not strictly correct. Instead, offer a 'Helpful Hint' or guess what they wanted to say. "
@@ -136,6 +140,7 @@ def decide_teaching_strategy(
             ui_effect="mode-helper-hint",  # UI：提示模式
             avatar_action="lean_forward",  # 动作：关注
             correction_level="None",  # 纠错：不纠错，重在逻辑引导
+            effect_signal="none",  # 重定向模式不触发特效
             system_instruction=(
                 "User is going off-topic. Gently bring the conversation back to the lesson theme. "
                 "Acknowledge what they said, but bridge it back to the current topic."
@@ -153,6 +158,7 @@ def decide_teaching_strategy(
             ui_effect="mode-focus",  # UI：聚焦模式
             avatar_action="nod",  # 动作：点头
             correction_level="Standard",  # 纠错：标准 (指出语法问题)
+            effect_signal="check",  # 精修模式触发对号特效
             system_instruction=(
                 "User has good pronunciation but made a GRAMMAR mistake. "
                 "Do not strictly scold. Instead, use the 'Recast' technique: "
@@ -171,6 +177,7 @@ def decide_teaching_strategy(
             ui_effect="mode-celebrate",  # UI：烟花/庆祝特效
             avatar_action="applause",  # 动作：鼓掌/竖大拇指
             correction_level="Hard",  # 纠错：高标准
+            effect_signal="clap",  # 挑战模式触发鼓掌特效
             system_instruction=(
                 "Perfect performance (Content & Pronunciation)! Praise briefly. "
                 "Then, elevate the conversation: introduce a more advanced synonym or ask a deeper logic question. "
@@ -192,6 +199,7 @@ def decide_teaching_strategy(
         ui_effect="mode-focus",  # UI：聚焦/严肃模式
         avatar_action="nod",  # 动作：专业点头
         correction_level="Standard",  # 纠错：标准
+        effect_signal="check",  # 纠错模式触发对号特效
         system_instruction=(
             f"User is ready to learn. Focus on correcting the {focus_type} error. "
             "Use the 'Sandwich Method': 1. Positive reinforcement. 2. Clear correction. 3. Ask to repeat. "
