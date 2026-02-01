@@ -7,7 +7,13 @@ class InteractionDecision:
     """
 
     def __init__(
-        self, strategy, ui_effect, avatar_action, system_instruction, correction_level, effect_signal="none"
+        self,
+        strategy,
+        ui_effect,
+        avatar_action,
+        system_instruction,
+        correction_level,
+        effect_signal="none",
     ):
         self.strategy = strategy  # 策略名称 (用于日志统计/前端调试显示)
         self.ui_effect = ui_effect  # 前端 CSS 类名 (控制背景光效/氛围)
@@ -16,7 +22,9 @@ class InteractionDecision:
             system_instruction  # 注入给 LLM 的 System Prompt 核心指令
         )
         self.correction_level = correction_level  # 纠错严格程度: "None"(不纠), "Soft"(隐性), "Standard"(标准), "Hard"(严格)
-        self.effect_signal = effect_signal  # 特效信号: "flower", "clap", "check", "none"
+        self.effect_signal = (
+            effect_signal  # 特效信号: "flower", "clap", "check", "none"
+        )
 
 
 def decide_teaching_strategy(

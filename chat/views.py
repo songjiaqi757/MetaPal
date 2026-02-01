@@ -227,10 +227,10 @@ def send_message(request):
 
         # AI回复 - 集成决策引擎
         ai_response = get_enhanced_ai_response(
-            conversation, 
+            conversation,
             message_content,
             asr_data=None,  # 暂时使用默认值，后续可从语音评测获取
-            user_emotion="neutral"  # 暂时使用默认值，后续可从情感识别获取
+            user_emotion="neutral",  # 暂时使用默认值，后续可从情感识别获取
         )
         assistant_message = Message.objects.create(
             conversation=conversation, message_type="assistant", content=ai_response
@@ -323,17 +323,23 @@ def create_new_chat(request):
         return JsonResponse({"success": False, "error": str(e)})
 
 
-def get_enhanced_ai_response(conversation, user_message, max_history_rounds=12, asr_data=None, user_emotion="neutral"):
+def get_enhanced_ai_response(
+    conversation,
+    user_message,
+    max_history_rounds=12,
+    asr_data=None,
+    user_emotion="neutral",
+):
     """
     获取增强的AI回复，集成决策引擎
-    
+
     Args:
         conversation: 会话对象
         user_message: 用户消息
         max_history_rounds: 最大历史轮数
         asr_data: ASR评测数据 (可选)
         user_emotion: 用户情感 (可选)
-    
+
     Returns:
         str: AI回复内容
     """
@@ -342,9 +348,9 @@ def get_enhanced_ai_response(conversation, user_message, max_history_rounds=12, 
         decision = decide_teaching_strategy(
             asr_data=asr_data or {},
             user_emotion=user_emotion,
-            content_eval=None  # 暂时不使用内容评估
+            content_eval=None,  # 暂时不使用内容评估
         )
-        
+
         # 使用决策引擎生成的system_instruction
         messages = [
             {
@@ -381,15 +387,17 @@ def get_enhanced_ai_response(conversation, user_message, max_history_rounds=12, 
 
         try:
             ai_response = response.choices[0].message.content
-            
+
             # 根据决策引擎触发特效
             if decision.effect_signal != "none":
                 try:
-                    effect_result = InteractionService.trigger_effect(decision.effect_signal)
+                    effect_result = InteractionService.trigger_effect(
+                        decision.effect_signal
+                    )
                     print(f"触发特效: {decision.effect_signal}, 结果: {effect_result}")
                 except Exception as e:
                     print(f"特效触发失败: {e}")
-            
+
             return ai_response
         except Exception:
             try:
