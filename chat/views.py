@@ -689,6 +689,7 @@ def trigger_interaction_effect(request):
         return JsonResponse({
             "success": False,
             "error": f"特效触发失败: {str(e)}"
+        })
 # ========== 新增：讯飞ISE语音评测API ==========
 
 
