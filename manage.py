@@ -18,9 +18,15 @@ import sys
 # 🌍 公网地址自动打印（CloudStudio）
 forwarded_host = os.environ.get("HTTP_X_FORWARDED_HOST")
 if forwarded_host:
-    print(f"\n🌍 公网访问地址: https://{forwarded_host}\n")
+    try:
+        print(f"\n🌍 公网访问地址: https://{forwarded_host}\n")
+    except UnicodeEncodeError:
+        print(f"\nPublic URL: https://{forwarded_host}\n")
 else:
-    print("\n⚠️ 启动后请在 CloudStudio 右上角 [端口] 面板查看公网 URL")
+    try:
+        print("\n⚠️ 启动后请在 CloudStudio 右上角 [端口] 面板查看公网 URL")
+    except UnicodeEncodeError:
+        print("\nPlease check the public URL in CloudStudio port panel")
 def main():
     """Run administrative tasks."""
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "LiwaPal.settings")

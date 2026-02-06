@@ -1,0 +1,71 @@
+%% LiwaPal 数据流图（Mermaid）
+%% 可编辑：docs/dataflow.mmd
+
+%% 用例 A: 文本聊天流程
+sequenceDiagram
+    participant U as 用户浏览器
+    participant V as Django Views
+    participant DB as SQLite (chat/models.py)
+    participant L as LLM 服务
+    participant T as 语音服务 (TTS)
+
+    U->>V: POST /chat/send_message/ (文本)
+    V->>DB: 保存 Message (用户)
+    V->>L: create_chat_completion(messages)
+    L-->>V: 返回 AI 回复
+    V->>DB: 保存 Message (assistant)
+    V->>T: text_to_speech(ai_text, user)
+    T-->>V: audio_url, audio_duration
+    V-->>U: JSON(response: assistant_text, audio_url)
+
+
+%% 用例 B: 文本转语音 (单次请求)
+sequenceDiagram
+    participant U2 as 用户浏览器
+    participant V2 as Django Views
+    participant T2 as 语音服务
+
+    U2->>V2: POST /chat/text_to_speech/ (text)
+    V2->>T2: text_to_speech(text)
+    T2-->>V2: audio_url, duration
+    V2-->>U2: {audio_url, audio_duration}
+
+
+%% 用例 C: 数字人视频通话（简化）
+sequenceDiagram
+    participant U3 as 用户浏览器
+    participant V3 as Django Views
+    participant TR as TRTC Bridge
+    participant DH as DigitalHumanService
+    participant EXTR as 腾讯 TRTC
+
+    U3->>V3: 请求 /digital_human/start_video_call/
+    V3->>TR: generate_user_sig(user_id)
+    TR-->>V3: user_sig, room_id
+    V3-->>U3: 返回签名与房间信息
+    U3->>EXTR: 使用 user_sig 连接 TRTC（浏览器端）
+    U3->>DH: 在通话中发送文本/事件
+    DH-->>U3: stream_config (表情、lip-sync)
+
+
+%% 用例 D: 情感识别 + 决策触发特效
+sequenceDiagram
+    participant FE as 前端 (上传帧)
+    participant EM as EmotionService
+    participant V4 as Django Views
+    participant DL as DecisionLogic
+    participant IS as InteractionService
+
+    FE->>V4: POST /api/emotion/analyze/ (frame)
+    V4->>EM: analyze_frame(frame)
+    EM-->>V4: {emotion, confidence, engagement}
+    V4->>DL: decide_teaching_strategy(ise_data, emotion)
+    DL-->>V4: {system_instruction, effect_signal}
+    V4->>IS: trigger_effect(effect_signal)
+    IS-->>V4: effect_config
+    V4-->>FE: 返回 effect_config（前端触发特效）
+
+
+%% 注：
+%% - 所有音频文件写入 /media/audio/ 并通过静态路径提供给前端。
+%% - ISE 评测会把评分写入对应 Message 的 ise_* 字段用于后续决策。

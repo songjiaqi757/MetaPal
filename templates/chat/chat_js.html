@@ -38,6 +38,323 @@
         });
     }
 
+    // ==================== 讯飞ISE语音评测客户端 ====================
+    class IseClient {
+        constructor() {
+            this.ws = null;
+            this.isConnected = false;
+            this.audioChunks = [];
+            this.mediaRecorder = null;
+            this.audioStream = null;
+            this.currentMessageId = null;
+            this.currentConversationId = null;
+            this.evaluatingText = '';
+        }
+
+        /**
+         * 获取ISE认证token
+         */
+        async getAuthToken(text = '') {
+            try {
+                const response = await fetch('/chat/api/ise-auth-token/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCsrfToken()
+                    },
+                    body: JSON.stringify({ text: text })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    return data;
+                } else {
+                    throw new Error(data.error || '获取认证token失败');
+                }
+            } catch (error) {
+                console.error('获取ISE认证token失败:', error);
+                return null;
+            }
+        }
+
+        /**
+         * 获取CSRF Token
+         */
+        getCsrfToken() {
+            const cookies = document.cookie.split(';');
+            for (let cookie of cookies) {
+                const [name, value] = cookie.trim().split('=');
+                if (name === 'csrftoken') {
+                    return value;
+                }
+            }
+            return '';
+        }
+
+        /**
+         * 开始录制音频（PCM格式，16kHz, 16bit, 单声道）
+         * 注意：这个方法只是准备录制，实际录制在evaluateSpeech中开始
+         */
+        async startRecording() {
+            try {
+                // 获取音频流（如果还没有）
+                if (!this.audioStream) {
+                    this.audioStream = await navigator.mediaDevices.getUserMedia({
+                        audio: {
+                            sampleRate: 16000,
+                            channelCount: 1,
+                            echoCancellation: true,
+                            noiseSuppression: true
+                        }
+                    });
+                }
+                console.log('✅ ISE音频流已准备');
+            } catch (error) {
+                console.error('❌ ISE音频流获取失败:', error);
+            }
+        }
+
+        /**
+         * 开始实时录制并上传音频（在WebSocket连接后调用）
+         */
+        startRealTimeRecording() {
+            if (!this.audioStream) {
+                console.warn('⚠️ 音频流未准备，无法开始实时录制');
+                return;
+            }
+
+            try {
+                // 使用AudioContext转换为PCM
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)({
+                    sampleRate: 16000
+                });
+                const source = audioContext.createMediaStreamSource(this.audioStream);
+                const processor = audioContext.createScriptProcessor(4096, 1, 1);
+
+                this.audioChunks = [];
+                let chunkCount = 0;
+
+                processor.onaudioprocess = (e) => {
+                    if (this.isConnected && this.ws && this.ws.readyState === WebSocket.OPEN) {
+                        const inputData = e.inputBuffer.getChannelData(0);
+                        // 转换为16bit PCM
+                        const pcmData = new Int16Array(inputData.length);
+                        for (let i = 0; i < inputData.length; i++) {
+                            const s = Math.max(-1, Math.min(1, inputData[i]));
+                            pcmData[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+                        }
+                        // Base64编码并发送
+                        const base64Audio = btoa(String.fromCharCode(...new Uint8Array(pcmData.buffer)));
+                        chunkCount++;
+                        const isLast = false; // 由外部控制何时结束
+                        this.sendAudioChunk(base64Audio, isLast);
+                    }
+                };
+
+                source.connect(processor);
+                processor.connect(audioContext.destination);
+
+                this.processor = processor;
+                this.audioContext = audioContext;
+                this.chunkCount = chunkCount;
+
+                console.log('✅ ISE实时音频录制和上传已开始');
+            } catch (error) {
+                console.error('❌ ISE实时录制启动失败:', error);
+            }
+        }
+
+        /**
+         * 停止录制音频
+         */
+        stopRecording() {
+            try {
+                if (this.processor) {
+                    this.processor.disconnect();
+                    this.processor = null;
+                }
+                if (this.audioContext) {
+                    this.audioContext.close();
+                    this.audioContext = null;
+                }
+                // 注意：不停止audioStream，因为可能还在用于语音识别
+                // 只在完全不需要时才停止
+                this.audioChunks = [];
+                this.chunkCount = 0;
+                console.log('✅ ISE音频录制已停止');
+            } catch (error) {
+                console.error('❌ ISE音频录制停止失败:', error);
+            }
+        }
+
+        /**
+         * 发送音频数据块
+         */
+        sendAudioChunk(audioData, isLast = false) {
+            if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
+                return;
+            }
+
+            const aus = isLast ? 4 : (this.audioChunks.length === 0 ? 1 : 2);
+            const status = isLast ? 2 : 1;
+
+            const message = {
+                data: {
+                    status: status,
+                    format: 'audio/L16;rate=16000',
+                    encoding: 'raw',
+                    audio: audioData
+                }
+            };
+
+            this.ws.send(JSON.stringify(message));
+        }
+
+        /**
+         * 异步评测语音（不阻塞主流程）
+         */
+        async evaluateSpeechAsync(audioText, conversationId, messageId) {
+            // 在后台异步进行，不阻塞
+            setTimeout(async () => {
+                try {
+                    await this.evaluateSpeech(audioText, conversationId, messageId);
+                } catch (error) {
+                    console.error('ISE评测失败（不影响对话）:', error);
+                }
+            }, 100);
+        }
+
+        /**
+         * 评测语音
+         */
+        async evaluateSpeech(text, conversationId, messageId) {
+            if (!text || !text.trim()) {
+                return;
+            }
+
+            this.currentConversationId = conversationId;
+            this.currentMessageId = messageId;
+            this.evaluatingText = text;
+
+            try {
+                // 获取认证token
+                const authInfo = await this.getAuthToken(text);
+                if (!authInfo) {
+                    console.warn('⚠️ ISE认证失败，跳过评测');
+                    return;
+                }
+
+                // 连接WebSocket
+                const wsUrl = authInfo.auth_url;
+                this.ws = new WebSocket(wsUrl);
+
+                this.ws.onopen = () => {
+                    console.log('✅ ISE WebSocket连接成功');
+                    this.isConnected = true;
+
+                    // 发送评测参数
+                    const params = authInfo.params;
+                    params.data.text = '\uFEFF' + text; // 添加BOM标记
+                    this.ws.send(JSON.stringify({
+                        common: params.common,
+                        business: params.business,
+                        data: {
+                            status: 0,
+                            text: params.data.text
+                        }
+                    }));
+
+                    // 开始实时录制并上传音频
+                    this.startRealTimeRecording();
+                };
+
+                this.ws.onmessage = (event) => {
+                    try {
+                        const result = JSON.parse(event.data);
+                        const status = result.data?.status;
+
+                        if (status === 2) {
+                            // 评测完成，发送最后一帧音频（空数据表示结束）
+                            if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+                                this.sendAudioChunk('', true); // 发送结束标记
+                            }
+                            
+                            this.isConnected = false;
+                            this.stopRecording();
+
+                            // 解析结果
+                            const resultData = result.data?.result;
+                            if (resultData) {
+                                // Base64解码XML结果
+                                try {
+                                    const xmlResult = atob(resultData);
+                                    this.handleIseResult(xmlResult, text);
+                                } catch (e) {
+                                    console.error('解析ISE结果失败:', e);
+                                }
+                            }
+
+                            // 关闭连接
+                            if (this.ws) {
+                                this.ws.close();
+                                this.ws = null;
+                            }
+                        }
+                    } catch (error) {
+                        console.error('处理ISE消息失败:', error);
+                    }
+                };
+
+                this.ws.onerror = (error) => {
+                    console.error('ISE WebSocket错误:', error);
+                    this.isConnected = false;
+                    this.stopRecording();
+                };
+
+                this.ws.onclose = () => {
+                    console.log('ISE WebSocket连接已关闭');
+                    this.isConnected = false;
+                    this.stopRecording();
+                };
+
+            } catch (error) {
+                console.error('ISE评测启动失败:', error);
+                this.stopRecording();
+            }
+        }
+
+        /**
+         * 处理ISE评测结果
+         */
+        async handleIseResult(xmlResult, audioText) {
+            try {
+                // 发送结果到后端保存
+                const response = await fetch('/chat/api/save-ise-result/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCsrfToken()
+                    },
+                    body: JSON.stringify({
+                        conversation_id: this.currentConversationId,
+                        message_id: this.currentMessageId,
+                        ise_result_xml: xmlResult,
+                        audio_text: audioText
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    console.log('✅ ISE评测结果已保存:', data.scores);
+                    // 可以在这里显示评测分数（可选，不影响实时对话）
+                } else {
+                    console.warn('⚠️ ISE评测结果保存失败:', data.error);
+                }
+            } catch (error) {
+                console.error('保存ISE评测结果失败:', error);
+            }
+        }
+    }
+
     // ==================== 数字人视频通话核心类 - 删除权限检查 ====================
     class DigitalHumanVideoCall {
         constructor() {
@@ -53,6 +370,13 @@
             this.digitalHumanModel = null;
             this.isDigitalHumanReady = false;
             this.isSpeaking = false;
+            // 新增：ISE客户端
+            this.iseClient = new IseClient();
+            // Emotion capture state
+            this.localVideoElement = null;
+            this.emotionCaptureIntervalId = null;
+            this.emotionRequestInFlight = false;
+            this.emotionCaptureIntervalSec = 2;
         }
 
         async startVideoCall() {
@@ -152,6 +476,18 @@
                 await videoElement.play();
                 
                 this.localStream = stream;
+                // 保存本地 video 元素引用以便抓帧使用
+                this.localVideoElement = videoElement;
+
+                // 启动情感抓帧（仅在视频模式下）
+                if (!isVoiceCall) {
+                    // 默认每 2 秒抓一帧，可按需调整
+                    try {
+                        this.startEmotionCapture(2);
+                    } catch (e) {
+                        console.warn('启动情感抓帧失败:', e);
+                    }
+                }
                 
                 if (isVoiceCall) {
                     videoElement.style.display = 'none';
@@ -248,6 +584,12 @@
                     console.log('语音识别开始');
                     this.isListening = true;
                     this.update3DBeautyState('listening', '倾听中...');
+                    // 开始录制音频用于ISE评测（异步，不阻塞）
+                    if (this.iseClient) {
+                        this.iseClient.startRecording().catch(err => {
+                            console.warn('ISE音频录制启动失败（不影响识别）:', err);
+                        });
+                    }
                 };
 
                 this.recognition.onresult = (event) => {
@@ -272,6 +614,9 @@
                         console.log('识别到语音:', finalTranscript);
                         this.updateCallStatus(`您说: ${finalTranscript}`);
                         this.update3DBeautyState('thinking', `思考: ${finalTranscript}`);
+                        
+                        // 发送消息（不等待ISE评测）
+                        // ISE评测会在sendVoiceMessageToDigitalHuman中异步触发
                         this.sendVoiceMessageToDigitalHuman(finalTranscript);
                     }
                 };
@@ -327,6 +672,16 @@
                 const data = await response.json();
 
                 if (data.success) {
+                    // 如果返回了message_id，触发ISE评测
+                    if (data.message_id && message.trim()) {
+                        // 异步触发ISE评测（不阻塞对话）
+                        this.iseClient.evaluateSpeechAsync(
+                            message,
+                            this.currentConversationId,
+                            data.message_id
+                        );
+                    }
+
                     await this.playDigitalHumanResponse(data.response, data.audio_url, data.audio_duration);
 
                     this.showToast('LiwaPal已回复', 'success');
@@ -735,6 +1090,8 @@
 
         async endCall() {
             try {
+                // 停止情感抓帧（优先停止请求）
+                try { this.stopEmotionCapture(); } catch (e) {}
                 if (this.recognition) {
                     this.recognition.stop();
                 }
@@ -817,6 +1174,82 @@
                 }
             }, durationSeconds * 1000 + 1000);
         }
+
+        // ========== 情感抓帧方法 ==========
+        startEmotionCapture(intervalSec = 2) {
+            if (this.emotionCaptureIntervalId) return;
+            this.emotionCaptureIntervalSec = intervalSec || 2;
+            this.emotionRequestInFlight = false;
+            // 立即触发一次，然后按间隔触发
+            setTimeout(() => { try { this.captureAndSendFrame(); } catch (e) {} }, 200);
+            this.emotionCaptureIntervalId = setInterval(() => {
+                try { this.captureAndSendFrame(); } catch (e) { console.warn('capture error', e); }
+            }, this.emotionCaptureIntervalSec * 1000);
+        }
+
+        stopEmotionCapture() {
+            if (this.emotionCaptureIntervalId) {
+                clearInterval(this.emotionCaptureIntervalId);
+                this.emotionCaptureIntervalId = null;
+            }
+            this.emotionRequestInFlight = false;
+        }
+
+        async captureAndSendFrame() {
+            try {
+                if (!this.localVideoElement) return;
+                if (this.emotionRequestInFlight) return;
+                const video = this.localVideoElement;
+                if (video.readyState < 2) return;
+
+                const vW = video.videoWidth || 320;
+                const vH = video.videoHeight || 240;
+                const target = 224;
+                const tw = target;
+                const th = Math.max(64, Math.round(target * vH / vW));
+
+                const canvas = document.createElement('canvas');
+                canvas.width = tw;
+                canvas.height = th;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(video, 0, 0, tw, th);
+
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+
+                this.emotionRequestInFlight = true;
+
+                const payload = {
+                    image: dataUrl,
+                    asr_data: null,
+                    content_eval: null,
+                    conversation_id: this.currentConversationId
+                };
+
+                const resp = await fetch('/chat/api/emotion/analyze/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCsrfToken()
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await resp.json();
+                if (data && data.success) {
+                    console.log('Emotion analyze result:', data);
+                    try { this.updateCallStatus(`情感: ${data.emotion_result.emotion} (${data.emotion_result.confidence})`); } catch (e) {}
+                } else {
+                    console.warn('情感分析失败:', data);
+                }
+
+            } catch (e) {
+                console.error('captureAndSendFrame 错误:', e);
+            } finally {
+                this.emotionRequestInFlight = false;
+            }
+        }
+
     }
 
     const digitalHumanCall = new DigitalHumanVideoCall();

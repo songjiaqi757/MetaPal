@@ -8,16 +8,27 @@ from django.utils import timezone
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 import json
+import logging
 from django.conf import settings
+import base64
+import io
+
+# 注意：cv2/numpy/PIL 等在情感服务内部延迟导入，避免在 Django 启动时出错
+
+logger = logging.getLogger(__name__)
 from .models import Conversation, Message, VoiceSettings
 from .services.voice_service import VoiceService
 from .services.digital_human import DigitalHumanService
 from .services.llm_service import create_chat_completion
 from .services.interaction_service import InteractionService
+from .services.ise_service import IseService
+from .services.decision_logic import decide_teaching_strategy
+from .services.emotion_service import get_emotion_service
 
 # 初始化服务
 voice_service = VoiceService()
 digital_human = DigitalHumanService()
+ise_service = IseService()
 
 
 def register(request):
@@ -219,8 +230,13 @@ def send_message(request):
             conversation=conversation, message_type="user", content=message_content
         )
 
-        # AI回复
-        ai_response = get_enhanced_ai_response(conversation, message_content)
+        # AI回复 - 集成决策引擎
+        ai_response = get_enhanced_ai_response(
+            conversation,
+            message_content,
+            asr_data=None,  # 暂时使用默认值，后续可从语音评测获取
+            user_emotion="neutral",  # 暂时使用默认值，后续可从情感识别获取
+        )
         assistant_message = Message.objects.create(
             conversation=conversation, message_type="assistant", content=ai_response
         )
@@ -312,14 +328,39 @@ def create_new_chat(request):
         return JsonResponse({"success": False, "error": str(e)})
 
 
-def get_enhanced_ai_response(conversation, user_message, max_history_rounds=12):
+def get_enhanced_ai_response(
+    conversation,
+    user_message,
+    max_history_rounds=12,
+    asr_data=None,
+    user_emotion="neutral",
+):
+    """
+    获取增强的AI回复，集成决策引擎
+
+    Args:
+        conversation: 会话对象
+        user_message: 用户消息
+        max_history_rounds: 最大历史轮数
+        asr_data: ASR评测数据 (可选)
+        user_emotion: 用户情感 (可选)
+
+    Returns:
+        str: AI回复内容
+    """
     try:
+        # 获取教学策略决策
+        decision = decide_teaching_strategy(
+            asr_data=asr_data or {},
+            user_emotion=user_emotion,
+            content_eval=None,  # 暂时不使用内容评估
+        )
+
+        # 使用决策引擎生成的system_instruction
         messages = [
             {
                 "role": "system",
-                "content": (
-                    """严格按照下面剧本，输出丽娃学伴冒号后的内容 学生：你好，我在上海虹桥机场，想去华东师范大学。 丽娃学伴：你好，欢迎你。你现在在虹桥机场对吗？ 学生：对的，我来自新加坡，中文不太好。 丽娃学伴：没关系，我会慢慢说。你去哪个学院？ 学生：我是国际交流学院的学生。 丽娃学伴：好的，在中山北路校区。 学生：我想坐地铁去，可以吗？ 丽娃学伴：可以，很方便。 学生：请问要坐哪条线？ 丽娃学伴：先坐2号线，到中山公园。 学生：然后呢？ 丽娃学伴：换3号线，到金沙江路，走几分钟就到。"""
-                ),
+                "content": decision.system_instruction,
             }
         ]
 
@@ -350,7 +391,19 @@ def get_enhanced_ai_response(conversation, user_message, max_history_rounds=12):
         )
 
         try:
-            return response.choices[0].message.content
+            ai_response = response.choices[0].message.content
+
+            # 根据决策引擎触发特效
+            if decision.effect_signal != "none":
+                try:
+                    effect_result = InteractionService.trigger_effect(
+                        decision.effect_signal
+                    )
+                    print(f"触发特效: {decision.effect_signal}, 结果: {effect_result}")
+                except Exception as e:
+                    print(f"特效触发失败: {e}")
+
+            return ai_response
         except Exception:
             try:
                 return response["choices"][0]["message"]["content"]
@@ -407,12 +460,13 @@ def digital_human_video_response(request):
         session_id = data.get("session_id", "")
         conversation_id = data.get("conversation_id", "")
 
+        user_message_obj = None
         if conversation_id:
             try:
                 conversation = Conversation.objects.get(
                     id=conversation_id, user=request.user
                 )
-                Message.objects.create(
+                user_message_obj = Message.objects.create(
                     conversation=conversation, message_type="user", content=user_message
                 )
             except Conversation.DoesNotExist:
@@ -450,6 +504,9 @@ def digital_human_video_response(request):
                 "digital_human": digital_response["stream_config"],
                 "digital_human_state": digital_response["digital_human_state"],
                 "conversation_id": conversation_id,
+                "message_id": (
+                    user_message_obj.id if user_message_obj else None
+                ),  # 返回用户消息ID用于ISE评测
             }
         )
     except Exception as e:
@@ -504,6 +561,100 @@ def get_digital_human_status(request):
         )
     except Exception as e:
         return JsonResponse({"success": False, "error": str(e)})
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@login_required
+def analyze_frame(request):
+    """
+    接收前端上传的单帧图片（base64），调用 EmotionService 进行分析，
+    再调用决策引擎 `decide_teaching_strategy` 返回决策结果。
+
+    请求体示例:
+    {
+        "image": "data:image/jpeg;base64,/9j/4AAQSk...",
+        "asr_data": { ... },       # 可选
+        "content_eval": { ... },   # 可选
+        "conversation_id": 123     # 可选，保存结果到会话
+    }
+    """
+    try:
+        data = json.loads(request.body)
+        image_b64 = data.get("image")
+        asr_data = data.get("asr_data", {}) or {}
+        content_eval = data.get("content_eval", None)
+        conversation_id = data.get("conversation_id", None)
+
+        if not image_b64:
+            return JsonResponse(
+                {"success": False, "error": "image不能为空"}, status=400
+            )
+
+        # 支持 data URL 前缀
+        if isinstance(image_b64, str) and image_b64.startswith("data:"):
+            image_b64 = image_b64.split(",", 1)[1]
+
+        img_bytes = base64.b64decode(image_b64)
+        # 延迟导入图像处理依赖，若环境缺少则返回清晰错误
+        try:
+            from PIL import Image
+            import cv2
+            import numpy as np
+        except Exception as e:
+            return JsonResponse(
+                {"success": False, "error": f"图像处理依赖缺失: {e}"}, status=500
+            )
+
+        pil = Image.open(io.BytesIO(img_bytes)).convert("RGB")
+        frame = cv2.cvtColor(np.array(pil), cv2.COLOR_RGB2BGR)
+
+        emotion_service = get_emotion_service()
+        result = emotion_service.analyze_frame(frame)
+
+        if not result:
+            return JsonResponse(
+                {"success": False, "error": "情感分析失败或跳帧"}, status=500
+            )
+
+        emotion = result.get("emotion", "neutral")
+
+        # 调用决策引擎
+        decision = decide_teaching_strategy(
+            asr_data=asr_data or {}, user_emotion=emotion, content_eval=content_eval
+        )
+
+        # 可选：将检测到的情感保存为系统消息以供查看
+        if conversation_id:
+            try:
+                conv = Conversation.objects.get(id=conversation_id, user=request.user)
+                Message.objects.create(
+                    conversation=conv,
+                    message_type="system",
+                    content=f"[Emotion] {emotion} (conf={result.get('confidence')})",
+                )
+            except Exception:
+                pass
+
+        response = {
+            "success": True,
+            "emotion_result": result,
+            "decision": {
+                "strategy": decision.strategy,
+                "ui_effect": decision.ui_effect,
+                "avatar_action": decision.avatar_action,
+                "system_instruction": decision.system_instruction,
+                "correction_level": decision.correction_level,
+                "effect_signal": decision.effect_signal,
+            },
+        }
+
+        return JsonResponse(response)
+
+    except json.JSONDecodeError:
+        return JsonResponse({"success": False, "error": "无效的JSON数据"}, status=400)
+    except Exception as e:
+        return JsonResponse({"success": False, "error": str(e)}, status=500)
 
 
 @csrf_exempt
@@ -653,33 +804,166 @@ def trigger_interaction_effect(request):
         count = data.get("count", 10)
 
         if not signal:
-            return JsonResponse({
-                "success": False,
-                "error": "必须提供signal参数"
-            })
+            return JsonResponse({"success": False, "error": "必须提供signal参数"})
 
         # 验证信号
         if not InteractionService.validate_signal(signal):
-            return JsonResponse({
-                "success": False,
-                "error": f"无效的信号类型: {signal}。支持的信号: flower, clap, check, none"
-            })
+            return JsonResponse(
+                {
+                    "success": False,
+                    "error": f"无效的信号类型: {signal}。支持的信号: flower, clap, check, none",
+                }
+            )
 
         # 触发特效
         result = InteractionService.trigger_effect(signal, count)
 
-        return JsonResponse({
-            "success": True,
-            "data": result
-        })
+        return JsonResponse({"success": True, "data": result})
 
     except json.JSONDecodeError:
-        return JsonResponse({
-            "success": False,
-            "error": "无效的JSON格式"
-        })
+        return JsonResponse({"success": False, "error": "无效的JSON格式"})
     except Exception as e:
-        return JsonResponse({
-            "success": False,
-            "error": f"特效触发失败: {str(e)}"
-        })
+        return JsonResponse({"success": False, "error": f"特效触发失败: {str(e)}"})
+
+
+# ========== 新增：讯飞ISE语音评测API ==========
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@login_required
+def get_ise_auth_token(request):
+    """
+    获取讯飞ISE认证token
+    前端使用此token连接讯飞ISE WebSocket进行语音评测
+    """
+    try:
+        data = json.loads(request.body)
+        text = data.get("text", "")  # 评测文本（可选）
+
+        auth_info = ise_service.generate_auth_token(text)
+
+        if not auth_info:
+            return JsonResponse({"success": False, "error": "ISE服务未配置或认证失败"})
+
+        return JsonResponse(
+            {
+                "success": True,
+                "app_id": auth_info["app_id"],
+                "ws_url": auth_info["ws_url"],
+                "auth_url": auth_info["auth_url"],
+                "params": auth_info["params"],
+            }
+        )
+    except json.JSONDecodeError:
+        return JsonResponse({"success": False, "error": "无效的JSON数据"})
+    except Exception as e:
+        logger.error(f"获取ISE认证token失败: {e}")
+        return JsonResponse({"success": False, "error": f"获取认证token失败: {str(e)}"})
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@login_required
+def save_ise_result(request):
+    """
+    保存ISE评测结果到数据库
+    前端在获得ISE评测结果后调用此接口保存
+    """
+    try:
+        data = json.loads(request.body)
+        conversation_id = data.get("conversation_id")
+        message_id = data.get("message_id")
+        ise_result_xml = data.get("ise_result_xml", "")  # XML格式的评测结果
+        audio_text = data.get("audio_text", "")  # 评测的文本内容
+
+        if not conversation_id or not message_id:
+            return JsonResponse(
+                {"success": False, "error": "conversation_id和message_id不能为空"}
+            )
+
+        # 解析ISE XML结果
+        parsed_result = None
+        if ise_result_xml:
+            parsed_result = ise_service.parse_ise_xml_result(ise_result_xml)
+
+        # 获取消息对象
+        try:
+            conversation = Conversation.objects.get(
+                id=conversation_id, user=request.user
+            )
+
+            # 如果提供了message_id，直接使用；否则通过文本匹配查找
+            if message_id:
+                message = Message.objects.get(id=message_id, conversation=conversation)
+            else:
+                # 通过文本匹配查找最近的消息
+                if audio_text:
+                    message = (
+                        Message.objects.filter(
+                            conversation=conversation,
+                            message_type="user",
+                            content=audio_text,
+                        )
+                        .order_by("-timestamp")
+                        .first()
+                    )
+
+                    if not message:
+                        return JsonResponse(
+                            {"success": False, "error": "未找到匹配的消息"}
+                        )
+                else:
+                    return JsonResponse(
+                        {
+                            "success": False,
+                            "error": "message_id和audio_text不能同时为空",
+                        }
+                    )
+        except (Conversation.DoesNotExist, Message.DoesNotExist):
+            return JsonResponse({"success": False, "error": "对话或消息不存在"})
+
+        # 更新消息的ISE评测结果
+        if parsed_result:
+            message.ise_total_score = parsed_result.get("total_score")
+            message.ise_accuracy_score = parsed_result.get("accuracy_score")
+            message.ise_fluency_score = parsed_result.get("fluency_score")
+            message.ise_integrity_score = parsed_result.get("integrity_score")
+            message.ise_emotion_score = parsed_result.get("emotion_score")
+            message.ise_phone_score = parsed_result.get("phone_score")
+            message.ise_tone_score = parsed_result.get("tone_score")
+            message.ise_audio_duration = parsed_result.get("time_len")
+            message.ise_is_rejected = parsed_result.get("is_rejected", False)
+            message.ise_result_xml = parsed_result.get("raw_xml", ise_result_xml)
+            message.save()
+
+            return JsonResponse(
+                {
+                    "success": True,
+                    "message": "ISE评测结果已保存",
+                    "scores": {
+                        "total_score": parsed_result.get("total_score"),
+                        "accuracy_score": parsed_result.get("accuracy_score"),
+                        "fluency_score": parsed_result.get("fluency_score"),
+                        "integrity_score": parsed_result.get("integrity_score"),
+                    },
+                }
+            )
+        else:
+            # 即使解析失败，也保存原始XML
+            message.ise_result_xml = ise_result_xml
+            message.save()
+
+            return JsonResponse(
+                {
+                    "success": True,
+                    "message": "ISE评测结果已保存（原始XML）",
+                    "warning": "XML解析失败，仅保存原始数据",
+                }
+            )
+
+    except json.JSONDecodeError:
+        return JsonResponse({"success": False, "error": "无效的JSON数据"})
+    except Exception as e:
+        logger.error(f"保存ISE评测结果失败: {e}")
+        return JsonResponse({"success": False, "error": f"保存失败: {str(e)}"})

@@ -32,6 +32,12 @@ urlpatterns = [
         views.generate_subtitles_api,
         name="generate_subtitles",
     ),
+    # 情感识别单帧分析 API
+    path(
+        "api/emotion/analyze/",
+        views.analyze_frame,
+        name="analyze_frame",
+    ),
     # 数字人视频通话路由
     path(
         "digital_human/start_video_call/",
@@ -58,5 +64,16 @@ urlpatterns = [
         "api/trigger_effect/",
         views.trigger_interaction_effect,
         name="trigger_interaction_effect",
+    ),
+    # ========== 新增：讯飞ISE语音评测API ==========
+    path(
+        "api/ise-auth-token/",
+        views.get_ise_auth_token,
+        name="get_ise_auth_token",
+    ),
+    path(
+        "api/save-ise-result/",
+        views.save_ise_result,
+        name="save_ise_result",
     ),
 ]
