@@ -12,6 +12,7 @@ import logging
 from django.conf import settings
 import base64
 import io
+
 # 注意：cv2/numpy/PIL 等在情感服务内部延迟导入，避免在 Django 启动时出错
 
 logger = logging.getLogger(__name__)
@@ -601,7 +602,9 @@ def analyze_frame(request):
             import cv2
             import numpy as np
         except Exception as e:
-            return JsonResponse({"success": False, "error": f"图像处理依赖缺失: {e}"}, status=500)
+            return JsonResponse(
+                {"success": False, "error": f"图像处理依赖缺失: {e}"}, status=500
+            )
 
         pil = Image.open(io.BytesIO(img_bytes)).convert("RGB")
         frame = cv2.cvtColor(np.array(pil), cv2.COLOR_RGB2BGR)

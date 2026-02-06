@@ -3,6 +3,7 @@ emotion_service.py
 延迟导入重量级依赖（torch / transformers / cv2 / PIL / numpy），
 以避免 Django 在启动时因缺少这些库而崩溃。
 """
+
 from collections import deque
 
 
@@ -24,6 +25,7 @@ class EmotionService:
             import cv2
             import numpy as np
             import torch
+
             # 关键修改：直接导入 ViTImageProcessor，不再使用 AutoImageProcessor
             from transformers import ViTImageProcessor, AutoModelForImageClassification
             from PIL import Image
@@ -134,7 +136,11 @@ class EmotionService:
         # 1. 人脸检测
         try:
             gray = self.cv2.cvtColor(frame, self.cv2.COLOR_BGR2GRAY)
-            faces = self.face_detector.detectMultiScale(gray, 1.1, 4) if self.face_detector else []
+            faces = (
+                self.face_detector.detectMultiScale(gray, 1.1, 4)
+                if self.face_detector
+                else []
+            )
         except Exception:
             faces = []
 
