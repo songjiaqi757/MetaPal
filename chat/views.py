@@ -12,9 +12,7 @@ import logging
 from django.conf import settings
 import base64
 import io
-import cv2
-import numpy as np
-from PIL import Image
+# 注意：cv2/numpy/PIL 等在情感服务内部延迟导入，避免在 Django 启动时出错
 
 logger = logging.getLogger(__name__)
 from .models import Conversation, Message, VoiceSettings
@@ -588,13 +586,23 @@ def analyze_frame(request):
         conversation_id = data.get("conversation_id", None)
 
         if not image_b64:
-            return JsonResponse({"success": False, "error": "image不能为空"}, status=400)
+            return JsonResponse(
+                {"success": False, "error": "image不能为空"}, status=400
+            )
 
         # 支持 data URL 前缀
         if isinstance(image_b64, str) and image_b64.startswith("data:"):
             image_b64 = image_b64.split(",", 1)[1]
 
         img_bytes = base64.b64decode(image_b64)
+        # 延迟导入图像处理依赖，若环境缺少则返回清晰错误
+        try:
+            from PIL import Image
+            import cv2
+            import numpy as np
+        except Exception as e:
+            return JsonResponse({"success": False, "error": f"图像处理依赖缺失: {e}"}, status=500)
+
         pil = Image.open(io.BytesIO(img_bytes)).convert("RGB")
         frame = cv2.cvtColor(np.array(pil), cv2.COLOR_RGB2BGR)
 
@@ -602,12 +610,16 @@ def analyze_frame(request):
         result = emotion_service.analyze_frame(frame)
 
         if not result:
-            return JsonResponse({"success": False, "error": "情感分析失败或跳帧"}, status=500)
+            return JsonResponse(
+                {"success": False, "error": "情感分析失败或跳帧"}, status=500
+            )
 
         emotion = result.get("emotion", "neutral")
 
         # 调用决策引擎
-        decision = decide_teaching_strategy(asr_data=asr_data or {}, user_emotion=emotion, content_eval=content_eval)
+        decision = decide_teaching_strategy(
+            asr_data=asr_data or {}, user_emotion=emotion, content_eval=content_eval
+        )
 
         # 可选：将检测到的情感保存为系统消息以供查看
         if conversation_id:
