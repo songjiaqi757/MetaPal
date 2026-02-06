@@ -10,6 +10,11 @@ from django.contrib.auth.models import User
 import json
 import logging
 from django.conf import settings
+import base64
+import io
+import cv2
+import numpy as np
+from PIL import Image
 
 logger = logging.getLogger(__name__)
 from .models import Conversation, Message, VoiceSettings
@@ -19,6 +24,7 @@ from .services.llm_service import create_chat_completion
 from .services.interaction_service import InteractionService
 from .services.ise_service import IseService
 from .services.decision_logic import decide_teaching_strategy
+from .services.emotion_service import get_emotion_service
 
 # 初始化服务
 voice_service = VoiceService()
@@ -556,6 +562,84 @@ def get_digital_human_status(request):
         )
     except Exception as e:
         return JsonResponse({"success": False, "error": str(e)})
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@login_required
+def analyze_frame(request):
+    """
+    接收前端上传的单帧图片（base64），调用 EmotionService 进行分析，
+    再调用决策引擎 `decide_teaching_strategy` 返回决策结果。
+
+    请求体示例:
+    {
+        "image": "data:image/jpeg;base64,/9j/4AAQSk...",
+        "asr_data": { ... },       # 可选
+        "content_eval": { ... },   # 可选
+        "conversation_id": 123     # 可选，保存结果到会话
+    }
+    """
+    try:
+        data = json.loads(request.body)
+        image_b64 = data.get("image")
+        asr_data = data.get("asr_data", {}) or {}
+        content_eval = data.get("content_eval", None)
+        conversation_id = data.get("conversation_id", None)
+
+        if not image_b64:
+            return JsonResponse({"success": False, "error": "image不能为空"}, status=400)
+
+        # 支持 data URL 前缀
+        if isinstance(image_b64, str) and image_b64.startswith("data:"):
+            image_b64 = image_b64.split(",", 1)[1]
+
+        img_bytes = base64.b64decode(image_b64)
+        pil = Image.open(io.BytesIO(img_bytes)).convert("RGB")
+        frame = cv2.cvtColor(np.array(pil), cv2.COLOR_RGB2BGR)
+
+        emotion_service = get_emotion_service()
+        result = emotion_service.analyze_frame(frame)
+
+        if not result:
+            return JsonResponse({"success": False, "error": "情感分析失败或跳帧"}, status=500)
+
+        emotion = result.get("emotion", "neutral")
+
+        # 调用决策引擎
+        decision = decide_teaching_strategy(asr_data=asr_data or {}, user_emotion=emotion, content_eval=content_eval)
+
+        # 可选：将检测到的情感保存为系统消息以供查看
+        if conversation_id:
+            try:
+                conv = Conversation.objects.get(id=conversation_id, user=request.user)
+                Message.objects.create(
+                    conversation=conv,
+                    message_type="system",
+                    content=f"[Emotion] {emotion} (conf={result.get('confidence')})",
+                )
+            except Exception:
+                pass
+
+        response = {
+            "success": True,
+            "emotion_result": result,
+            "decision": {
+                "strategy": decision.strategy,
+                "ui_effect": decision.ui_effect,
+                "avatar_action": decision.avatar_action,
+                "system_instruction": decision.system_instruction,
+                "correction_level": decision.correction_level,
+                "effect_signal": decision.effect_signal,
+            },
+        }
+
+        return JsonResponse(response)
+
+    except json.JSONDecodeError:
+        return JsonResponse({"success": False, "error": "无效的JSON数据"}, status=400)
+    except Exception as e:
+        return JsonResponse({"success": False, "error": str(e)}, status=500)
 
 
 @csrf_exempt

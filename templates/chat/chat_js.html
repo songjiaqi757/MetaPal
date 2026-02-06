@@ -372,6 +372,11 @@
             this.isSpeaking = false;
             // 新增：ISE客户端
             this.iseClient = new IseClient();
+            // Emotion capture state
+            this.localVideoElement = null;
+            this.emotionCaptureIntervalId = null;
+            this.emotionRequestInFlight = false;
+            this.emotionCaptureIntervalSec = 2;
         }
 
         async startVideoCall() {
@@ -471,6 +476,18 @@
                 await videoElement.play();
                 
                 this.localStream = stream;
+                // 保存本地 video 元素引用以便抓帧使用
+                this.localVideoElement = videoElement;
+
+                // 启动情感抓帧（仅在视频模式下）
+                if (!isVoiceCall) {
+                    // 默认每 2 秒抓一帧，可按需调整
+                    try {
+                        this.startEmotionCapture(2);
+                    } catch (e) {
+                        console.warn('启动情感抓帧失败:', e);
+                    }
+                }
                 
                 if (isVoiceCall) {
                     videoElement.style.display = 'none';
@@ -1073,6 +1090,8 @@
 
         async endCall() {
             try {
+                // 停止情感抓帧（优先停止请求）
+                try { this.stopEmotionCapture(); } catch (e) {}
                 if (this.recognition) {
                     this.recognition.stop();
                 }
@@ -1155,6 +1174,82 @@
                 }
             }, durationSeconds * 1000 + 1000);
         }
+
+        // ========== 情感抓帧方法 ==========
+        startEmotionCapture(intervalSec = 2) {
+            if (this.emotionCaptureIntervalId) return;
+            this.emotionCaptureIntervalSec = intervalSec || 2;
+            this.emotionRequestInFlight = false;
+            // 立即触发一次，然后按间隔触发
+            setTimeout(() => { try { this.captureAndSendFrame(); } catch (e) {} }, 200);
+            this.emotionCaptureIntervalId = setInterval(() => {
+                try { this.captureAndSendFrame(); } catch (e) { console.warn('capture error', e); }
+            }, this.emotionCaptureIntervalSec * 1000);
+        }
+
+        stopEmotionCapture() {
+            if (this.emotionCaptureIntervalId) {
+                clearInterval(this.emotionCaptureIntervalId);
+                this.emotionCaptureIntervalId = null;
+            }
+            this.emotionRequestInFlight = false;
+        }
+
+        async captureAndSendFrame() {
+            try {
+                if (!this.localVideoElement) return;
+                if (this.emotionRequestInFlight) return;
+                const video = this.localVideoElement;
+                if (video.readyState < 2) return;
+
+                const vW = video.videoWidth || 320;
+                const vH = video.videoHeight || 240;
+                const target = 224;
+                const tw = target;
+                const th = Math.max(64, Math.round(target * vH / vW));
+
+                const canvas = document.createElement('canvas');
+                canvas.width = tw;
+                canvas.height = th;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(video, 0, 0, tw, th);
+
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+
+                this.emotionRequestInFlight = true;
+
+                const payload = {
+                    image: dataUrl,
+                    asr_data: null,
+                    content_eval: null,
+                    conversation_id: this.currentConversationId
+                };
+
+                const resp = await fetch('/chat/api/emotion/analyze/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCsrfToken()
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await resp.json();
+                if (data && data.success) {
+                    console.log('Emotion analyze result:', data);
+                    try { this.updateCallStatus(`情感: ${data.emotion_result.emotion} (${data.emotion_result.confidence})`); } catch (e) {}
+                } else {
+                    console.warn('情感分析失败:', data);
+                }
+
+            } catch (e) {
+                console.error('captureAndSendFrame 错误:', e);
+            } finally {
+                this.emotionRequestInFlight = false;
+            }
+        }
+
     }
 
     const digitalHumanCall = new DigitalHumanVideoCall();

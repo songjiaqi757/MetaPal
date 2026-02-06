@@ -32,6 +32,12 @@ urlpatterns = [
         views.generate_subtitles_api,
         name="generate_subtitles",
     ),
+    # 情感识别单帧分析 API
+    path(
+        "api/emotion/analyze/",
+        views.analyze_frame,
+        name="analyze_frame",
+    ),
     # 数字人视频通话路由
     path(
         "digital_human/start_video_call/",

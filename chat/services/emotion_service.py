@@ -155,3 +155,17 @@ class EmotionService:
         except Exception as e:
             print(f"推理错误: {e}")
             return None
+
+
+# 单例访问器，避免在每次请求时重复加载模型
+_emotion_service_instance = None
+
+def get_emotion_service(**kwargs):
+    """
+    返回单例 `EmotionService` 实例。
+    可传入 EmotionService 的构造参数（首次创建时生效）。
+    """
+    global _emotion_service_instance
+    if _emotion_service_instance is None:
+        _emotion_service_instance = EmotionService(**kwargs)
+    return _emotion_service_instance
