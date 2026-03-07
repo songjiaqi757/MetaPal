@@ -1286,6 +1286,12 @@
             }
         }
 
+        // 停止表情识别抓帧
+        if (digitalHumanCall.stopEmotionCapture) {
+            digitalHumanCall.stopEmotionCapture();
+            console.log('🛑 已停止表情识别');
+        }
+
     digitalHumanCall.startVideoCall();
     }
 
