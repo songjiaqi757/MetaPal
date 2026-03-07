@@ -610,7 +610,7 @@ def analyze_frame(request):
         frame = cv2.cvtColor(np.array(pil), cv2.COLOR_RGB2BGR)
 
         emotion_service = get_emotion_service()
-        result = emotion_service.analyze_frame(frame)
+        result = emotion_service.analyze_emotion(frame)
 
         if not result:
             return JsonResponse(
@@ -624,8 +624,10 @@ def analyze_frame(request):
             asr_data=asr_data or {}, user_emotion=emotion, content_eval=content_eval
         )
 
-        # 可选：将检测到的情感保存为系统消息以供查看
-        if conversation_id:
+        # 原本会将检测到的情感写入对话历史作为系统消息，
+        # 但这会污染真正的交流记录。默认不保存。
+        # 如需调试，可在 settings 中开启 `SAVE_EMOTION_LOGS`。
+        if conversation_id and getattr(settings, "SAVE_EMOTION_LOGS", False):
             try:
                 conv = Conversation.objects.get(id=conversation_id, user=request.user)
                 Message.objects.create(

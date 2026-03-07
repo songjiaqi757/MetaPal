@@ -153,7 +153,9 @@ torch==2.9.0
 torch-complex==0.4.4
 torchaudio==2.9.0
 tqdm==4.67.1
-transformers==4.52.1
+# ViTImageProcessor 在较新版本中可用；旧版本 (<4.27) 会导致导入失败
+# 2026-03-07: 更新为 >=4.30 以支持 HardlyHumans/Facial-expression-detection
+transformers>=4.30.0,<6.0.0
 typeguard==4.4.4
 typing_extensions==4.15.0
 typing-inspection==0.4.2

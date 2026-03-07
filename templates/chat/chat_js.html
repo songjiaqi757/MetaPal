@@ -1238,7 +1238,8 @@
                 const data = await resp.json();
                 if (data && data.success) {
                     console.log('Emotion analyze result:', data);
-                    try { this.updateCallStatus(`情感: ${data.emotion_result.emotion} (${data.emotion_result.confidence})`); } catch (e) {}
+                    // 移除情感状态显示，避免干扰用户界面
+                    // try { this.updateCallStatus(`情感: ${data.emotion_result.emotion} (${data.emotion_result.confidence})`); } catch (e) {}
                 } else {
                     console.warn('情感分析失败:', data);
                 }
@@ -1284,6 +1285,12 @@
                 localVideo.srcObject = null;
                 localVideo.style.display = 'none';
             }
+        }
+
+        // 停止表情识别抓帧
+        if (digitalHumanCall.stopEmotionCapture) {
+            digitalHumanCall.stopEmotionCapture();
+            console.log('🛑 已停止表情识别');
         }
 
     digitalHumanCall.startVideoCall();
