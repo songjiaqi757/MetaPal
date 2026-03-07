@@ -610,7 +610,7 @@ def analyze_frame(request):
         frame = cv2.cvtColor(np.array(pil), cv2.COLOR_RGB2BGR)
 
         emotion_service = get_emotion_service()
-        result = emotion_service.analyze_frame(frame)
+        result = emotion_service.analyze_emotion(frame)
 
         if not result:
             return JsonResponse(
