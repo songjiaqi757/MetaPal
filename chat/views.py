@@ -231,7 +231,7 @@ def send_message(request):
         )
 
         # AI回复 - 集成决策引擎
-        ai_response = get_enhanced_ai_response(
+        ai_response, decision = get_enhanced_ai_response(
             conversation,
             message_content,
             asr_data=None,  # 暂时使用默认值，后续可从语音评测获取
@@ -248,6 +248,15 @@ def send_message(request):
             "assistant_message": ai_response,
             "message_id": assistant_message.id,
             "audio_pending": use_voice,
+            # expose decision so frontend can act on effect_signal/strategy
+            "decision": {
+                "strategy": decision.strategy,
+                "ui_effect": decision.ui_effect,
+                "avatar_action": decision.avatar_action,
+                "system_instruction": decision.system_instruction,
+                "correction_level": decision.correction_level,
+                "effect_signal": decision.effect_signal,
+            },
         }
 
         if use_voice:
@@ -346,7 +355,7 @@ def get_enhanced_ai_response(
         user_emotion: 用户情感 (可选)
 
     Returns:
-        str: AI回复内容
+        tuple: (ai_response_str, InteractionDecision)
     """
     try:
         # 获取教学策略决策
@@ -393,7 +402,7 @@ def get_enhanced_ai_response(
         try:
             ai_response = response.choices[0].message.content
 
-            # 根据决策引擎触发特效
+            # 后端仍可选地触发一次特效（用于日志/服务器端演示）
             if decision.effect_signal != "none":
                 try:
                     effect_result = InteractionService.trigger_effect(
@@ -403,12 +412,12 @@ def get_enhanced_ai_response(
                 except Exception as e:
                     print(f"特效触发失败: {e}")
 
-            return ai_response
+            return ai_response, decision
         except Exception:
             try:
-                return response["choices"][0]["message"]["content"]
+                return response["choices"][0]["message"]["content"], decision
             except Exception:
-                return str(response)
+                return str(response), decision
 
     except Exception as e:
         print("LLM 调用失败:", e)
@@ -472,7 +481,7 @@ def digital_human_video_response(request):
             except Conversation.DoesNotExist:
                 pass
 
-        ai_response = get_enhanced_ai_response(conversation, user_message)
+        ai_response, decision = get_enhanced_ai_response(conversation, user_message)
         audio_url, audio_duration = voice_service.text_to_speech(
             ai_response, request.user
         )
@@ -507,6 +516,14 @@ def digital_human_video_response(request):
                 "message_id": (
                     user_message_obj.id if user_message_obj else None
                 ),  # 返回用户消息ID用于ISE评测
+                "decision": {
+                    "strategy": decision.strategy,
+                    "ui_effect": decision.ui_effect,
+                    "avatar_action": decision.avatar_action,
+                    "system_instruction": decision.system_instruction,
+                    "correction_level": decision.correction_level,
+                    "effect_signal": decision.effect_signal,
+                },
             }
         )
     except Exception as e:
