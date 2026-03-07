@@ -28,7 +28,7 @@ class EmotionService:
 
             # 加载 Haar cascades 分类器
             self.face_cascade = self.cv2.CascadeClassifier(
-                self.cv2.data.haarcascades + 'haarcascade_frontalface_default.xml'
+                self.cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
             )
 
             print("✅ OpenCV 表情识别服务加载完成")
@@ -91,6 +91,7 @@ class EmotionService:
         if len(self.emotion_history) > 0:
             # 简单多数投票
             from collections import Counter
+
             smoothed_emotion = Counter(self.emotion_history).most_common(1)[0][0]
         else:
             smoothed_emotion = emotion
@@ -98,10 +99,7 @@ class EmotionService:
         # 模拟置信度
         confidence = 0.5 + self.np.random.random() * 0.3  # 随机0.5-0.8
 
-        return {
-            "emotion": smoothed_emotion,
-            "confidence": round(confidence, 2)
-        }
+        return {"emotion": smoothed_emotion, "confidence": round(confidence, 2)}
 
 
 # ==========================
