@@ -1535,6 +1535,7 @@
                 });
                 
                 const data = await response.json();
+                console.log('📦 收到后端响应:', data);
                 
                 this.hideThinkingState();
                 
@@ -1545,6 +1546,8 @@
                     if (data.decision && data.decision.effect_signal) {
                         window.lastEffectSignal = data.decision.effect_signal;
                         console.log('📩 收到后端决策信号:', window.lastEffectSignal);
+                    } else {
+                        console.log('⚠️ 未收到决策信号或信号为空');
                     }
                     
                     const messageElement = this.addMessage(data.assistant_message, 'assistant', false);
@@ -1850,6 +1853,7 @@
     let chatInterface;
     document.addEventListener('DOMContentLoaded', () => {
         chatInterface = new ChatInterface();
+        window.chatInterface = chatInterface;  // 暴露到全局
         
         // ========== 新增：初始化双语字幕管理器 ==========
         try {
@@ -1858,6 +1862,10 @@
         } catch (error) {
             console.error('❌ 字幕管理器初始化失败:', error);
         }
+        
+        // 初始化鼓励特效管理器
+        initEncouragementEffects();
+        initEffectTestButtons();
     });
 
     class Live2DManager {
@@ -2325,7 +2333,10 @@
         // 显示特效，可选传入 signal 以指定类型
         showEffect(signal = null) {
             const container = this.ensureContainer();
-            if (!container) return;
+            if (!container) {
+                console.error('❌ 特效容器不存在');
+                return;
+            }
             
             // 检查当前特效数量是否超过上限
             const currentEffects = container.querySelectorAll('.encouragement-effect');
@@ -2335,6 +2346,7 @@
             }
             
             const effect = signal ? this.getEffectBySignal(signal) : this.getRandomEffect();
+            console.log('🎨 准备显示特效:', effect);
             
             // 创建特效元素
             const effectEl = document.createElement('div');
@@ -2430,9 +2442,15 @@
     // 监听数字人开始说话的事件（现在根据后端决策信号触发特效）
     document.addEventListener('digitalHumanSpeaking', function(event) {
         const { text, audioDuration } = event.detail || {};
-        if (!window.encouragementManager) return;
+        console.log('🎤 数字人开始说话事件触发，特效管理器状态:', !!window.encouragementManager);
+        
+        if (!window.encouragementManager) {
+            console.error('❌ 特效管理器未初始化');
+            return;
+        }
         
         const signal = window.lastEffectSignal || 'none';
+        console.log('🎯 当前特效信号:', signal);
         window.lastEffectSignal = null; // 清除，用于下一轮
         
         if (signal && signal !== 'none') {
@@ -2480,6 +2498,8 @@
         window.encouragementManager.showMultipleEffects(count, signal);
     }
     
+    // 确保在DOM加载后初始化
+    function initEncouragementEffects() {
         try {
             window.encouragementManager = new EncouragementEffectManager();
             console.log('✅ 鼓励特效管理器已全局初始化');
@@ -2489,27 +2509,6 @@
             setTimeout(initEncouragementEffects, 3000);
         }
     }
-
-    // 合并到现有的DOMContentLoaded事件
-    const originalDOMContentLoaded = window.addEventListener('DOMContentLoaded', function(e) {
-        // 调用原有的初始化
-        if (typeof chatInterface === 'undefined') {
-            window.chatInterface = new ChatInterface();
-        }
-        
-        // 初始化双语字幕管理器
-        if (typeof SubtitleManager !== 'undefined' && !window.subtitleManager) {
-            try {
-                window.subtitleManager = new SubtitleManager();
-                console.log('✅ 双语字幕管理器已全局初始化');
-            } catch (error) {
-                console.error('❌ 字幕管理器初始化失败:', error);
-            }
-        }
-        
-        // 初始化鼓励特效管理器
-        initEncouragementEffects();
-    });
 
     // 如果想让用户也可以通过按钮手动触发特效（用于测试）
     function testEncouragementEffects() {
@@ -2563,20 +2562,6 @@
         });
         
         console.log('✅ 特效测试按钮已初始化');
-    }
-
-    // 立即尝试初始化（如果DOM已加载）
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function() {
-            initEncouragementEffects();
-            initEffectTestButtons();
-        });
-    } else {
-        // DOM已加载，直接初始化
-        setTimeout(function() {
-            initEncouragementEffects();
-            initEffectTestButtons();
-        }, 1000);
     }
 
     console.log('🎉 鼓励特效模块已加载完毕');

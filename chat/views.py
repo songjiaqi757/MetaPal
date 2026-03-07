@@ -237,6 +237,7 @@ def send_message(request):
             asr_data=None,  # 暂时使用默认值，后续可从语音评测获取
             user_emotion="neutral",  # 暂时使用默认值，后续可从情感识别获取
         )
+        print(f"🎯 决策结果: strategy={decision.strategy}, effect_signal={decision.effect_signal}")
         assistant_message = Message.objects.create(
             conversation=conversation, message_type="assistant", content=ai_response
         )
