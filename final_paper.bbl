@@ -1,0 +1,62 @@
+\begin{thebibliography}{10}
+
+\bibitem{ref10}
+R.~S. Baker and P.~S. Inventado.
+\newblock Educational data mining and learning analytics.
+\newblock In {\em Learning Analytics}, pages 61--75, 2014.
+
+\bibitem{ref3}
+L.~Chen et~al.
+\newblock Real-time emotion-aware intelligent tutoring system.
+\newblock In {\em Proceedings of EDM 2023}, pages 234--241, 2023.
+
+\bibitem{ref9}
+J.~Devlin et~al.
+\newblock Bert: Pre-training of deep bidirectional transformers for language
+  understanding.
+\newblock In {\em NAACL}, pages 4171--4186, 2019.
+
+\bibitem{ref2}
+S.~D'Mello and A.~Graesser.
+\newblock Dynamics of affective states during complex learning.
+\newblock {\em Learning and Instruction}, 22(2):145--157, 2012.
+
+\bibitem{ref7}
+A.~Dosovitskiy et~al.
+\newblock An image is worth 16x16 words: Transformers for image recognition at
+  scale.
+\newblock In {\em ICLR 2021}, 2021.
+
+\bibitem{ref8}
+F.~Eyben et~al.
+\newblock Opensmile: The munich versatile and fast open-source audio feature
+  extractor.
+\newblock In {\em ACM Multimedia}, pages 1459--1462, 2010.
+
+\bibitem{ref6}
+G.~Hofstede.
+\newblock Dimensionalizing cultures: The hofstede model in context.
+\newblock {\em Online Readings in Psychology and Culture}, 2(1):8, 2011.
+
+\bibitem{ref11}
+A.~Kumar et~al.
+\newblock Cultural factors in learning analytics: A preliminary study.
+\newblock In {\em Proceedings of EDM 2024}, pages 178--185, 2024.
+
+\bibitem{ref1}
+M.~of~Education.
+\newblock {\em China Study Abroad Development Report}, 2023.
+\newblock In Chinese.
+
+\bibitem{ref5}
+R.~Pekrun.
+\newblock The control-value theory of achievement emotions.
+\newblock {\em Educational Psychology Review}, 18(4):315--341, 2006.
+
+\bibitem{ref4}
+Y.~Wang et~al.
+\newblock Multimodal classroom analytics: A framework for real-time teacher
+  support.
+\newblock In {\em Proceedings of LAK 2024}, pages 112--121, 2024.
+
+\end{thebibliography}
