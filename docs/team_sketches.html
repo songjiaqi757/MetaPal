@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LiwaPal团队研究草图</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .sketch-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .sketch-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .sketch-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .sketch-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .sketch-header h2 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .sketch-header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .sketch-content {
+            padding: 20px;
+        }
+
+        .diagram {
+            width: 100%;
+            height: 300px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .diagram svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .description {
+            font-size: 0.95rem;
+            color: #666;
+        }
+
+        .description h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .description ul {
+            padding-left: 20px;
+            margin-top: 10px;
+        }
+
+        .description li {
+            margin-bottom: 5px;
+        }
+
+        .highlight {
+            color: #667eea;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>LiwaPal 智能学习伙伴</h1>
+        <p>团队研究草图</p>
+    </header>
+
+    <div class="container">
+        <div class="sketch-container">
+            <!-- 吴子卓 - 语言能力评估与多轮对话大模型决策 -->
+            <div class="sketch-card">
+                <div class="sketch-header">
+                    <h2>吴子卓</h2>
+                    <p>语言能力评估与多轮对话大模型决策</p>
+                </div>
+                <div class="sketch-content">
+                    <div class="diagram">
+                        <svg viewBox="0 0 500 300">
+                            <!-- 输入层 -->
+                            <rect x="20" y="20" width="120" height="60" rx="10" fill="#667eea" opacity="0.8"/>
+                            <text x="80" y="55" text-anchor="middle" fill="white" font-size="14">用户输入</text>
+
+                            <!-- ASR评测 -->
+                            <rect x="20" y="120" width="120" height="60" rx="10" fill="#764ba2" opacity="0.8"/>
+                            <text x="80" y="155" text-anchor="middle" fill="white" font-size="14">ASR评测</text>
+
+                            <!-- LLM决策 -->
+                            <rect x="190" y="70" width="120" height="60" rx="10" fill="#f093fb" opacity="0.8"/>
+                            <text x="250" y="105" text-anchor="middle" fill="white" font-size="14">LLM决策</text>
+
+                            <!-- 策略生成 -->
+                            <rect x="360" y="20" width="120" height="60" rx="10" fill="#4facfe" opacity="0.8"/>
+                            <text x="420" y="55" text-anchor="middle" fill="white" font-size="14">策略生成</text>
+
+                            <!-- 反馈循环 -->
+                            <rect x="360" y="120" width="120" height="60" rx="10" fill="#43e97b" opacity="0.8"/>
+                            <text x="420" y="155" text-anchor="middle" fill="white" font-size="14">反馈循环</text>
+
+                            <!-- 连接线 -->
+                            <path d="M140 50 L190 90" stroke="#333" stroke-width="2" fill="none"/>
+                            <path d="M140 150 L190 110" stroke="#333" stroke-width="2" fill="none"/>
+                            <path d="M310 100 L360 50" stroke="#333" stroke-width="2" fill="none"/>
+                            <path d="M310 100 L360 150" stroke="#333" stroke-width="2" fill="none"/>
+
+                            <!-- 多轮对话 -->
+                            <rect x="190" y="200" width="120" height="60" rx="10" fill="#fa709a" opacity="0.8"/>
+                            <text x="250" y="235" text-anchor="middle" fill="white" font-size="14">多轮对话</text>
+
+                            <path d="M250 130 L250 200" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+                        </svg>
+                    </div>
+                    <div class="description">
+                        <h3>核心功能</h3>
+                        <ul>
+                            <li><span class="highlight">语言能力评估</span>：基于ASR评测数据的发音评分系统</li>
+                            <li><span class="highlight">多轮对话决策</span>：LLM驱动的动态教学策略调整</li>
+                            <li><span class="highlight">反馈循环</span>：持续优化学习路径</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 陈婧 - 表情识别情绪状态与情感因素 -->
+            <div class="sketch-card">
+                <div class="sketch-header">
+                    <h2>陈婧</h2>
+                    <p>表情识别情绪状态与情感因素</p>
+                </div>
+                <div class="sketch-content">
+                    <div class="diagram">
+                        <svg viewBox="0 0 500 300">
+                            <!-- 视频输入 -->
+                            <rect x="20" y="20" width="120" height="60" rx="10" fill="#667eea" opacity="0.8"/>
+                            <text x="80" y="55" text-anchor="middle" fill="white" font-size="14">视频输入</text>
+
+                            <!-- 面部检测 -->
+                            <rect x="20" y="120" width="120" height="60" rx="10" fill="#764ba2" opacity="0.8"/>
+                            <text x="80" y="155" text-anchor="middle" fill="white" font-size="14">面部检测</text>
+
+                            <!-- 情感识别 -->
+                            <rect x="190" y="70" width="120" height="60" rx="10" fill="#f093fb" opacity="0.8"/>
+                            <text x="250" y="105" text-anchor="middle" fill="white" font-size="14">情感识别</text>
+
+                            <!-- 情感分析 -->
+                            <rect x="360" y="20" width="120" height="60" rx="10" fill="#4facfe" opacity="0.8"/>
+                            <text x="420" y="55" text-anchor="middle" fill="white" font-size="14">情感分析</text>
+
+                            <!-- 情感反馈 -->
+                            <rect x="360" y="120" width="120" height="60" rx="10" fill="#43e97b" opacity="0.8"/>
+                            <text x="420" y="155" text-anchor="middle" fill="white" font-size="14">情感反馈</text>
+
+                            <!-- 连接线 -->
+                            <path d="M80 80 L80 120" stroke="#333" stroke-width="2" fill="none"/>
+                            <path d="M140 150 L190 100" stroke="#333" stroke-width="2" fill="none"/>
+                            <path d="M310 100 L360 50" stroke="#333" stroke-width="2" fill="none"/>
+                            <path d="M310 100 L360 150" stroke="#333" stroke-width="2" fill="none"/>
+
+                            <!-- 情感状态 -->
+                            <rect x="190" y="200" width="120" height="60" rx="10" fill="#fa709a" opacity="0.8"/>
+                            <text x="250" y="235" text-anchor="middle" fill="white" font-size="14">情感状态</text>
+
+                            <path d="M250 130 L250 200" stroke="#333" stroke-width="2" fill="none"/>
+                        </svg>
+                    </div>
+                    <div class="description">
+                        <h3>核心功能</h3>
+                        <ul>
+                            <li><span class="highlight">表情识别</span>：实时面部表情检测</li>
+                            <li><span class="highlight">情绪状态分析</span>：多维度情感状态评估</li>
+                            <li><span class="highlight">情感因素上下游</span>：情感数据影响系统决策</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 王诗雨 - 情感自适应TTS与语音驱动数字人 -->
+            <div class="sketch-card">
+                <div class="sketch-header">
+                    <h2>王诗雨</h2>
+                    <p>情感自适应TTS与语音驱动数字人</p>
+                </div>
+                <div class="sketch-content">
+                    <div class="diagram">
+                        <svg viewBox="0 0 500 300">
+                            <!-- 文本输入 -->
+                            <rect x="20" y="20" width="120" height="60" rx="10" fill="#667eea" opacity="0.8"/>
+                            <text x="80" y="55" text-anchor="middle" fill="white" font-size="14">文本输入</text>
+
+                            <!-- 情感参数 -->
+                            <rect x="20" y="120" width="120" height="60" rx="10" fill="#764ba2" opacity="0.8"/>
+                            <text x="80" y="155" text-anchor="middle" fill="white" font-size="14">情感参数</text>
+
+                            <!-- TTS引擎 -->
+                            <rect x="190" y="70" width="120" height="60" rx="10" fill="#f093fb" opacity="0.8"/>
+                            <text x="250" y="105" text-anchor="middle" fill="white" font-size="14">TTS引擎</text>
+
+                            <!-- 音频输出 -->
+                            <rect x="360" y="20" width="120" height="60" rx="10" fill="#4facfe" opacity="0.8"/>
+                            <text x="420" y="55" text-anchor="middle" fill="white" font-size="14">音频输出</text>
+
+                            <!-- 数字人 -->
+                            <rect x="360" y="120" width="120" height="60" rx="10" fill="#43e97b" opacity="0.8"/>
+                            <text x="420" y="155" text-anchor="middle" fill="white" font-size="14">数字人</text>
+
+                            <!-- 连接线 -->
+                            <path d="M140 50 L190 90" stroke="#333" stroke-width="2" fill="none"/>
+                            <path d="M140 150 L190 110" stroke="#333" stroke-width="2" fill="none"/>
+                            <path d="M310 100 L360 50" stroke="#333" stroke-width="2" fill="none"/>
+                            <path d="M310 100 L360 150" stroke="#333" stroke-width="2" fill="none"/>
+
+                            <!-- 表情同步 -->
+                            <rect x="190" y="200" width="120" height="60" rx="10" fill="#fa709a" opacity="0.8"/>
+                            <text x="250" y="235" text-anchor="middle" fill="white" font-size="14">表情同步</text>
+
+                            <path d="M250 130 L250 200" stroke="#333" stroke-width="2" fill="none"/>
+                        </svg>
+                    </div>
+                    <div class="description">
+                        <h3>核心功能</h3>
+                        <ul>
+                            <li><span class="highlight">情感自适应TTS</span>：根据情感状态调整语音参数</li>
+                            <li><span class="highlight">语音驱动数字人</span>：音频驱动的口型同步</li>
+                            <li><span class="highlight">表情控制</span>：情感驱动的表情变化</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 宋佳琪 - 核心决策机制 -->
+            <div class="sketch-card">
+                <div class="sketch-header">
+                    <h2>宋佳琪</h2>
+                    <p>核心决策机制与上下游决策策略</p>
+                </div>
+                <div class="sketch-content">
+                    <div class="diagram">
+                        <svg viewBox="0 0 500 300">
+                            <!-- 输入数据 -->
+                            <rect x="20" y="20" width="120" height="60" rx="10" fill="#667eea" opacity="0.8"/>
+                            <text x="80" y="55" text-anchor="middle" fill="white" font-size="14">输入数据</text>
+
+                            <!-- 决策引擎 -->
+                            <rect x="190" y="70" width="120" height="60" rx="10" fill="#f093fb" opacity="0.8"/>
+                            <text x="250" y="105" text-anchor="middle" fill="white" font-size="14">决策引擎</text>
+
+                            <!-- 策略输出 -->
+                            <rect x="360" y="20" width="120" height="60" rx="10" fill="#4facfe" opacity="0.8"/>
+                            <text x="420" y="55" text-anchor="middle" fill="white" font-size="14">策略输出</text>
+
+                            <!-- 上游数据 -->
+                            <rect x="20" y="120" width="120" height="60" rx="10" fill="#764ba2" opacity="0.8"/>
+                            <text x="80" y="155" text-anchor="middle" fill="white" font-size="14">上游数据</text>
+
+                            <!-- 下游执行 -->
+                            <rect x="360" y="120" width="120" height="60" rx="10" fill="#43e97b" opacity="0.8"/>
+                            <text x="420" y="155" text-anchor="middle" fill="white" font-size="14">下游执行</text>
+
+                            <!-- 连接线 -->
+                            <path d="M140 50 L190 90" stroke="#333" stroke-width="2" fill="none"/>
+                            <path d="M140 150 L190 110" stroke="#333" stroke-width="2" fill="none"/>
+                            <path d="M310 100 L360 50" stroke="#333" stroke-width="2" fill="none"/>
+                            <path d="M310 100 L360 150" stroke="#333" stroke-width="2" fill="none"/>
+
+                            <!-- 决策策略 -->
+                            <rect x="190" y="200" width="120" height="60" rx="10" fill="#fa709a" opacity="0.8"/>
+                            <text x="250" y="235" text-anchor="middle" fill="white" font-size="14">决策策略</text>
+
+                            <path d="M250 130 L250 200" stroke="#333" stroke-width="2" fill="none"/>
+                        </svg>
+                    </div>
+                    <div class="description">
+                        <h3>核心功能</h3>
+                        <ul>
+                            <li><span class="highlight">核心决策机制</span>：多维度数据融合决策</li>
+                            <li><span class="highlight">上游数据整合</span>：情感、发音、内容评估</li>
+                            <li><span class="highlight">下游策略执行</span>：UI效果、数字人动作、LLM指令</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 邵辉 - 前后端系统工程架构 -->
+            <div class="sketch-card">
+                <div class="sketch-header">
+                    <h2>邵辉</h2>
+                    <p>前后端系统工程架构</p>
+                </div>
+                <div class="sketch-content">
+                    <div class="diagram">
+                        <svg viewBox="0 0 500 300">
+                            <!-- 前端 -->
+                            <rect x="20" y="20" width="120" height="60" rx="10" fill="#667eea" opacity="0.8"/>
+                            <text x="80" y="55" text-anchor="middle" fill="white" font-size="14">前端界面</text>
+
+                            <!-- API网关 -->
+                            <rect x="190" y="70" width="120" height="60" rx="10" fill="#f093fb" opacity="0.8"/>
+                            <text x="250" y="105" text-anchor="middle" fill="white" font-size="14">API网关</text>
+
+                            <!-- 后端服务 -->
+                            <rect x="360" y="20" width="120" height="60" rx="10" fill="#4facfe" opacity="0.8"/>
+                            <text x="420" y="55" text-anchor="middle" fill="white" font-size="14">后端服务</text>
+
+                            <!-- 数据库 -->
+                            <rect x="20" y="120" width="120" height="60" rx="10" fill="#764ba2" opacity="0.8"/>
+                            <text x="80" y="155" text-anchor="middle" fill="white" font-size="14">数据库</text>
+
+                            <!-- 外部服务 -->
+                            <rect x="360" y="120" width="120" height="60" rx="10" fill="#43e97b" opacity="0.8"/>
+                            <text x="420" y="155" text-anchor="middle" fill="white" font-size="14">外部服务</text>
+
+                            <!-- 连接线 -->
+                            <path d="M140 50 L190 90" stroke="#333" stroke-width="2" fill="none"/>
+                            <path d="M310 100 L360 50" stroke="#333" stroke-width="2" fill="none"/>
+                            <path d="M310 100 L360 150" stroke="#333" stroke-width="2" fill="none"/>
+                            <path d="M80 80 L80 120" stroke="#333" stroke-width="2" fill="none"/>
+                            <path d="M250 130 L250 200" stroke="#333" stroke-width="2" fill="none"/>
+
+                            <!-- 系统架构 -->
+                            <rect x="190" y="200" width="120" height="60" rx="10" fill="#fa709a" opacity="0.8"/>
+                            <text x="250" y="235" text-anchor="middle" fill="white" font-size="14">系统架构</text>
+                        </svg>
+                    </div>
+                    <div class="description">
+                        <h3>核心功能</h3>
+                        <ul>
+                            <li><span class="highlight">前端架构</span>：响应式用户界面设计</li>
+                            <li><span class="highlight">后端服务</span>：Django RESTful API设计</li>
+                            <li><span class="highlight">系统集成</span>：多服务协同与数据流转</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
