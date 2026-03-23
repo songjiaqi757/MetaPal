@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LiwaPal System Architecture</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            color: #666;
+        }
+
+        .architectural-layers {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .layer {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            border-left: 5px solid #667eea;
+        }
+
+        .layer-title {
+            font-size: 1.5rem;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .components-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .component {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .component:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .component-title {
+            font-size: 1.2rem;
+            color: #764ba2;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .component-content {
+            font-size: 0.95rem;
+            color: #555;
+        }
+
+        .component-content ul {
+            padding-left: 20px;
+            margin-top: 10px;
+        }
+
+        .component-content li {
+            margin-bottom: 8px;
+        }
+
+        .flow-diagram {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 40px;
+        }
+
+        .flow-diagram svg {
+            width: 100%;
+            height: auto;
+        }
+
+        .feedback-mechanisms {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .feedback-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .feedback-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .feedback-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .feedback-desc {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .highlight {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .data-flow {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .data-flow-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .data-flow-arrow {
+            font-size: 2rem;
+            color: #667eea;
+            margin: 0 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>LiwaPal System Architecture</h1>
+            <p>Full-Stack Engineering Architecture with Perception-Decision-Expression Pipeline</p>
+        </header>
+
+        <div class="architectural-layers">
+            <!-- Layer 1: Perception Layer -->
+            <div class="layer">
+                <h2 class="layer-title">Layer 1: Perception Layer (Chen Jing & Wu Zizhuo)</h2>
+                <div class="components-grid">
+                    <div class="component">
+                        <h3 class="component-title">Facial Expression Recognition</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>Real-time video input processing</li>
+                                <li>Face detection using OpenCV</li>
+                                <li>Emotion state classification</li>
+                                <li>Multi-dimensional emotional analysis</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <h3 class="component-title">Language Ability Assessment</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>ASR (Automatic Speech Recognition) evaluation</li>
+                                <li>Pronunciation scoring system</li>
+                                <li>Content quality assessment</li>
+                                <li>Multi-turn dialogue tracking</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Layer 2: Decision Layer -->
+            <div class="layer">
+                <h2 class="layer-title">Layer 2: Decision Layer (Song Jiaqi)</h2>
+                <div class="components-grid">
+                    <div class="component">
+                        <h3 class="component-title">Core Decision Engine</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>Multi-dimensional data fusion</li>
+                                <li>Emotion-driven strategy selection</li>
+                                <li>Real-time decision making</li>
+                                <li>Adaptive teaching strategies</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <h3 class="component-title">Upstream/Downstream Coordination</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>Upstream data integration (emotion, pronunciation, content)</li>
+                                <li>Downstream strategy execution (UI, digital human, LLM)</li>
+                                <li>Feedback loop optimization</li>
+                                <li>Decision strategy refinement</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Layer 3: Expression Layer -->
+            <div class="layer">
+                <h2 class="layer-title">Layer 3: Expression Layer (Wang Shiyu)</h2>
+                <div class="components-grid">
+                    <div class="component">
+                        <h3 class="component-title">Emotion-Adaptive TTS</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>Text-to-speech with emotion parameters</li>
+                                <li>Dynamic voice adjustment</li>
+                                <li>Audio quality optimization</li>
+                                <li>Voice caching and playback</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <h3 class="component-title">Voice-Driven Digital Human</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>Audio-driven lip synchronization</li>
+                                <li>Emotion-driven expression control</li>
+                                <li>Real-time avatar rendering</li>
+                                <li>Interactive gesture system</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Layer 4: Full-Stack Architecture -->
+            <div class="layer">
+                <h2 class="layer-title">Layer 4: Full-Stack Engineering Architecture (Shao Hui)</h2>
+                <div class="components-grid">
+                    <div class="component">
+                        <h3 class="component-title">Frontend Architecture</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>Responsive user interface design</li>
+                                <li>Real-time video/audio streaming</li>
+                                <li>Interactive digital human display</li>
+                                <li>Live2D avatar integration</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <h3 class="component-title">Backend Architecture</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>Django RESTful API design</li>
+                                <li>WebSocket real-time communication</li>
+                                <li>Service orchestration and coordination</li>
+                                <li>Database management and optimization</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <h3 class="component-title">System Integration</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>Multi-service coordination</li>
+                                <li>Data flow management</li>
+                                <li>Error handling and recovery</li>
+                                <li>Performance monitoring and optimization</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Frontend Feedback Mechanisms -->
+            <div class="layer">
+                <h2 class="layer-title">Frontend Feedback Mechanisms</h2>
+                <div class="feedback-mechanisms">
+                    <div class="feedback-item">
+                        <div class="feedback-icon">🌸</div>
+                        <div class="feedback-title">Flower Effect</div>
+                        <div class="feedback-desc">Triggered for encouragement and positive reinforcement</div>
+                    </div>
+                    <div class="feedback-item">
+                        <div class="feedback-icon">👏</div>
+                        <div class="feedback-title">Clap Effect</div>
+                        <div class="feedback-desc">Activated for praise and achievement celebration</div>
+                    </div>
+                    <div class="feedback-item">
+                        <div class="feedback-icon">✓</div>
+                        <div class="feedback-title">Check Mark Effect</div>
+                        <div class="feedback-desc">Displayed for correct answers and task completion</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Flow Diagram -->
+            <div class="flow-diagram">
+                <h2 class="layer-title">System Data Flow</h2>
+                <svg viewBox="0 0 1200 400" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Background -->
+                    <rect width="1200" height="400" fill="#f8f9fa" rx="15"/>
+
+                    <!-- Perception Layer -->
+                    <rect x="50" y="50" width="200" height="100" rx="10" fill="#667eea" opacity="0.8"/>
+                    <text x="150" y="95" text-anchor="middle" fill="white" font-size="16" font-weight="600">Perception Layer</text>
+                    <text x="150" y="120" text-anchor="middle" fill="white" font-size="12">Chen Jing & Wu Zizhuo</text>
+
+                    <!-- Decision Layer -->
+                    <rect x="350" y="50" width="200" height="100" rx="10" fill="#764ba2" opacity="0.8"/>
+                    <text x="450" y="95" text-anchor="middle" fill="white" font-size="16" font-weight="600">Decision Layer</text>
+                    <text x="450" y="120" text-anchor="middle" fill="white" font-size="12">Song Jiaqi</text>
+
+                    <!-- Expression Layer -->
+                    <rect x="650" y="50" width="200" height="100" rx="10" fill="#f093fb" opacity="0.8"/>
+                    <text x="750" y="95" text-anchor="middle" fill="white" font-size="16" font-weight="600">Expression Layer</text>
+                    <text x="750" y="120" text-anchor="middle" fill="white" font-size="12">Wang Shiyu</text>
+
+                    <!-- Full-Stack Layer -->
+                    <rect x="950" y="50" width="200" height="100" rx="10" fill="#4facfe" opacity="0.8"/>
+                    <text x="1050" y="95" text-anchor="middle" fill="white" font-size="16" font-weight="600">Full-Stack Layer</text>
+                    <text x="1050" y="120" text-anchor="middle" fill="white" font-size="12">Shao Hui</text>
+
+                    <!-- Connection Arrows -->
+                    <path d="M250 100 L350 100" stroke="#333" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+                    <path d="M550 100 L650 100" stroke="#333" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+                    <path d="M850 100 L950 100" stroke="#333" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+
+                    <!-- Feedback Loop -->
+                    <path d="M1050 150 L1050 250 L150 250 L150 150" stroke="#667eea" stroke-width="3" fill="none" stroke-dasharray="5,5" marker-end="url(#arrow)"/>
+                    <text x="600" y="240" text-anchor="middle" fill="#667eea" font-size="14" font-weight="600">Feedback Loop</text>
+
+                    <!-- Frontend Feedback -->
+                    <rect x="450" y="300" width="300" height="80" rx="10" fill="#43e97b" opacity="0.8"/>
+                    <text x="600" y="330" text-anchor="middle" fill="white" font-size="16" font-weight="600">Frontend Feedback</text>
+                    <text x="600" y="355" text-anchor="middle" fill="white" font-size="12">🌸 Flower | 👏 Clap | ✓ Check</text>
+
+                    <!-- Arrow to Frontend Feedback -->
+                    <path d="M1050 250 L1050 340 L750 340" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+
+                    <!-- Arrow Definitions -->
+                    <defs>
+                        <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+                            <path d="M0,0 L0,6 L9,3 z" fill="#333"/>
+                        </marker>
+                    </defs>
+                </svg>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

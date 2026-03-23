@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LiwaPal System Architecture - Full-Stack Engineering</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            color: #666;
+        }
+
+        .architecture-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .layer {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            border-left: 5px solid #667eea;
+            margin-bottom: 20px;
+        }
+
+        .layer-title {
+            font-size: 1.8rem;
+            color: #667eea;
+            margin-bottom: 25px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .layer-title .owner {
+            font-size: 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        .components-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .component {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .component:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .component-title {
+            font-size: 1.3rem;
+            color: #764ba2;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .component-content {
+            font-size: 0.95rem;
+            color: #555;
+        }
+
+        .component-content ul {
+            padding-left: 20px;
+            margin-top: 10px;
+        }
+
+        .component-content li {
+            margin-bottom: 8px;
+        }
+
+        .flow-diagram {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 40px;
+            margin-top: 40px;
+        }
+
+        .flow-diagram svg {
+            width: 100%;
+            height: auto;
+        }
+
+        .data-flow {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            margin-top: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .data-flow-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .data-flow-arrow {
+            font-size: 2rem;
+            color: #667eea;
+            margin: 0 10px;
+        }
+
+        .highlight {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .tech-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>LiwaPal System Architecture</h1>
+            <p>Full-Stack Engineering Architecture: Perception → Understanding → Decision → Expression</p>
+        </header>
+
+        <div class="architecture-container">
+            <!-- Layer 1: Perception Layer -->
+            <div class="layer">
+                <h2 class="layer-title">
+                    Layer 1: Perception Layer
+                    
+                </h2>
+                <div class="components-grid">
+                    <div class="component">
+                        <h3 class="component-title">Video Input & Face Detection</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>Real-time video capture via camera</li>
+                                <li>Picture-in-picture video slicing</li>
+                                <li>Face detection using OpenCV</li>
+                                <li>Frame extraction and preprocessing</li>
+                            </ul>
+                            <div class="tech-stack">
+                                <span class="tech-badge">OpenCV</span>
+                                <span class="tech-badge">MediaPipe</span>
+                                <span class="tech-badge">WebRTC</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <h3 class="component-title">Facial Expression Recognition</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>ViT-based emotion recognition model</li>
+                                <li>Multi-dimensional emotional state analysis</li>
+                                <li>Real-time emotion classification</li>
+                                <li>Emotion confidence scoring</li>
+                            </ul>
+                            <div class="tech-stack">
+                                <span class="tech-badge">ViT</span>
+                                <span class="tech-badge">PyTorch</span>
+                                <span class="tech-badge">FaceNet</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <h3 class="component-title">Audio Input & Processing</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>Real-time audio capture</li>
+                                <li>Noise reduction and enhancement</li>
+                                <li>Audio feature extraction</li>
+                                <li>VAD (Voice Activity Detection)</li>
+                            </ul>
+                            <div class="tech-stack">
+                                <span class="tech-badge">Web Audio API</span>
+                                <span class="tech-badge">OpenSMILE</span>
+                                <span class="tech-badge">librosa</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <h3 class="component-title">Text Input & Preprocessing</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>User text input handling</li>
+                                <li>Text normalization and tokenization</li>
+                                <li>Language detection</li>
+                                <li>Semantic preprocessing</li>
+                            </ul>
+                            <div class="tech-stack">
+                                <span class="tech-badge">BERT</span>
+                                <span class="tech-badge">NLTK</span>
+                                <span class="tech-badge">spaCy</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Layer 2: Understanding Layer -->
+            <div class="layer">
+                <h2 class="layer-title">
+                    Layer 2: Understanding Layer
+                    
+                </h2>
+                <div class="components-grid">
+                    <div class="component">
+                        <h3 class="component-title">ASR Evaluation</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>Speech-to-text conversion</li>
+                                <li>Pronunciation accuracy scoring</li>
+                                <li>Fluency assessment</li>
+                                <li>Prosodic feature analysis</li>
+                            </ul>
+                            <div class="tech-stack">
+                                <span class="tech-badge">Whisper</span>
+                                <span class="tech-badge">OpenSMILE</span>
+                                <span class="tech-badge">Kaldi</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <h3 class="component-title">Language Ability Assessment</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>Grammar and syntax analysis</li>
+                                <li>Vocabulary level evaluation</li>
+                                <li>Content quality assessment</li>
+                                <li>Language proficiency scoring</li>
+                            </ul>
+                            <div class="tech-stack">
+                                <span class="tech-badge">GPT-4</span>
+                                <span class="tech-badge">LanguageTool</span>
+                                <span class="tech-badge">spaCy</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <h3 class="component-title">Semantic Emotion Analysis</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>BERT-based text emotion recognition</li>
+                                <li>Sentiment polarity analysis</li>
+                                <li>Contextual emotion understanding</li>
+                                <li>Cross-cultural emotion interpretation</li>
+                            </ul>
+                            <div class="tech-stack">
+                                <span class="tech-badge">BERT</span>
+                                <span class="tech-badge">RoBERTa</span>
+                                <span class="tech-badge">HuggingFace</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <h3 class="component-title">Multi-turn Dialogue Tracking</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>Conversation history management</li>
+                                <li>Dialogue context understanding</li>
+                                <li>Learning progress tracking</li>
+                                <li>Session state management</li>
+                            </ul>
+                            <div class="tech-stack">
+                                <span class="tech-badge">Redis</span>
+                                <span class="tech-badge">PostgreSQL</span>
+                                <span class="tech-badge">Celery</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Layer 3: Decision Layer -->
+            <div class="layer">
+                <h2 class="layer-title">
+                    Layer 3: Decision Layer
+                    
+                </h2>
+                <div class="components-grid">
+                    <div class="component">
+                        <h3 class="component-title">Core Decision Engine</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>Finite State Machine (FSM) based decision</li>
+                                <li>Multi-dimensional data fusion</li>
+                                <li>Emotion-driven strategy selection</li>
+                                <li>Real-time decision making</li>
+                            </ul>
+                            <div class="tech-stack">
+                                <span class="tech-badge">FSM</span>
+                                <span class="tech-badge">Rule Engine</span>
+                                <span class="tech-badge">Python</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <h3 class="component-title">LLM Decision Module</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>Dynamic teaching strategy adjustment</li>
+                                <li>Context-aware response generation</li>
+                                <li>Personalized learning path</li>
+                                <li>Multi-turn dialogue decision</li>
+                            </ul>
+                            <div class="tech-stack">
+                                <span class="tech-badge">GPT-4</span>
+                                <span class="tech-badge">LangChain</span>
+                                <span class="tech-badge">OpenAI API</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <h3 class="component-title">Upstream Data Integration</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>Emotion state aggregation</li>
+                                <li>Pronunciation and content evaluation</li>
+                                <li>Cultural background factors</li>
+                                <li>Learning progress metrics</li>
+                            </ul>
+                            <div class="tech-stack">
+                                <span class="tech-badge">Data Pipeline</span>
+                                <span class="tech-badge">Kafka</span>
+                                <span class="tech-badge">Redis</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <h3 class="component-title">Downstream Strategy Execution</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>UI feedback effects control</li>
+                                <li>Digital human action commands</li>
+                                <li>LLM instruction generation</li>
+                                <li>TTS emotion parameters</li>
+                            </ul>
+                            <div class="tech-stack">
+                                <span class="tech-badge">WebSocket</span>
+                                <span class="tech-badge">REST API</span>
+                                <span class="tech-badge">Celery</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Layer 4: Expression Layer -->
+            <div class="layer">
+                <h2 class="layer-title">
+                    Layer 4: Expression Layer
+                    
+                </h2>
+                <div class="components-grid">
+                    <div class="component">
+                        <h3 class="component-title">Emotion-Adaptive TTS</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>Text-to-speech with emotion parameters</li>
+                                <li>Dynamic voice adjustment (pitch, speed, tone)</li>
+                                <li>Audio quality optimization</li>
+                                <li>Voice caching and playback</li>
+                            </ul>
+                            <div class="tech-stack">
+                                <span class="tech-badge">Azure TTS</span>
+                                <span class="tech-badge">VITS</span>
+                                <span class="tech-badge">FastSpeech2</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <h3 class="component-title">Voice-Driven Digital Human</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>Audio-driven lip synchronization</li>
+                                <li>Emotion-driven expression control</li>
+                                <li>Real-time avatar rendering</li>
+                                <li>Interactive gesture system</li>
+                            </ul>
+                            <div class="tech-stack">
+                                <span class="tech-badge">Live2D</span>
+                                <span class="tech-badge">Three.js</span>
+                                <span class="tech-badge">WebGL</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <h3 class="component-title">Expression Synchronization</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>Audio-visual synchronization</li>
+                                <li>Emotion state mapping to expressions</li>
+                                <li>Smooth transition handling</li>
+                                <li>Real-time rendering optimization</li>
+                            </ul>
+                            <div class="tech-stack">
+                                <span class="tech-badge">WebGL</span>
+                                <span class="tech-badge">Canvas API</span>
+                                <span class="tech-badge">requestAnimationFrame</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <h3 class="component-title">Frontend Feedback Effects</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>🌸 Flower effect for encouragement</li>
+                                <li>👏 Clap effect for praise</li>
+                                <li>✓ Check mark for correct answers</li>
+                                <li>Dynamic UI animations</li>
+                            </ul>
+                            <div class="tech-stack">
+                                <span class="tech-badge">CSS Animations</span>
+                                <span class="tech-badge">Canvas</span>
+                                <span class="tech-badge">GSAP</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Layer 5: Full-Stack Architecture -->
+            <div class="layer">
+                <h2 class="layer-title">
+                    Layer 5: Full-Stack Engineering Architecture
+                    
+                </h2>
+                <div class="components-grid">
+                    <div class="component">
+                        <h3 class="component-title">Frontend Architecture</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>Responsive user interface design</li>
+                                <li>Real-time video/audio streaming</li>
+                                <li>Interactive digital human display</li>
+                                <li>Live2D avatar integration</li>
+                            </ul>
+                            <div class="tech-stack">
+                                <span class="tech-badge">React/Vue</span>
+                                <span class="tech-badge">WebRTC</span>
+                                <span class="tech-badge">WebSocket</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <h3 class="component-title">Backend Architecture</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>Django RESTful API design</li>
+                                <li>WebSocket real-time communication</li>
+                                <li>Service orchestration and coordination</li>
+                                <li>Database management and optimization</li>
+                            </ul>
+                            <div class="tech-stack">
+                                <span class="tech-badge">Django</span>
+                                <span class="tech-badge">Django REST Framework</span>
+                                <span class="tech-badge">PostgreSQL</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <h3 class="component-title">System Integration</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>Multi-service coordination</li>
+                                <li>Data flow management</li>
+                                <li>Error handling and recovery</li>
+                                <li>Performance monitoring and optimization</li>
+                            </ul>
+                            <div class="tech-stack">
+                                <span class="tech-badge">Celery</span>
+                                <span class="tech-badge">Redis</span>
+                                <span class="tech-badge">Nginx</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <h3 class="component-title">Real-time Performance</h3>
+                        <div class="component-content">
+                            <ul>
+                                <li>Intelligent caching mechanism</li>
+                                <li>Asynchronous task processing</li>
+                                <li>System-level optimization</li>
+                                <li>Low-latency communication</li>
+                            </ul>
+                            <div class="tech-stack">
+                                <span class="tech-badge">Redis</span>
+                                <span class="tech-badge">Celery</span>
+                                <span class="tech-badge">WebRTC</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Flow Diagram -->
+            <div class="flow-diagram">
+                <h2 class="layer-title">System Data Flow Architecture</h2>
+                <svg viewBox="0 0 1400 500" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Background -->
+                    <rect width="1400" height="500" fill="#f8f9fa" rx="15"/>
+
+                    <!-- Frontend User Interface -->
+                    <rect x="50" y="50" width="250" height="120" rx="10" fill="#4facfe" opacity="0.8"/>
+                    <text x="175" y="95" text-anchor="middle" fill="white" font-size="16" font-weight="600">Frontend UI</text>
+                    <text x="175" y="120" text-anchor="middle" fill="white" font-size="12">Video/Audio Input</text>
+                    <text x="175" y="140" text-anchor="middle" fill="white" font-size="12">Digital Human Display</text>
+
+                    <!-- Perception Layer -->
+                    <rect x="350" y="50" width="250" height="120" rx="10" fill="#667eea" opacity="0.8"/>
+                    <text x="475" y="95" text-anchor="middle" fill="white" font-size="16" font-weight="600">Perception Layer</text>
+                    
+                    <text x="475" y="140" text-anchor="middle" fill="white" font-size="11">Face/Audio/Text Recognition</text>
+
+                    <!-- Understanding Layer -->
+                    <rect x="650" y="50" width="250" height="120" rx="10" fill="#764ba2" opacity="0.8"/>
+                    <text x="775" y="95" text-anchor="middle" fill="white" font-size="16" font-weight="600">Understanding Layer</text>
+                    
+                    <text x="775" y="140" text-anchor="middle" fill="white" font-size="11">ASR/Emotion/Content Analysis</text>
+
+                    <!-- Decision Layer -->
+                    <rect x="950" y="50" width="250" height="120" rx="10" fill="#f093fb" opacity="0.8"/>
+                    <text x="1075" y="95" text-anchor="middle" fill="white" font-size="16" font-weight="600">Decision Layer</text>
+                    
+                    <text x="1075" y="140" text-anchor="middle" fill="white" font-size="11">Decision Engine/LLM Strategy</text>
+
+                    <!-- Expression Layer -->
+                    <rect x="350" y="250" width="250" height="120" rx="10" fill="#43e97b" opacity="0.8"/>
+                    <text x="475" y="295" text-anchor="middle" fill="white" font-size="16" font-weight="600">Expression Layer</text>
+                    
+                    <text x="475" y="340" text-anchor="middle" fill="white" font-size="11">TTS/Digital Human/Effects</text>
+
+                    <!-- Backend Services -->
+                    <rect x="650" y="250" width="250" height="120" rx="10" fill="#fa709a" opacity="0.8"/>
+                    <text x="775" y="295" text-anchor="middle" fill="white" font-size="16" font-weight="600">Backend Services</text>
+                    
+                    <text x="775" y="340" text-anchor="middle" fill="white" font-size="11">API/WebSocket/Database</text>
+
+                    <!-- Data Flow Arrows -->
+                    <!-- Frontend to Perception -->
+                    <path d="M300 110 L350 110" stroke="#333" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+
+                    <!-- Perception to Understanding -->
+                    <path d="M600 110 L650 110" stroke="#333" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+
+                    <!-- Understanding to Decision -->
+                    <path d="M900 110 L950 110" stroke="#333" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+
+                    <!-- Decision to Expression -->
+                    <path d="M1075 170 L1075 220 L475 220 L475 250" stroke="#333" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+
+                    <!-- Expression to Backend -->
+                    <path d="M600 310 L650 310" stroke="#333" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+
+                    <!-- Backend to Frontend -->
+                    <path d="M775 370 L775 420 L175 420 L175 170" stroke="#333" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+
+                    <!-- Feedback Loop -->
+                    <path d="M175 420 L50 420 L50 170" stroke="#667eea" stroke-width="2" fill="none" stroke-dasharray="5,5" marker-end="url(#arrow)"/>
+                    <text x="100" y="440" text-anchor="middle" fill="#667eea" font-size="12" font-weight="600">Feedback Loop</text>
+
+                    <!-- Data Labels -->
+                    <text x="325" y="100" text-anchor="middle" fill="#333" font-size="10">Video/Audio</text>
+                    <text x="625" y="100" text-anchor="middle" fill="#333" font-size="10">Features</text>
+                    <text x="925" y="100" text-anchor="middle" fill="#333" font-size="10">Analysis</text>
+                    <text x="775" y="210" text-anchor="middle" fill="#333" font-size="10">Strategy</text>
+                    <text x="625" y="300" text-anchor="middle" fill="#333" font-size="10">Audio/Visual</text>
+                    <text x="475" y="410" text-anchor="middle" fill="#333" font-size="10">Response</text>
+
+                    <!-- Arrow Definitions -->
+                    <defs>
+                        <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+                            <path d="M0,0 L0,6 L9,3 z" fill="#333"/>
+                        </marker>
+                    </defs>
+                </svg>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
