@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.10)  25 MAR 2026 13:33
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.10)  25 MAR 2026 15:01
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -356,13 +356,13 @@ Overfull \hbox (2.88527pt too wide) in paragraph at lines 60--61
 f com-
  []
 
-<docs/LiwaPal_System_Architecture.png, id=13, 868.24374pt x 707.64375pt>
-File: docs/LiwaPal_System_Architecture.png Graphic file (type png)
-<use docs/LiwaPal_System_Architecture.png>
-Package pdftex.def Info: docs/LiwaPal_System_Architecture.png  used on input li
+<docs/LiwaPal_System_Architecture.pdf, id=13, 963.6pt x 542.025pt>
+File: docs/LiwaPal_System_Architecture.pdf Graphic file (type pdf)
+<use docs/LiwaPal_System_Architecture.pdf>
+Package pdftex.def Info: docs/LiwaPal_System_Architecture.pdf  used on input li
 ne 71.
-(pdftex.def)             Requested size: 226.79846pt x 184.84685pt.
-<docs/liwapal_decision_engine.pdf, id=15, 963.6pt x 542.025pt>
+(pdftex.def)             Requested size: 226.79846pt x 127.57439pt.
+<docs/liwapal_decision_engine.pdf, id=14, 963.6pt x 542.025pt>
 File: docs/liwapal_decision_engine.pdf Graphic file (type pdf)
 <use docs/liwapal_decision_engine.pdf>
 Package pdftex.def Info: docs/liwapal_decision_engine.pdf  used on input line 8
@@ -374,25 +374,25 @@ Overfull \hbox (7.43234pt too wide) in paragraph at lines 92--93
 
  []
 
-<docs/LiwaPal_Realtime_Performance.png, id=16, 846.16125pt x 685.56125pt>
+<docs/LiwaPal_Realtime_Performance.png, id=15, 846.16125pt x 685.56125pt>
 File: docs/LiwaPal_Realtime_Performance.png Graphic file (type png)
 <use docs/LiwaPal_Realtime_Performance.png>
 Package pdftex.def Info: docs/LiwaPal_Realtime_Performance.png  used on input l
 ine 97.
 (pdftex.def)             Requested size: 226.79846pt x 183.7441pt.
-
+[2 <./docs/LiwaPal_System_Architecture.pdf> <./docs/liwapal_decision_engine.pdf
+> <./docs/LiwaPal_Realtime_Performance.png>]
 Overfull \hbox (14.34818pt too wide) in paragraph at lines 103--103
 []\secfnt EVALUATION AND PRE-LIM-I-NARY FEED-
  []
 
-<docs/LiwaPal_System_Deployment.png, id=17, 960.58875pt x 765.86125pt>
+<docs/LiwaPal_System_Deployment.png, id=141, 960.58875pt x 765.86125pt>
 File: docs/LiwaPal_System_Deployment.png Graphic file (type png)
 <use docs/LiwaPal_System_Deployment.png>
 Package pdftex.def Info: docs/LiwaPal_System_Deployment.png  used on input line
  112.
 (pdftex.def)             Requested size: 226.79846pt x 180.81882pt.
-[2 <./docs/LiwaPal_System_Architecture.png> <./docs/liwapal_decision_engine.pdf
->]
+
 Overfull \hbox (2.23048pt too wide) in paragraph at lines 134--135
 []\T1/aer/m/n/9 This case vividly demon-strates the paradigm shift from ``com-
  []
@@ -402,14 +402,13 @@ Overfull \hbox (1.56297pt too wide) in paragraph at lines 141--142
 \T1/aer/m/n/9 real-time emo-tion recog-ni-tion sys-tem, propos-ing a com-
  []
 
-[3 <./docs/LiwaPal_Realtime_Performance.png> <./docs/LiwaPal_System_Deployment.
-png>]
+
 Overfull \hbox (6.78546pt too wide) in paragraph at lines 151--152
 []\T1/aer/b/n/9 Real-time Mul-ti-modal Syn-chro-niza-tion Ar-chi-tec-ture\T1/ae
 r/m/n/9 : Im-
  []
 
-
+[3 <./docs/LiwaPal_System_Deployment.png>]
 Overfull \hbox (8.10347pt too wide) in paragraph at lines 195--196
 \T1/aer/m/n/9 LiwaPal sys-tem, as a lab-o-ra-tory pro-to-type, suc-cess-fully c
 rosses
@@ -421,19 +420,17 @@ Overfull \hbox (6.31392pt too wide) in paragraph at lines 195--196
 cultural
  []
 
-(./final_paper.bbl [4]) [5
-
-] (./final_paper.aux)
+(./final_paper.bbl) [4] (./final_paper.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 4149 strings out of 467525
- 62842 string characters out of 5418982
- 483060 words of memory out of 5000000
- 32980 multiletter control sequences out of 15000+600000
+ 4145 strings out of 467525
+ 62706 string characters out of 5418982
+ 480060 words of memory out of 5000000
+ 32976 multiletter control sequences out of 15000+600000
  674797 words of font info for 92 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  87i,9n,93p,1423b,250s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -445,10 +442,10 @@ ocal/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmti9.pfb></usr/loc
 al/texlive/2026/texmf-dist/fonts/type1/urw/helvetic/uhvb8a.pfb></usr/local/texl
 ive/2026/texmf-dist/fonts/type1/urw/helvetic/uhvr8a.pfb></usr/local/texlive/202
 6/texmf-dist/fonts/type1/urw/times/utmb8a.pfb>
-Output written on final_paper.pdf (5 pages, 2906975 bytes).
+Output written on final_paper.pdf (4 pages, 2540656 bytes).
 PDF statistics:
- 95 PDF objects out of 1000 (max. 8388607)
- 44 compressed objects within 1 object stream
+ 185 PDF objects out of 1000 (max. 8388607)
+ 88 compressed objects within 1 object stream
  0 named destinations out of 1000 (max. 500000)
  21 words of extra memory for PDF output out of 10000 (max. 10000000)
 
