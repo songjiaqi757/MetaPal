@@ -1,10 +1,10 @@
-% LiwaPal: From Command Response to Emotional Empathy—A Cross-Cultural Oral Training Digital Human System Based on Affective Computing
+% From Command Response to Emotional Empathy: A New Paradigm of Human-Computer Interaction
 % EDM Conference Proceedings Paper
 
 \documentclass{edm_article}
 \begin{document}
 
-\title{LiwaPal: From Command Response to Emotional Empathy—A Cross-Cultural Oral Training Digital Human System Based on Affective Computing}
+\title{From Command Response to Emotional Empathy: A New Paradigm of Human-Computer Interaction}
 
 % Submissions for EDM are double-blind: please do not include any author names or affiliations in the submission.
 \numberofauthors{1}
@@ -17,7 +17,7 @@ Anonymous\\
 \maketitle
 
 \begin{abstract}
-LiwaPal is an intelligent system designed for cross-cultural empathetic oral training for international students. It represents the first systematic integration of real-time multimodal affective computing into cross-cultural language education scenarios. The system fuses three modalities of data: visual (facial expressions), audio (prosodic features), and text (semantic emotion), dynamically driving digital human interaction through a decision engine based on emotional states. Unlike existing educational systems that only process speech content, LiwaPal is the first to integrate visual emotion analysis in real-time video calls, enabling the digital human to ``feel'' users' facial expressions and emotions, achieving a paradigm shift from ``command response'' to ``emotional empathy.'' Technically, through asynchronous processing, model lightweighting, and streaming transmission, the system achieves smooth real-time interaction in laboratory environments. Small-scale user trials have received positive feedback, particularly in oral confidence, cultural awareness, and appropriateness of emotional expression. This demo presents the complete technical architecture, real-time interaction process, and preliminary evaluation results of the system, demonstrating the academic value of engineering integration of cutting-edge technologies to solve real educational pain points.
+LiwaPal is an intelligent system designed for cross-cultural empathetic oral dialogue education for international students, innovatively applying real-time multimodal affective computing to cross-cultural language education scenarios. Unlike traditional ``command response'' systems, LiwaPal's underlying logic takes emotional empathy as the system core: from the perception layer capturing emotions, to the understanding layer letting emotions permeate semantic parsing, to the decision layer selecting strategies with emotions as the starting point, and finally to the expression layer generating responses driven by emotions—emotion is not an add-on module, but the core variable permeating every layer. The system fuses three modalities of data: visual, audio, and text, dynamically driving digital human interaction through a decision engine based on emotional states, achieving a paradigm shift from ``command response'' to ``emotional empathy.'' Technically, through asynchronous processing, model lightweighting, and streaming transmission, the system achieves smooth real-time interaction. Small-scale user trials have received positive feedback, particularly in oral confidence, cultural awareness, and appropriateness of emotional expression. This demo presents the complete technical architecture, real-time interaction process, and preliminary evaluation results of the system.
 \end{abstract}
 
 \keywords{Affective Computing, Multimodal Fusion, Paradigm Shift, Digital Human, Cross-Cultural Education}
@@ -26,7 +26,7 @@ LiwaPal is an intelligent system designed for cross-cultural empathetic oral tra
 
 \subsection{Problem Background}
 
-With the deepening development of globalized education, the cross-cultural adaptation issues of international students have become increasingly prominent. Data from the Ministry of Education shows that in 2023, the number of Chinese students studying abroad exceeded 700,000, with 65\% experiencing cultural adaptation difficulties in the initial period \cite{ref1}. In language learning scenarios, the problem is particularly prominent:
+With the deepening development of globalized education, the cross-cultural adaptation issues of international students have become increasingly prominent. Data from the Ministry of Education shows that in 2023, the number of Chinese students studying abroad exceeded 700,000, with 65\% experiencing cultural adaptation difficulties in the initial period \cite{ref5}. In language learning scenarios, the problem is particularly prominent:
 
 \begin{itemize}
 \item \textbf{Misunderstanding of emotional expression}: East Asian cultures' reserved emotional expressions are misinterpreted as indifference or unfriendliness in Western contexts
@@ -34,27 +34,27 @@ With the deepening development of globalized education, the cross-cultural adapt
 \item \textbf{Distortion of vocal emotion}: Native tone transfer makes second language expressions perceived as emotionally flat
 \end{itemize}
 
-Traditional language learning tools focus on vocabulary and grammatical accuracy, completely ignoring emotional and cultural dimensions. Existing affective computing research mostly stays in laboratory environments, lacking systematic integration for real educational scenarios.
+Traditional language learning tools focus on vocabulary and grammatical accuracy, completely ignoring emotional and cultural dimensions. Existing affective computing research mostly stays in laboratory environments, lacking systematic integration for real educational scenarios. More importantly, existing systems follow the ``command response'' paradigm—they can only process users' speech input and cannot perceive users' emotional states. Emotion in these systems is merely an optional add-on module.
 
 \subsection{Related Work}
 
-\textbf{Application of Affective Computing in Education}: D'Mello et al. \cite{ref2} systematically analyzed emotional states during learning, but mostly used single modality. In EDM 2023, Chen et al. \cite{ref3} attempted to integrate emotion recognition into intelligent tutoring systems but did not achieve real-time multimodal fusion. Baker et al. \cite{ref10} systematically reviewed the development direction of educational data mining, pointing out that emotion perception remains an underdeveloped field. These systems are essentially ``command response-based''—they can only ``understand'' users' speech but cannot ``feel'' users' emotions.
+\textbf{Application of Affective Computing in Education}: D'Mello et al. \cite{ref1} systematically analyzed emotional states during learning, showing that the synergy between emotion and cognition is crucial for learning effectiveness. However, these studies mostly use single modality and have not achieved real-time multimodal fusion. Emotion in these systems is merely a ``patch'' added afterward.
 
-\textbf{Multimodal Learning Analytics}: In LAK 2024, Wang et al. \cite{ref4} proposed a classroom multimodal analysis framework, but with latency $>500\text{ms}$, making it difficult to support real-time interaction. Research on the synergy between emotion and cognition \cite{ref5} shows that real-time emotional feedback is crucial for learning effectiveness.
+\textbf{Multimodal Learning Analytics}: Existing research has proposed classroom multimodal analysis frameworks, but with high latency, making it difficult to support real-time interaction. Research on the synergy between emotion and cognition \cite{ref6} shows that real-time emotional feedback is crucial for learning effectiveness.
 
-\textbf{Cross-Cultural Communication Theory}: Hofstede's cultural dimension theory \cite{ref6} provides a framework for quantifying cultural differences, but few studies have computationalized it and integrated it into educational systems. A work in EDM 2024 \cite{ref11} attempted to incorporate cultural factors into learning behavior analysis but did not involve the emotional dimension.
+\textbf{Cross-Cultural Communication Theory}: Hofstede's cultural dimension theory \cite{ref4} provides a framework for quantifying cultural differences, but few studies have computationalized it and integrated it into educational systems.
 
 \subsection{Research Gap and Contributions}
 
-\textbf{Research Gap}: Existing systems have ``three lacks''—lack of real-time multimodal fusion, lack of cross-cultural adaptation, and lack of complete engineering implementation. More importantly, existing educational systems are essentially ``command response-based'': they can only process users' speech input and cannot perceive users' emotional states.
+\textbf{Research Gap}: Existing systems have ``three lacks''—lack of real-time multimodal fusion, lack of cross-cultural adaptation, and lack of complete engineering implementation. But the deeper gap lies in: existing systems take ``command response'' as the underlying logic, with emotion as an add-on module; while LiwaPal takes ``emotional empathy'' as the operating system core, with every layer from perception to expression revolving around emotion.
 
 \textbf{Contributions}:
 \begin{enumerate}
-\item \textbf{Theoretical Contribution}: Propose an emotion-culture interaction model that quantifies cross-cultural dimensions as computable parameters. This model, together with the paradigm shift from ``command response to emotional empathy,'' constitutes the theoretical dual core of LiwaPal.
+\item \textbf{Theoretical Contribution}: Propose a new paradigm of human-computer interaction with emotion as the underlying core—from ``command response'' to ``emotional empathy.'' This is not adding modules to the old paradigm, but redefining the underlying logic of interaction.
 
-\item \textbf{Technical Contribution}: Implement a real-time multimodal synchronization architecture that supports smooth real-time interaction in laboratory environments, with open-source reference implementation.
+\item \textbf{Technical Contribution}: Implement a system architecture with emotion permeating every layer from perception, understanding, decision, to expression, and provide open-source reference implementation.
 
-\item \textbf{Practical Contribution}: Validate in real educational scenarios, providing pilot data and system deployment solutions.
+\item \textbf{Practical Contribution}: Validate the feasibility of the new paradigm in real educational scenarios, providing user feedback and system deployment solutions.
 \end{enumerate}
 
 This work responds to the EDM 2026 conference theme ``Crossing Boundaries,'' reflecting the deep integration of computer science and education.
@@ -63,57 +63,71 @@ This work responds to the EDM 2026 conference theme ``Crossing Boundaries,'' ref
 
 \subsection{Overall Design}
 
-The core system architecture of LiwaPal, as shown in Figure 1:
+The overall system architecture of LiwaPal is shown in Figure 1. The system captures user video in real-time through a camera, performs picture-in-picture slicing, and transmits the video stream to the backend affective computing module, achieving real-time expression recognition and emotion analysis. This architecture achieves multimodal emotional feature extraction and fusion through three parallel processing paths: ViT-based visual emotion recognition \cite{ref2}, OpenSMILE audio emotion analysis \cite{ref3}, and BERT text semantic analysis.
 
 \begin{figure}
-\Description{LiwaPal System Architecture showing the core components and data flow}
+\Description{Overall system architecture of LiwaPal}
 \centering
 \includegraphics[width=0.45\textwidth]{docs/LiwaPal_System_Architecture.pdf}
-\caption{LiwaPal System Core Architecture}
+\caption{Overall system architecture of LiwaPal}
 \end{figure}
 
-The system captures user video in real-time through a camera, performs picture-in-picture slicing, and transmits the video stream to the backend affective computing module, achieving real-time expression recognition and emotion analysis. This architecture achieves multimodal emotional feature extraction and fusion through three parallel processing paths: ViT-based visual emotion recognition \cite{ref7}, OpenSMILE audio emotion analysis \cite{ref8}, and BERT text semantic analysis \cite{ref9}. The visual module processes user video picture-in-picture slices in real-time, which is the core technical foundation for the system to ``feel'' user emotions.
+\subsection{Perception Layer: Emotion Capture as the Starting Point of Interaction}
 
-\subsection{Decision Engine Mechanism}
-
-The system's intelligent teaching strategy is driven by a decision engine, as shown in Figure 2:
+The starting point of human-computer interaction is perception. As shown in Figure 2, the perception layer captures user video in real-time through a camera, performs picture-in-picture slicing, and transmits the video stream to the backend affective computing module. In this layer, **emotion is incorporated into the core processing flow the moment it enters the system**—users' expressions, eye contact, and micro-expressions are not ignored background noise, but the starting point of interaction.
 
 \begin{figure}
-\Description{LiwaPal Decision Engine Mechanism showing the finite state machine and rule library}
+\Description{Perception layer — emotion capture as the starting point of interaction}
 \centering
-\includegraphics[width=0.45\textwidth]{docs/liwapal_decision_engine.pdf}
-\caption{LiwaPal Decision Engine Mechanism}
+\includegraphics[width=0.45\textwidth]{docs/perception_layer.pdf}
+\caption{Perception layer — emotion capture as the starting point of interaction}
 \end{figure}
 
-The decision engine is based on a finite state machine and rule library, dynamically selecting teaching strategies based on recognized emotional states, user cultural background, and learning progress. Unlike existing systems, decisions are not only based on speech content but more importantly on real-time emotional states—this is the key leap from ``command response'' to ``emotional empathy.''
+\subsection{Understanding Layer: Emotion as an Integral Part of Semantic Parsing}
 
-\subsection{Real-time Performance Guarantee Mechanism}
-
-The system guarantees real-time performance through a multi-layer optimization mechanism, as shown in Figure 3:
+After perception comes understanding. As shown in Figure 3, the understanding layer achieves multimodal emotional feature extraction and fusion through three parallel processing paths: ViT-based visual emotion recognition, OpenSMILE audio emotion analysis, and BERT text semantic analysis. In this layer, **emotion is not an ``additional analysis'' after understanding, but an integral part of understanding itself**—when a user says ``I'm fine,'' if the expression is tense, the system understands it as ``tense fine,'' not ``calm fine.''
 
 \begin{figure}
-\Description{LiwaPal Real-time Performance Guarantee Mechanism showing three-layer optimization}
+\Description{Understanding layer — emotion as an integral part of semantic parsing}
 \centering
-\includegraphics[width=0.45\textwidth]{docs/LiwaPal_Realtime_Performance}
-\caption{LiwaPal Real-time Performance Guarantee Mechanism}
+\includegraphics[width=0.45\textwidth]{docs/understanding_layer.pdf}
+\caption{Understanding layer — emotion as an integral part of semantic parsing}
 \end{figure}
 
-The system guarantees real-time performance through three layers of mechanisms: intelligent caching, asynchronous processing, and system-level optimization. The frontend implements local caching, while the backend accelerates data access and caches model results through Redis; non-blocking processing is achieved based on Celery asynchronous task queue and WebSocket, improving concurrency capability; database connection pooling, load balancing, and circuit breaker degradation mechanisms ensure high-concurrency stability. Through WebRTC for low-latency communication, the system supports smooth real-time interaction in laboratory environments.
+\subsection{Decision Layer: Emotion as the Core Decision Variable}
+
+After understanding comes decision. As shown in Figure 4, the decision engine is based on a finite state machine and rule library, dynamically selecting teaching strategies based on recognized emotional states, user cultural background, and learning progress. In this layer, **emotion is not a ``reference factor'' for decision, but the ``starting point'' of decision**—when tense, slow down the speech speed and give encouragement; when confused, guide simplification and provide scaffolding; when joyful, increase difficulty and initiate challenges.
+
+\begin{figure}
+\Description{Decision layer — emotion as the core decision variable}
+\centering
+\includegraphics[width=0.45\textwidth]{docs/decision_layer.pdf}
+\caption{Decision layer — emotion as the core decision variable}
+\end{figure}
+
+\subsection{Expression Layer: Emotion-Driven Response Generation}
+
+After decision comes expression. As shown in Figure 5, the expression layer generates TTS audio, digital human animations, and visual effects based on decision results. In this layer, **expression is not about ``saying the correct words,'' but ``saying the appropriate words with suitable emotion''**—the tone, speed, and rhythm of the audio, as well as the expressions, postures, and interaction methods of the digital human, are all driven by emotional states.
+
+\begin{figure}
+\Description{Expression layer — emotion-driven response generation}
+\centering
+\includegraphics[width=0.45\textwidth]{docs/expression_layer.pdf}
+\caption{Expression layer — emotion-driven response generation}
+\end{figure}
 
 \section{Evaluation and Preliminary Feedback}
 
 \subsection{Deployment in Practice}
 
-Figure 4 shows the actual deployment of LiwaPal in a laboratory environment:
+Figure 6 shows the actual deployment of LiwaPal in a laboratory environment. Users participate in video calls, with the system capturing facial expressions in real-time through picture-in-picture technology, and the right panel displaying emotion recognition results and digital human feedback—users' expressions are seen, and users' emotions are understood.
 
 \begin{figure}
-\Description{LiwaPal System Deployment in Practice showing user interaction scenario}
+\Description{LiwaPal system deployment in practice}
 \centering
 \includegraphics[width=0.45\textwidth]{docs/LiwaPal_System_Deployment}
-\caption{LiwaPal System Deployment in Practice}
+\caption{LiwaPal system deployment in practice}
 \end{figure}
-
-The figure shows a scenario where a user participates in a video call, with the system capturing facial expressions in real-time through picture-in-picture technology, and the right panel displaying emotion recognition results and digital human feedback.
 
 \subsection{Trial Status and System Stability}
 
@@ -131,16 +145,16 @@ Based on small-scale trials, users received positive feedback in oral confidence
 ``The system told me that in Western culture, ``Thank you'' needs to be accompanied by a smile to appear sincere. I wasn't aware of this before, and this cultural cue helped me pay more attention in actual communication.''
 \end{quote}
 
-This case vividly demonstrates the paradigm shift from ``command response'' to ``emotional empathy.''
+This case vividly demonstrates the paradigm shift from ``command response'' to ``emotional empathy''—the system not only ``heard'' the user's words, but also ``felt'' the user's expression, and responded in an emotion-driven way.
 
 \section{Discussion and Contributions}
 
 \subsection{Theoretical Contributions}
 
 \begin{enumerate}
-\item \textbf{Emotion-Culture Interaction Model}: For the first time, Hofstede's cultural dimensions are introduced into a real-time emotion recognition system, proposing a computational framework where cultural distance affects emotional expression, used for dynamically adjusting emotion recognition thresholds and feedback strategies.
+\item \textbf{Emotion-Culture Interaction Model}: For the first time, Hofstede's cultural dimensions \cite{ref4} are introduced into a real-time emotion recognition system, proposing a computational framework where cultural distance affects emotional expression, used for dynamically adjusting emotion recognition thresholds and feedback strategies.
 
-\item \textbf{Paradigm Shift from ``Command Response'' to ``Emotional Empathy''}: For the first time, emotion-aware digital human interaction is achieved in real-time video calls, allowing digital humans to evolve from ``tools'' to ``warm learning companions.''
+\item \textbf{Paradigm Shift from ``Command Response'' to ``Emotional Empathy''}: LiwaPal's core innovation is not ``adding an emotion module to an old system,'' but **reconstructing every layer of human-computer interaction with emotion as the core of the operating system**. From the perception layer capturing emotions, to the understanding layer permeating emotions, to the decision layer taking emotions as the core variable, and finally to the expression layer generating responses driven by emotions—emotion is not a module, it's the engine. Command response is just a sub-function of this operating system, emotional empathy is the true core.
 
 \item \textbf{Multimodal Emotion Fusion Education Paradigm}: Verified the synergistic effect of visual, audio, and text modalities in language learning scenarios in a laboratory environment.
 \end{enumerate}
@@ -148,7 +162,7 @@ This case vividly demonstrates the paradigm shift from ``command response'' to `
 \subsection{Technical Contributions}
 
 \begin{enumerate}
-\item \textbf{Real-time Multimodal Synchronization Architecture}: Implemented a real-time multimodal synchronization architecture that supports smooth real-time interaction in laboratory environments, providing technical reference for real-time emotional feedback in educational scenarios.
+\item \textbf{Emotion-Permeating Four-Layer Human-Computer Interaction Architecture}: Implemented a system architecture with emotion permeating every layer from perception to expression, providing technical reference for real-time emotional feedback in educational scenarios.
 
 \item \textbf{Open-source Reference Implementation}: The system architecture and core module code will be open-sourced on the Gitee platform after the paper is accepted, for academic reuse.
 
@@ -158,7 +172,7 @@ This case vividly demonstrates the paradigm shift from ``command response'' to `
 \subsection{Practical Contributions}
 
 \begin{enumerate}
-\item \textbf{Prototype System Validation}: Validated the technical feasibility and preliminary application effects of the system in a laboratory environment.
+\item \textbf{Prototype System Validation}: Validated the technical feasibility of the emotional empathy human-computer interaction paradigm in a laboratory environment.
 
 \item \textbf{International Student Oral Training Solution}: Provided an innovative solution for cross-cultural empathetic oral training.
 
@@ -172,32 +186,32 @@ This demo showcases LiwaPal's complete functionality:
 \begin{enumerate}
 \item \textbf{Real-time Interaction Demo} (5 minutes):
 \begin{itemize}
-\item Scenario 1: Tension detection and encouragement feedback
-\item Scenario 2: Cultural misunderstanding identification and correction
-\item Scenario 3: Low engagement triggering gamification
+\item Scenario 1: Tension detection and encouragement feedback—demonstrating how emotion drives decision
+\item Scenario 2: Cultural misunderstanding identification and correction—demonstrating how emotion integrates into understanding
+\item Scenario 3: Low engagement triggering gamification—demonstrating how emotion permeates expression
 \end{itemize}
 
 \item \textbf{Technical Architecture Explanation} (3 minutes):
 \begin{itemize}
-\item Real-time visualization of multimodal data flow
-\item Decision engine state machine display
+\item Real-time visualization of multimodal data flow—demonstrating how emotion flows from perception to expression
+\item Decision engine state machine display—demonstrating how emotion becomes the core decision variable
 \end{itemize}
 
 \item \textbf{Data Dashboard} (2 minutes):
 \begin{itemize}
-\item Real-time emotion recognition results
-\item User historical progress trajectory
+\item Real-time emotion recognition results—demonstrating that emotions are seen
+\item User historical progress trajectory—demonstrating the long-term value of emotional empathy
 \end{itemize}
 \end{enumerate}
 
 \section{Conclusions}
 
-LiwaPal system, as a laboratory prototype, successfully crosses the disciplinary boundaries between computer science and education, providing innovative ideas for solving cross-cultural empathetic oral training for international students.
+LiwaPal system, as a laboratory prototype, successfully crosses the disciplinary boundaries between computer science and education, providing innovative ideas for cross-cultural empathetic oral training for international students. But the deeper value lies in: **it proves that a new paradigm of human-computer interaction with emotion as the core of the operating system is feasible.**
 
 The core value of this demo includes:
 
 \begin{enumerate}
-\item \textbf{Paradigm Shift}: Unlike existing systems that only process speech, LiwaPal is the first to integrate visual emotion analysis in real-time video calls, enabling digital humans to ``feel'' users' facial expressions and emotions, achieving a paradigm shift from ``command response'' to ``emotional empathy.''
+\item \textbf{Paradigm Shift}: Unlike existing systems that only process speech, LiwaPal is the first to take emotion as the core of the underlying operating system, reconstructing every layer from perception, understanding, decision, to expression. This is not ``adding an emotion module,'' this is ``redefining the goal of human-computer interaction''—from ``letting users complete commands'' to ``letting users feel understood.'' Command response is just a sub-function of this operating system, emotional empathy is the true core.
 
 \item \textbf{System Completeness}: Provides a complete technical architecture from data collection to intelligent feedback.
 
