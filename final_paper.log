@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.10)  25 MAR 2026 15:05
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.10)  29 MAR 2026 22:16
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -342,12 +342,23 @@ LaTeX Font Info:    Trying to load font information for U+lasy on input line 17
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/base/ulasy.fd
 File: ulasy.fd 1998/08/17 v2.2e LaTeX symbol font definitions
-) [1{/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/usr
-/local/texlive/2026/texmf-dist/fonts/enc/dvips/base/8r.enc}
+)
+Overfull \hbox (3.85016pt too wide) in paragraph at lines 20--22
+\T1/aer/m/n/9 un-der-stand-ing layer let-ting emo-tions per-me-ate se-man-tic p
+ars-
+ []
+
+[1{/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/usr/l
+ocal/texlive/2026/texmf-dist/fonts/enc/dvips/base/8r.enc}
 
 ]
-Overfull \hbox (10.11418pt too wide) in paragraph at lines 55--56
-\T1/aer/m/n/9 modal syn-chro-niza-tion ar-chi-tec-ture that sup-ports smooth
+Overfull \hbox (1.304pt too wide) in paragraph at lines 53--54
+\T1/aer/m/n/9 der-ly-ing core^^Vfrom ``com-mand re-sponse'' to ``emo-tional
+ []
+
+
+Overfull \hbox (14.70456pt too wide) in paragraph at lines 53--54
+\T1/aer/m/n/9 em-pa-thy.'' This is not adding mod-ules to the old paradigm,
  []
 
 
@@ -356,69 +367,103 @@ Overfull \hbox (2.88527pt too wide) in paragraph at lines 60--61
 f com-
  []
 
-<docs/LiwaPal_System_Architecture.pdf, id=13, 963.6pt x 542.025pt>
+<docs/LiwaPal_System_Architecture.pdf, id=12, 963.6pt x 542.025pt>
 File: docs/LiwaPal_System_Architecture.pdf Graphic file (type pdf)
 <use docs/LiwaPal_System_Architecture.pdf>
 Package pdftex.def Info: docs/LiwaPal_System_Architecture.pdf  used on input li
 ne 71.
-(pdftex.def)             Requested size: 403.20154pt x 226.79706pt.
-<docs/liwapal_decision_engine.pdf, id=14, 963.6pt x 542.025pt>
-File: docs/liwapal_decision_engine.pdf Graphic file (type pdf)
-<use docs/liwapal_decision_engine.pdf>
-Package pdftex.def Info: docs/liwapal_decision_engine.pdf  used on input line 8
-4.
 (pdftex.def)             Requested size: 226.79846pt x 127.57439pt.
 
-Overfull \hbox (7.43234pt too wide) in paragraph at lines 92--93
-\T1/aer/m/n/9 The sys-tem guar-an-tees real-time per-for-mance through a multi-
-
+Overfull \hbox (1.99031pt too wide) in paragraph at lines 75--75
+[]\secfnt Perception Layer: Emo-tion Cap-ture as the
  []
 
-<docs/LiwaPal_Realtime_Performance.png, id=15, 846.16125pt x 685.56125pt>
-File: docs/LiwaPal_Realtime_Performance.png Graphic file (type png)
-<use docs/LiwaPal_Realtime_Performance.png>
-Package pdftex.def Info: docs/LiwaPal_Realtime_Performance.png  used on input l
-ine 97.
-(pdftex.def)             Requested size: 226.79846pt x 183.7441pt.
+<docs/perception_layer.pdf, id=13, 963.6pt x 542.025pt>
+File: docs/perception_layer.pdf Graphic file (type pdf)
+<use docs/perception_layer.pdf>
+Package pdftex.def Info: docs/perception_layer.pdf  used on input line 82.
+(pdftex.def)             Requested size: 226.79846pt x 127.57439pt.
+<docs/understanding_layer.pdf, id=14, 963.6pt x 542.025pt>
+File: docs/understanding_layer.pdf Graphic file (type pdf)
+<use docs/understanding_layer.pdf>
+Package pdftex.def Info: docs/understanding_layer.pdf  used on input line 93.
+(pdftex.def)             Requested size: 226.79846pt x 127.57439pt.
+[2 <./docs/LiwaPal_System_Architecture.pdf> <./docs/perception_layer.pdf> <./do
+cs/understanding_layer.pdf>]
+<docs/decision_layer.pdf, id=144, 963.6pt x 542.025pt>
+File: docs/decision_layer.pdf Graphic file (type pdf)
+<use docs/decision_layer.pdf>
+Package pdftex.def Info: docs/decision_layer.pdf  used on input line 104.
+(pdftex.def)             Requested size: 226.79846pt x 127.57439pt.
 
-Overfull \hbox (14.34818pt too wide) in paragraph at lines 103--103
+Overfull \hbox (17.00171pt too wide) in paragraph at lines 108--108
+[]\secfnt Expression Layer: Emotion-Driven Re-sponse
+ []
+
+<docs/expression_layer.pdf, id=145, 963.6pt x 542.025pt>
+File: docs/expression_layer.pdf Graphic file (type pdf)
+<use docs/expression_layer.pdf>
+Package pdftex.def Info: docs/expression_layer.pdf  used on input line 115.
+(pdftex.def)             Requested size: 226.79846pt x 127.57439pt.
+
+Overfull \hbox (14.34818pt too wide) in paragraph at lines 119--119
 []\secfnt EVALUATION AND PRE-LIM-I-NARY FEED-
  []
 
-<docs/LiwaPal_System_Deployment.png, id=17, 960.58875pt x 765.86125pt>
+
+Overfull \hbox (10.22197pt too wide) in paragraph at lines 123--124
+\T1/aer/m/n/9 emo-tion recog-ni-tion re-sults and dig-i-tal hu-man feed-back^^V
+users'
+ []
+
+<docs/LiwaPal_System_Deployment.png, id=146, 960.58875pt x 765.86125pt>
 File: docs/LiwaPal_System_Deployment.png Graphic file (type png)
 <use docs/LiwaPal_System_Deployment.png>
 Package pdftex.def Info: docs/LiwaPal_System_Deployment.png  used on input line
- 112.
+ 128.
 (pdftex.def)             Requested size: 226.79846pt x 180.81882pt.
-[2] [3 <./docs/LiwaPal_System_Architecture.pdf> <./docs/liwapal_decision_engine
-.pdf> <./docs/LiwaPal_Realtime_Performance.png> <./docs/LiwaPal_System_Deployme
-nt.png>]
-Overfull \hbox (2.23048pt too wide) in paragraph at lines 134--135
+
+Overfull \hbox (2.23048pt too wide) in paragraph at lines 148--149
 []\T1/aer/m/n/9 This case vividly demon-strates the paradigm shift from ``com-
  []
 
-
-Overfull \hbox (1.56297pt too wide) in paragraph at lines 141--142
-\T1/aer/m/n/9 real-time emo-tion recog-ni-tion sys-tem, propos-ing a com-
+[3 <./docs/decision_layer.pdf> <./docs/expression_layer.pdf> <./docs/LiwaPal_Sy
+stem_Deployment.png>]
+Overfull \hbox (10.38495pt too wide) in paragraph at lines 157--158
+\T1/aer/b/n/9 tional Em-pa-thy''\T1/aer/m/n/9 : Li-wa-Pal's core in-no-va-tion 
+is not ``adding
  []
 
 
-Overfull \hbox (6.78546pt too wide) in paragraph at lines 151--152
-[]\T1/aer/b/n/9 Real-time Mul-ti-modal Syn-chro-niza-tion Ar-chi-tec-ture\T1/ae
-r/m/n/9 : Im-
+Overfull \hbox (3.59839pt too wide) in paragraph at lines 157--158
+\T1/aer/m/n/9 nally to the ex-pres-sion layer gen-er-at-ing re-sponses driven
  []
 
 
-Overfull \hbox (8.10347pt too wide) in paragraph at lines 195--196
+Overfull \hbox (57.36447pt too wide) in paragraph at lines 196--197
+[]\T1/aer/m/n/9 Real-time vi-su-al-iza-tion of mul-ti-modal data flow^^Vdemonst
+rating
+ []
+
+
+Overfull \hbox (18.2328pt too wide) in paragraph at lines 197--198
+[]\T1/aer/m/n/9 Decision en-gine state ma-chine dis-play^^Vdemonstrating
+ []
+
+
+Overfull \hbox (18.22388pt too wide) in paragraph at lines 202--203
+[]\T1/aer/m/n/9 Real-time emo-tion recog-ni-tion re-sults^^Vdemonstrating
+ []
+
+
+Overfull \hbox (4.17484pt too wide) in paragraph at lines 203--204
+[]\T1/aer/m/n/9 User his-tor-i-cal progress tra-jec-tory^^Vdemonstrating
+ []
+
+
+Overfull \hbox (8.10347pt too wide) in paragraph at lines 209--210
 \T1/aer/m/n/9 LiwaPal sys-tem, as a lab-o-ra-tory pro-to-type, suc-cess-fully c
 rosses
- []
-
-
-Overfull \hbox (6.31392pt too wide) in paragraph at lines 195--196
-\T1/aer/m/n/9 ed-u-ca-tion, pro-vid-ing in-no-va-tive ideas for solv-ing cross-
-cultural
  []
 
 (./final_paper.bbl [4]) [5
@@ -430,25 +475,24 @@ L3 programming layer <2026-01-19>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 4145 strings out of 467525
- 62706 string characters out of 5418982
- 482060 words of memory out of 5000000
- 32976 multiletter control sequences out of 15000+600000
- 674797 words of font info for 92 fonts, out of 8000000 for 9000
+ 4142 strings out of 467525
+ 62718 string characters out of 5418982
+ 483043 words of memory out of 5000000
+ 32975 multiletter control sequences out of 15000+600000
+ 671803 words of font info for 90 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 87i,9n,93p,1423b,250s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 87i,9n,93p,1429b,246s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmb10.pfb>
-</usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></
-usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr
-/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr/l
-ocal/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmti9.pfb></usr/loc
-al/texlive/2026/texmf-dist/fonts/type1/urw/helvetic/uhvb8a.pfb></usr/local/texl
-ive/2026/texmf-dist/fonts/type1/urw/helvetic/uhvr8a.pfb></usr/local/texlive/202
-6/texmf-dist/fonts/type1/urw/times/utmb8a.pfb>
-Output written on final_paper.pdf (5 pages, 2540617 bytes).
+</usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></u
+sr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr
+/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmti9.pfb></usr/l
+ocal/texlive/2026/texmf-dist/fonts/type1/urw/helvetic/uhvb8a.pfb></usr/local/te
+xlive/2026/texmf-dist/fonts/type1/urw/helvetic/uhvr8a.pfb></usr/local/texlive/2
+026/texmf-dist/fonts/type1/urw/times/utmb8a.pfb>
+Output written on final_paper.pdf (5 pages, 3240462 bytes).
 PDF statistics:
- 188 PDF objects out of 1000 (max. 8388607)
- 90 compressed objects within 1 object stream
+ 274 PDF objects out of 1000 (max. 8388607)
+ 114 compressed objects within 2 object streams
  0 named destinations out of 1000 (max. 500000)
- 21 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 31 words of extra memory for PDF output out of 10000 (max. 10000000)
 
