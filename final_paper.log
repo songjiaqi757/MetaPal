@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.10)  4 APR 2026 23:58
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.10)  5 APR 2026 00:27
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -429,14 +429,19 @@ Overfull \hbox (2.23048pt too wide) in paragraph at lines 148--149
 
 [3 <./docs/decision_layer.pdf> <./docs/expression_layer.pdf> <./docs/MetaPal_Sy
 stem_Deployment.png>]
-Overfull \hbox (11.7889pt too wide) in paragraph at lines 157--158
+Overfull \hbox (11.7889pt too wide) in paragraph at lines 155--156
 \T1/aer/b/n/9 tional Em-pa-thy''\T1/aer/m/n/9 : Meta-Pal's core in-no-va-tion i
 s not ``adding
  []
 
 
-Overfull \hbox (3.59839pt too wide) in paragraph at lines 157--158
+Overfull \hbox (3.59839pt too wide) in paragraph at lines 155--156
 \T1/aer/m/n/9 nally to the ex-pres-sion layer gen-er-at-ing re-sponses driven
+ []
+
+
+Overfull \hbox (2.40158pt too wide) in paragraph at lines 157--158
+\T1/aer/m/n/9 st-ede's cul-tural di-men-sion the-ory [4] into real-time emo-
  []
 
 
@@ -456,7 +461,7 @@ L3 programming layer <2026-01-19>
 Here is how much of TeX's memory you used:
  4142 strings out of 467525
  62718 string characters out of 5418982
- 482043 words of memory out of 5000000
+ 481043 words of memory out of 5000000
  32975 multiletter control sequences out of 15000+600000
  671803 words of font info for 90 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
@@ -468,7 +473,7 @@ sr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr
 ocal/texlive/2026/texmf-dist/fonts/type1/urw/helvetic/uhvb8a.pfb></usr/local/te
 xlive/2026/texmf-dist/fonts/type1/urw/helvetic/uhvr8a.pfb></usr/local/texlive/2
 026/texmf-dist/fonts/type1/urw/times/utmb8a.pfb>
-Output written on final_paper.pdf (5 pages, 3698183 bytes).
+Output written on final_paper.pdf (5 pages, 3698087 bytes).
 PDF statistics:
  274 PDF objects out of 1000 (max. 8388607)
  114 compressed objects within 2 object streams
