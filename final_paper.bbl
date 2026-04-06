@@ -1,4 +1,24 @@
-\begin{thebibliography}{1}
+\begin{thebibliography}{10}
+
+\bibitem{ref8}
+P.~Blikstein and M.~Worsley.
+\newblock Multimodal learning analytics and education data mining: using
+  computational technologies to measure complex learning tasks.
+\newblock {\em Journal of Learning Analytics}, 3(2):220--238, 2016.
+
+\bibitem{ref14}
+N.~Bosch, S.~D'Mello, R.~S. Baker, J.~Ocumpaugh, V.~Shute, M.~Ventura, X.~Wei,
+  and W.~Zhao.
+\newblock Automatic detection of learning-centered affective states in the
+  wild.
+\newblock In {\em International Conference on Intelligent Tutoring Systems},
+  pages 379--389. Springer, 2016.
+
+\bibitem{ref9}
+S.~D'Mello and A.~Graesser.
+\newblock Multimodal semi-automated affect detection from conversational cues,
+  gross body language, and facial features.
+\newblock In {\em User Modeling 2007}, pages 50--59. Springer, 2007.
 
 \bibitem{ref1}
 S.~D'Mello and A.~Graesser.
@@ -17,19 +37,53 @@ F.~Eyben et~al.
   extractor.
 \newblock In {\em ACM Multimedia}, pages 1459--1462, 2010.
 
+\bibitem{ref13}
+G.~Gao, J.~Spencer-Rodgers, and L.~Ku.
+\newblock Dialectical emotions: How cultural epistemologies influence the
+  experience and regulation of emotion.
+\newblock {\em Social and Personality Psychology Compass}, 7(11):838--854,
+  2013.
+
 \bibitem{ref4}
 G.~Hofstede.
 \newblock Dimensionalizing cultures: The hofstede model in context.
 \newblock {\em Online Readings in Psychology and Culture}, 2(1):8, 2011.
+
+\bibitem{ref11}
+A.~Kleinsmith and N.~Bianchi-Berthouze.
+\newblock Affective body expression perception and recognition: A survey.
+\newblock {\em IEEE Transactions on Affective Computing}, 4(1):15--33, 2013.
+
+\bibitem{ref10}
+C.~L. Lisetti and F.~Nasoz.
+\newblock Maui: A multimodal affective user interface.
+\newblock {\em Proceedings of the 4th International ACM Conference on
+  Multimodal Interfaces}, pages 161--168, 2002.
 
 \bibitem{ref5}
 M.~of~Education.
 \newblock {\em China Study Abroad Development Report}, 2023.
 \newblock In Chinese.
 
+\bibitem{ref15}
+M.~Pantic and L.~J.~M. Rothkrantz.
+\newblock Toward an affect-sensitive multimodal human-computer interaction.
+\newblock {\em Proceedings of the IEEE}, 91(9):1370--1390, 2003.
+
 \bibitem{ref6}
 R.~Pekrun.
 \newblock The control-value theory of achievement emotions.
 \newblock {\em Educational Psychology Review}, 18(4):315--341, 2006.
+
+\bibitem{ref7}
+R.~W. Picard.
+\newblock Affective computing: From laughter to ieee.
+\newblock {\em IEEE Transactions on Affective Computing}, 1(1):11--17, 2010.
+
+\bibitem{ref12}
+A.~E. Woolfolk, K.~A. Davis, and S.~J. Pape.
+\newblock Teacher talk to diverse learners: A study of teacher-student
+  communication in regular classrooms.
+\newblock {\em Teaching and Teacher Education}, 22(5):536--546, 2006.
 
 \end{thebibliography}
