@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.10)  6 APR 2026 11:38
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.10)  6 APR 2026 12:31
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -355,6 +355,12 @@ eight-
  []
 
 
+Overfull \hbox (4.27267pt too wide) in paragraph at lines 29--30
+\T1/aer/m/n/9 that in-ter-na-tional stu-dents face sig-nif-i-cant chal-lenges i
+n learn-
+ []
+
+
 Overfull \hbox (1.5829pt too wide) in paragraph at lines 55--56
 []\T1/aer/b/n/9 Technical\T1/aer/m/n/9 : Im-ple-ment emotion-permeating ar-chi-
 tec-ture
@@ -442,7 +448,7 @@ sr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr
 ocal/texlive/2026/texmf-dist/fonts/type1/urw/helvetic/uhvb8a.pfb></usr/local/te
 xlive/2026/texmf-dist/fonts/type1/urw/helvetic/uhvr8a.pfb></usr/local/texlive/2
 026/texmf-dist/fonts/type1/urw/times/utmb8a.pfb>
-Output written on final_paper.pdf (4 pages, 5042458 bytes).
+Output written on final_paper.pdf (4 pages, 5042466 bytes).
 PDF statistics:
  302 PDF objects out of 1000 (max. 8388607)
  125 compressed objects within 2 object streams
