@@ -56,14 +56,10 @@ A.~Kleinsmith and N.~Bianchi-Berthouze.
 
 \bibitem{ref10}
 C.~L. Lisetti and F.~Nasoz.
-\newblock Maui: A multimodal affective user interface.
-\newblock {\em Proceedings of the 4th International ACM Conference on
-  Multimodal Interfaces}, pages 161--168, 2002.
-
-\bibitem{ref5}
-M.~of~Education.
-\newblock {\em China Study Abroad Development Report}, 2023.
-\newblock In Chinese.
+\newblock Using noninvasive wearable computers to recognize human emotions from
+  physiological signals.
+\newblock {\em EURASIP Journal on Applied Signal Processing},
+  2004(11):1672--1687, 2004.
 
 \bibitem{ref15}
 M.~Pantic and L.~J.~M. Rothkrantz.
@@ -77,13 +73,19 @@ R.~Pekrun.
 
 \bibitem{ref7}
 R.~W. Picard.
-\newblock Affective computing: From laughter to ieee.
-\newblock {\em IEEE Transactions on Affective Computing}, 1(1):11--17, 2010.
+\newblock Affective computing: Challenges.
+\newblock {\em International Journal of Social Robotics}, 2(3):193--198, 2010.
 
 \bibitem{ref12}
 A.~E. Woolfolk, K.~A. Davis, and S.~J. Pape.
 \newblock Teacher talk to diverse learners: A study of teacher-student
   communication in regular classrooms.
 \newblock {\em Teaching and Teacher Education}, 22(5):536--546, 2006.
+
+\bibitem{ref5}
+Y.~Zhang and A.~Goodwin.
+\newblock Unpacking the complexity of international chinese doctoral students\'
+  learning and adjustment experiences.
+\newblock {\em Higher Education}, 62(5):595--613, 2011.
 
 \end{thebibliography}
