@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.10)  5 APR 2026 00:27
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.10)  5 APR 2026 21:18
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -390,7 +390,7 @@ Package pdftex.def Info: docs/understanding_layer.pdf  used on input line 93.
 (pdftex.def)             Requested size: 226.79846pt x 127.57439pt.
 [2 <./docs/MetaPal_System_Architecture.pdf> <./docs/perception_layer.pdf> <./do
 cs/understanding_layer.pdf>]
-<docs/decision_layer.pdf, id=144, 963.6pt x 542.025pt>
+<docs/decision_layer.pdf, id=182, 963.6pt x 542.025pt>
 File: docs/decision_layer.pdf Graphic file (type pdf)
 <use docs/decision_layer.pdf>
 Package pdftex.def Info: docs/decision_layer.pdf  used on input line 104.
@@ -400,7 +400,7 @@ Overfull \hbox (17.00171pt too wide) in paragraph at lines 108--108
 []\secfnt Expression Layer: Emotion-Driven Re-sponse
  []
 
-<docs/expression_layer.pdf, id=145, 963.6pt x 542.025pt>
+<docs/expression_layer.pdf, id=183, 963.6pt x 542.025pt>
 File: docs/expression_layer.pdf Graphic file (type pdf)
 <use docs/expression_layer.pdf>
 Package pdftex.def Info: docs/expression_layer.pdf  used on input line 115.
@@ -416,7 +416,7 @@ Overfull \hbox (13.05635pt too wide) in paragraph at lines 123--124
 ers'
  []
 
-<docs/MetaPal_System_Deployment.png, id=146, 1107.13625pt x 872.25874pt>
+<docs/MetaPal_System_Deployment.png, id=184, 1107.13625pt x 872.25874pt>
 File: docs/MetaPal_System_Deployment.png Graphic file (type png)
 <use docs/MetaPal_System_Deployment.png>
 Package pdftex.def Info: docs/MetaPal_System_Deployment.png  used on input line
@@ -473,10 +473,10 @@ sr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr
 ocal/texlive/2026/texmf-dist/fonts/type1/urw/helvetic/uhvb8a.pfb></usr/local/te
 xlive/2026/texmf-dist/fonts/type1/urw/helvetic/uhvr8a.pfb></usr/local/texlive/2
 026/texmf-dist/fonts/type1/urw/times/utmb8a.pfb>
-Output written on final_paper.pdf (5 pages, 3698087 bytes).
+Output written on final_paper.pdf (5 pages, 5042956 bytes).
 PDF statistics:
- 274 PDF objects out of 1000 (max. 8388607)
- 114 compressed objects within 2 object streams
+ 305 PDF objects out of 1000 (max. 8388607)
+ 127 compressed objects within 2 object streams
  0 named destinations out of 1000 (max. 500000)
  31 words of extra memory for PDF output out of 10000 (max. 10000000)
 
