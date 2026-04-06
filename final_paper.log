@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.10)  6 APR 2026 12:31
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.10)  6 APR 2026 12:52
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -349,9 +349,9 @@ red
  []
 
 
-Overfull \hbox (27.3195pt too wide) in paragraph at lines 20--22
-\T1/aer/m/n/9 ar-chi-tec-ture. Through asyn-chronous pro-cess-ing, model lightw
-eight-
+Overfull \hbox (5.00027pt too wide) in paragraph at lines 20--22
+\T1/aer/m/n/9 sion, the sys-tem achieves smooth real-time in-ter-ac-tion. Small
+-
  []
 
 
@@ -440,7 +440,7 @@ Here is how much of TeX's memory you used:
  32984 multiletter control sequences out of 15000+600000
  671803 words of font info for 90 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 87i,9n,93p,892b,246s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 87i,9n,93p,974b,246s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmb10.pfb>
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></u
 sr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr
@@ -448,7 +448,7 @@ sr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr
 ocal/texlive/2026/texmf-dist/fonts/type1/urw/helvetic/uhvb8a.pfb></usr/local/te
 xlive/2026/texmf-dist/fonts/type1/urw/helvetic/uhvr8a.pfb></usr/local/texlive/2
 026/texmf-dist/fonts/type1/urw/times/utmb8a.pfb>
-Output written on final_paper.pdf (4 pages, 5042466 bytes).
+Output written on final_paper.pdf (4 pages, 5042532 bytes).
 PDF statistics:
  302 PDF objects out of 1000 (max. 8388607)
  125 compressed objects within 2 object streams
