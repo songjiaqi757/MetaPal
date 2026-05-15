@@ -5,10 +5,10 @@
 
 
 
-## LiwaPal项目协作指南
+## MetaPal项目协作指南
 
 ### 对于团队成员（有开发者权限）
-1. 直接克隆主仓库：`git clone https://gitee.com/shaohui520/LiwaPal.git`
+1. 直接克隆主仓库：`git clone https://gitee.com/shaohui520/MetaPal.git`
 2. 创建功能分支：`git checkout -b xxx`
 3. 推送到主仓库：`git push origin xxx`
 4. 在主仓库创建PR
@@ -21,12 +21,12 @@
 5. 从Fork向主仓库创建PR
 
 
-LiwaPal/
+MetaPal/
 ├── 📁 venv/                          # Python虚拟环境
 ├── 📄 manage.py                      # Django项目管理脚本
 ├── 📄 db.sqlite3                     # SQLite数据库
 ├── 📄 requirements.txt               # Python依赖包列表
-├── 📁 LiwaPal/                        # 项目主配置
+├── 📁 MetaPal/                        # 项目主配置
 │   ├── 📄 __init__.py
 │   ├── 📄 settings.py                # 项目配置文件
 │   ├── 📄 urls.py                    # 主URL路由配置
@@ -67,13 +67,13 @@ LiwaPal/
 
 bash
 # 1. 克隆项目
-git clone https://gitee.com/shaohui520/LiwaPal.git
-cd LiwaPal
+git clone https://gitee.com/shaohui520/MetaPal.git
+cd MetaPal
 
 # 2. 创建并激活虚拟环境（二选一）
 # 方法A：conda
-conda create -n LiwaPal python=3.9
-conda activate LiwaPal
+conda create -n MetaPal python=3.9
+conda activate MetaPal
 
 # 方法B：venv
 python -m venv venv

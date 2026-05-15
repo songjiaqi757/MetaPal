@@ -684,7 +684,7 @@
 
                     await this.playDigitalHumanResponse(data.response, data.audio_url, data.audio_duration);
 
-                    this.showToast('LiwaPal已回复', 'success');
+                    this.showToast('MetaPal已回复', 'success');
                 } else {
                     throw new Error(data.error || '回复失败');
                 }
@@ -777,7 +777,7 @@
 
             console.log('🔊 播放数字人回复:', { text, audioUrl, audioDuration });
 
-            this.updateCallStatus(`LiwaPal: ${text}`);
+            this.updateCallStatus(`MetaPal: ${text}`);
             this.update3DBeautyState('speaking', '回复中...');
 
             // ========== 新增：显示双语字幕 START ==========
