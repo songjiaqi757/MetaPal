@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>丽娃学伴 - 智能学习伙伴</title>
+    <title>数智学伴 - 智能学习伙伴</title>
     
     <!-- 引入CSS文件 -->
     {% include 'chat/chat_css.html' %}
@@ -18,7 +18,7 @@
 
     <div class="container">
         <div class="header">
-            <h1>丽娃学伴</h1>
+            <h1>数智学伴</h1>
             <p>您的智能学习伙伴，随时为您解答问题</p>
         </div>
         
@@ -30,7 +30,7 @@
                     </div>
                     <div class="user-info">
                         <div class="username">{{ user.username }}</div>
-                        <div class="user-role">丽娃学伴</div>
+                        <div class="user-role">数智学伴</div>
                     </div>
                     <div class="logout-section">
                         <form action="{% url 'logout' %}" method="post" style="display: inline;">
@@ -82,11 +82,11 @@
                             </div>
                         </div>
                         <div class="video-wrapper" id="digitalHumanVideoWrapper">
-                            <div class="video-label">💖 Live2D智能助手</div>
+                            <div class="video-label">💖 Live2D数字人</div>
                             <div id="digital-human-video" class="video-element">
                                 <div class="video-placeholder">
                                     <div class="icon">💻</div>
-                                    <div>等待Live2D助手连接</div>
+                                    <div>等待Live2D数字人连接</div>
                                 </div>
                                 <!-- ==================== 新增：鼓励特效容器 ==================== -->
                                 <div id="encouragement-effects" class="effects-container"></div>
@@ -139,7 +139,7 @@
                     {% else %}
                     <div class="empty-state">
                         <div class="icon">🎯</div>
-                        <p>开始与丽娃学伴对话吧！</p>
+                        <p>开始与数智学伴对话吧！</p>
                     </div>
                     {% endif %}
                 </div>

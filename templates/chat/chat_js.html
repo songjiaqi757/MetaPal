@@ -406,8 +406,8 @@
                     
                     this.isInCall = true;
                     this.updateCallUI(true);
-                    this.updateCallStatus('丽娃学伴已就绪，请说话...');
-                    this.showToast('丽娃学伴已启动', 'success');
+                    this.updateCallStatus('数智学伴已就绪，请说话...');
+                    this.showToast('数智学伴已启动', 'success');
                     
                 } else {
                     throw new Error(data.error || '启动失败');
@@ -684,7 +684,7 @@
 
                     await this.playDigitalHumanResponse(data.response, data.audio_url, data.audio_duration);
 
-                    this.showToast('LiwaPal已回复', 'success');
+                    this.showToast('MetaPal已回复', 'success');
                 } else {
                     throw new Error(data.error || '回复失败');
                 }
@@ -777,7 +777,7 @@
 
             console.log('🔊 播放数字人回复:', { text, audioUrl, audioDuration });
 
-            this.updateCallStatus(`LiwaPal: ${text}`);
+            this.updateCallStatus(`MetaPal: ${text}`);
             this.update3DBeautyState('speaking', '回复中...');
 
             // ========== 新增：显示双语字幕 START ==========
@@ -1535,11 +1535,20 @@
                 });
                 
                 const data = await response.json();
+                console.log('📦 收到后端响应:', data);
                 
                 this.hideThinkingState();
                 
                 if (data.success) {
                     this.currentConversationId = data.conversation_id;
+                    
+                    // 保存决策信号供后续使用
+                    if (data.decision && data.decision.effect_signal) {
+                        window.lastEffectSignal = data.decision.effect_signal;
+                        console.log('📩 收到后端决策信号:', window.lastEffectSignal);
+                    } else {
+                        console.log('⚠️ 未收到决策信号或信号为空');
+                    }
                     
                     const messageElement = this.addMessage(data.assistant_message, 'assistant', false);
                     
@@ -1649,7 +1658,7 @@
                 <div class="typing-dot"></div>
                 <div class="typing-dot"></div>
                 <div class="typing-dot"></div>
-                <span style="margin-left: 10px; color: #6c757d;">丽娃学伴正在思考...</span>
+                <span style="margin-left: 10px; color: #6c757d;">数智学伴正在思考...</span>
             `;
             this.chatMessages.appendChild(typingIndicator);
             this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
@@ -1844,6 +1853,7 @@
     let chatInterface;
     document.addEventListener('DOMContentLoaded', () => {
         chatInterface = new ChatInterface();
+        window.chatInterface = chatInterface;  // 暴露到全局
         
         // ========== 新增：初始化双语字幕管理器 ==========
         try {
@@ -1852,6 +1862,10 @@
         } catch (error) {
             console.error('❌ 字幕管理器初始化失败:', error);
         }
+        
+        // 初始化鼓励特效管理器
+        initEncouragementEffects();
+        initEffectTestButtons();
     });
 
     class Live2DManager {
@@ -2243,13 +2257,14 @@
     class EncouragementEffectManager {
         constructor() {
             this.effects = [
-                { emoji: "💐", text: "送花", className: "flower-effect", color: "#e91e63" },
-                { emoji: "👏", text: "鼓掌", className: "clap-effect", color: "#FF9800" },
-                { emoji: "✅", text: "对号", className: "check-effect", color: "#4CAF50" }
+                { emoji: "💐", text: "送花", className: "flower-effect", color: "#e91e63", signal: 'flower' },
+                { emoji: "👏", text: "鼓掌", className: "clap-effect", color: "#FF9800", signal: 'clap' },
+                { emoji: "✅", text: "对号", className: "check-effect", color: "#4CAF50", signal: 'check' }
             ];
             this.container = null;
             this.maxConcurrentEffects = 30; // 最大同时存在的特效数量
-            this.responseCount = 0; // 回复轮数计数器
+            // 已弃用的 responseCount 计数器保留以兼容旧逻辑
+            this.responseCount = 0;
             this.initialize();
         }
         
@@ -2304,12 +2319,10 @@
             }
             return this.container;
         }
-            
-        // 顺序选择特效（第2,4,6轮分别对应送花、鼓掌、对号）
-        getSequentialEffect() {
-            // 偶数轮触发特效：第2轮=送花，第4轮=鼓掌，第6轮=对号，第8轮=送花...
-            const effectIndex = Math.floor((this.responseCount / 2) - 1) % this.effects.length;
-            return this.effects[effectIndex];
+
+        // 根据信号获取对应特效配置
+        getEffectBySignal(signal) {
+            return this.effects.find(e => e.signal === signal) || this.effects[0];
         }
         
         // 随机选择一个特效（保留作为备用方法）
@@ -2317,10 +2330,13 @@
             return this.effects[Math.floor(Math.random() * this.effects.length)];
         }
         
-        // 显示特效
-        showEffect() {
+        // 显示特效，可选传入 signal 以指定类型
+        showEffect(signal = null) {
             const container = this.ensureContainer();
-            if (!container) return;
+            if (!container) {
+                console.error('❌ 特效容器不存在');
+                return;
+            }
             
             // 检查当前特效数量是否超过上限
             const currentEffects = container.querySelectorAll('.encouragement-effect');
@@ -2329,7 +2345,8 @@
                 return;
             }
             
-            const effect = this.getSequentialEffect();
+            const effect = signal ? this.getEffectBySignal(signal) : this.getRandomEffect();
+            console.log('🎨 准备显示特效:', effect);
             
             // 创建特效元素
             const effectEl = document.createElement('div');
@@ -2361,12 +2378,12 @@
             }, 2000);
         }
         
-        // 批量显示特效（可指定数量）
-        showMultipleEffects(count = 5) {
+        // 批量显示特效（可指定数量和类型）
+        showMultipleEffects(count = 5, signal = null) {
             this.ensureContainer();
             
             for (let i = 0; i < count; i++) {
-                setTimeout(() => this.showEffect(), i * 80);
+                setTimeout(() => this.showEffect(signal), i * 80);
             }
         }
         
@@ -2422,26 +2439,28 @@
 
     // ==================== 事件监听方式集成（更安全） ====================
 
-    // 监听数字人开始说话的事件
+    // 监听数字人开始说话的事件（现在根据后端决策信号触发特效）
     document.addEventListener('digitalHumanSpeaking', function(event) {
         const { text, audioDuration } = event.detail || {};
+        console.log('🎤 数字人开始说话事件触发，特效管理器状态:', !!window.encouragementManager);
         
-        if (window.encouragementManager) {
-            // 增加回复轮数计数器
-            window.encouragementManager.responseCount++;
-            
-            // 只有偶数轮（2,4,6,8,...）才触发特效
-            if (window.encouragementManager.responseCount % 2 === 0) {
-                const effectCount = 10; // 固定10个特效
-                const currentEffectType = window.encouragementManager.getSequentialEffect();
-                console.log(`🎉 第${window.encouragementManager.responseCount}轮回复 - 显示 ${effectCount} 个 ${currentEffectType.text} 特效`);
-                
-                setTimeout(() => {
-                    window.encouragementManager.showMultipleEffects(effectCount);
-                }, 500);
-            } else {
-                console.log(`⏭️ 第${window.encouragementManager.responseCount}轮回复 - 跳过特效显示`);
-            }
+        if (!window.encouragementManager) {
+            console.error('❌ 特效管理器未初始化');
+            return;
+        }
+        
+        const signal = window.lastEffectSignal || 'none';
+        console.log('🎯 当前特效信号:', signal);
+        window.lastEffectSignal = null; // 清除，用于下一轮
+        
+        if (signal && signal !== 'none') {
+            const effectCount = 10; // 默认数量，可根据需要调整
+            console.log(`🎉 根据决策信号触发特效: ${signal}`);
+            setTimeout(() => {
+                window.encouragementManager.showMultipleEffects(effectCount, signal);
+            }, 500);
+        } else {
+            console.log('⏭️ 本轮无特效信号');
         }
     });
 
@@ -2471,6 +2490,14 @@
 
     // ==================== 全局初始化 ====================
 
+    // 处理后端返回的特效信号（可在接收消息时调用）
+    function handleEffectSignal(signal, count = 10) {
+        if (!signal || signal === 'none') return;
+        if (!window.encouragementManager) return;
+        console.log('🚀 通过handleEffectSignal显示特效:', signal, count);
+        window.encouragementManager.showMultipleEffects(count, signal);
+    }
+    
     // 确保在DOM加载后初始化
     function initEncouragementEffects() {
         try {
@@ -2482,27 +2509,6 @@
             setTimeout(initEncouragementEffects, 3000);
         }
     }
-
-    // 合并到现有的DOMContentLoaded事件
-    const originalDOMContentLoaded = window.addEventListener('DOMContentLoaded', function(e) {
-        // 调用原有的初始化
-        if (typeof chatInterface === 'undefined') {
-            window.chatInterface = new ChatInterface();
-        }
-        
-        // 初始化双语字幕管理器
-        if (typeof SubtitleManager !== 'undefined' && !window.subtitleManager) {
-            try {
-                window.subtitleManager = new SubtitleManager();
-                console.log('✅ 双语字幕管理器已全局初始化');
-            } catch (error) {
-                console.error('❌ 字幕管理器初始化失败:', error);
-            }
-        }
-        
-        // 初始化鼓励特效管理器
-        initEncouragementEffects();
-    });
 
     // 如果想让用户也可以通过按钮手动触发特效（用于测试）
     function testEncouragementEffects() {
@@ -2556,20 +2562,6 @@
         });
         
         console.log('✅ 特效测试按钮已初始化');
-    }
-
-    // 立即尝试初始化（如果DOM已加载）
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function() {
-            initEncouragementEffects();
-            initEffectTestButtons();
-        });
-    } else {
-        // DOM已加载，直接初始化
-        setTimeout(function() {
-            initEncouragementEffects();
-            initEffectTestButtons();
-        }, 1000);
     }
 
     console.log('🎉 鼓励特效模块已加载完毕');

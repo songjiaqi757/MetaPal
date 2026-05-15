@@ -3,7 +3,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = "django-insecure-LiwaPal-project-2024-mac-version"
+SECRET_KEY = "django-insecure-MetaPal-project-2024-mac-version"
 
 DEBUG = True
 
@@ -72,7 +72,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = "LiwaPal.urls"
+ROOT_URLCONF = "MetaPal.urls"
 
 # 模板设置
 TEMPLATES = [
@@ -91,7 +91,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = "LiwaPal.wsgi.application"
+WSGI_APPLICATION = "MetaPal.wsgi.application"
 
 # 数据库
 DATABASES = {
@@ -169,7 +169,11 @@ DEEPSEEK_API_KEY = os.environ.get(
 
 # ================== 🔹 讯飞ISE语音评测配置 ==================
 XUNFEI_ISE_APP_ID = os.environ.get("XUNFEI_ISE_APP_ID", "365937d9")
-XUNFEI_ISE_API_KEY = os.environ.get("XUNFEI_ISE_API_KEY", "418c0c913acca49edc1cd546bef31aa4")
-XUNFEI_ISE_API_SECRET = os.environ.get("XUNFEI_ISE_API_SECRET", "NzQ5ZTg0MmIxMTg2MzY2MDE3NTE1YzA3")
+XUNFEI_ISE_API_KEY = os.environ.get(
+    "XUNFEI_ISE_API_KEY", "418c0c913acca49edc1cd546bef31aa4"
+)
+XUNFEI_ISE_API_SECRET = os.environ.get(
+    "XUNFEI_ISE_API_SECRET", "NzQ5ZTg0MmIxMTg2MzY2MDE3NTE1YzA3"
+)
 XUNFEI_ISE_WS_URL = "wss://ise-api.xfyun.cn/v2/open-ise"
 # ============================================================

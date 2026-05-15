@@ -1,0 +1,118 @@
+\begin{thebibliography}{10}
+
+\bibitem{ref8}
+P.~Blikstein and M.~Worsley.
+\newblock Multimodal learning analytics and education data mining: using
+  computational technologies to measure complex learning tasks.
+\newblock {\em Journal of Learning Analytics}, 3(2):220--238, 2016.
+
+\bibitem{ref14}
+N.~Bosch, S.~D'Mello, R.~S. Baker, J.~Ocumpaugh, V.~Shute, M.~Ventura, X.~Wei,
+  and W.~Zhao.
+\newblock Automatic detection of learning-centered affective states in the
+  wild.
+\newblock In {\em International Conference on Intelligent Tutoring Systems},
+  pages 379--389. Springer, 2016.
+
+\bibitem{ref9}
+S.~D'Mello and A.~Graesser.
+\newblock Multimodal semi-automated affect detection from conversational cues,
+  gross body language, and facial features.
+\newblock In {\em User Modeling 2007}, pages 50--59. Springer, 2007.
+
+\bibitem{ref1}
+S.~D'Mello and A.~Graesser.
+\newblock Dynamics of affective states during complex learning.
+\newblock {\em Learning and Instruction}, 22(2):145--157, 2012.
+
+\bibitem{ref2}
+A.~Dosovitskiy et~al.
+\newblock An image is worth 16x16 words: Transformers for image recognition at
+  scale.
+\newblock In {\em ICLR 2021}, 2021.
+
+\bibitem{ref3}
+F.~Eyben et~al.
+\newblock Opensmile: The munich versatile and fast open-source audio feature
+  extractor.
+\newblock In {\em ACM Multimedia}, pages 1459--1462, 2010.
+
+\bibitem{ref13}
+G.~Gao, J.~Spencer-Rodgers, and L.~Ku.
+\newblock Dialectical emotions: How cultural epistemologies influence the
+  experience and regulation of emotion.
+\newblock {\em Social and Personality Psychology Compass}, 7(11):838--854,
+  2013.
+
+\bibitem{ref4}
+G.~Hofstede.
+\newblock Dimensionalizing cultures: The hofstede model in context.
+\newblock {\em Online Readings in Psychology and Culture}, 2(1):8, 2011.
+
+\bibitem{ref11}
+A.~Kleinsmith and N.~Bianchi-Berthouze.
+\newblock Affective body expression perception and recognition: A survey.
+\newblock {\em IEEE Transactions on Affective Computing}, 4(1):15--33, 2013.
+
+\bibitem{ref10}
+C.~L. Lisetti and F.~Nasoz.
+\newblock Using noninvasive wearable computers to recognize human emotions from
+  physiological signals.
+\newblock {\em EURASIP Journal on Applied Signal Processing},
+  2004(11):1672--1687, 2004.
+
+\bibitem{ref15}
+M.~Pantic and L.~J.~M. Rothkrantz.
+\newblock Toward an affect-sensitive multimodal human-computer interaction.
+\newblock {\em Proceedings of the IEEE}, 91(9):1370--1390, 2003.
+
+\bibitem{ref6}
+R.~Pekrun.
+\newblock The control-value theory of achievement emotions.
+\newblock {\em Educational Psychology Review}, 18(4):315--341, 2006.
+
+\bibitem{ref7}
+R.~W. Picard.
+\newblock Affective computing: Challenges.
+\newblock {\em International Journal of Social Robotics}, 2(3):193--198, 2010.
+
+\bibitem{wang2025d2sp}
+H.~Wang, X.~Mai, Z.~Tao, X.~Tong, J.~Lin, Y.~Wang, J.~Yu, S.~Yan, Z.~Zhou, and
+  W.~Zhang.
+\newblock D2sp: Dynamic dual-stage purification framework for dual noise
+  mitigation in vision-based affective recognition.
+\newblock In {\em CVPR}, 2025.
+
+\bibitem{wang2026hief}
+H.~Wang, X.~Mai, Z.~Tao, J.~Yu, Z.~Zhou, X.~Tong, S.~Yan, Q.~Zhao, S.~Gao,
+  Y.~Wang, and W.~Zhang.
+\newblock Hi-ef: Benchmarking for human-interaction-based emotion forecasting.
+\newblock In {\em AAAI}, 2026.
+
+\bibitem{wang2022affective}
+Y.~Wang, W.~Song, W.~Tao, D.~Yang, A.~Liotta, X.~Li, S.~Gao, Y.~Sun, W.~Ge,
+  W.~Zhang, and W.~Zhang.
+\newblock A systematic review on affective computing: Emotion models,
+  databases, and recent advances.
+\newblock {\em Information Fusion}, 2022.
+\newblock ESI Highly Cited Paper.
+
+\bibitem{wang2022ferv39k}
+Y.~Wang, Y.~Sun, Y.~Huang, Z.~Liu, S.~Gao, W.~Zhang, W.~Ge, and W.~Zhang.
+\newblock Ferv39k: A large-scale multi-scene dataset for facial expression
+  recognition in videos.
+\newblock In {\em CVPR}, 2022.
+
+\bibitem{ref12}
+A.~E. Woolfolk, K.~A. Davis, and S.~J. Pape.
+\newblock Teacher talk to diverse learners: A study of teacher-student
+  communication in regular classrooms.
+\newblock {\em Teaching and Teacher Education}, 22(5):536--546, 2006.
+
+\bibitem{ref5}
+Y.~Zhang and A.~Goodwin.
+\newblock Unpacking the complexity of international chinese doctoral students'
+  learning and adjustment experiences.
+\newblock {\em Higher Education}, 62(5):595--613, 2011.
+
+\end{thebibliography}
