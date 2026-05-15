@@ -406,8 +406,8 @@
                     
                     this.isInCall = true;
                     this.updateCallUI(true);
-                    this.updateCallStatus('丽娃学伴已就绪，请说话...');
-                    this.showToast('丽娃学伴已启动', 'success');
+                    this.updateCallStatus('数智学伴已就绪，请说话...');
+                    this.showToast('数智学伴已启动', 'success');
                     
                 } else {
                     throw new Error(data.error || '启动失败');
@@ -1658,7 +1658,7 @@
                 <div class="typing-dot"></div>
                 <div class="typing-dot"></div>
                 <div class="typing-dot"></div>
-                <span style="margin-left: 10px; color: #6c757d;">丽娃学伴正在思考...</span>
+                <span style="margin-left: 10px; color: #6c757d;">数智学伴正在思考...</span>
             `;
             this.chatMessages.appendChild(typingIndicator);
             this.chatMessages.scrollTop = this.chatMessages.scrollHeight;

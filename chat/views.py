@@ -110,7 +110,7 @@ def render_chat_home(request):
         Message.objects.create(
             conversation=welcome_conversation,
             message_type="assistant",
-            content="👋 您好！我是丽娃学伴。",
+            content="👋 您好！我是数智学伴。",
             audio_duration=0.0,
         )
         # 重新查询，让 conversations 始终是 QuerySet
@@ -326,7 +326,7 @@ def create_new_chat(request):
         Message.objects.create(
             conversation=conversation,
             message_type="assistant",
-            content="👋 您好！我是丽娃学伴，开始我们的新对话吧！",
+            content="👋 您好！我是数智学伴，开始我们的新对话吧！",
             audio_duration=0.0,
         )
         return JsonResponse(
@@ -434,7 +434,7 @@ def start_digital_human_video_call(request):
     """启动数字人视频通话"""
     try:
         room_config = digital_human.create_video_room(request.user.id)
-        welcome_message = "您好！我是您的丽娃学伴，很高兴为您服务。"
+        welcome_message = "您好！我是您的数智学伴，很高兴为您服务。"
         digital_human_config = digital_human.generate_digital_human_stream(
             welcome_message, session_id=room_config["room_id"]
         )

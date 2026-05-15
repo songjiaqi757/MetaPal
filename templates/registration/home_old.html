@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>丽娃学伴 - 智能学习伙伴</title>
+    <title>数智学伴 - 智能学习伙伴</title>
     <style>
         * {
             margin: 0;
@@ -1481,7 +1481,7 @@
 
     <div class="container">
         <div class="header">
-            <h1>丽娃学伴</h1>
+            <h1>数智学伴</h1>
             <p>您的智能学习伙伴，随时为您解答问题</p>
         </div>
         
@@ -1493,7 +1493,7 @@
                     </div>
                     <div class="user-info">
                         <div class="username">{{ user.username }}</div>
-                        <div class="user-role">丽娃学伴</div>
+                        <div class="user-role">数智学伴</div>
                     </div>
                     <div class="logout-section">
                         <form action="{% url 'logout' %}" method="post" style="display: inline;">
@@ -1545,11 +1545,11 @@
                             </div>
                         </div>
                         <div class="video-wrapper" id="digitalHumanVideoWrapper">
-                            <div class="video-label">💖 Live2D智能助手</div>
+                            <div class="video-label">💖 Live2D数字人</div>
                             <div id="digital-human-video" class="video-element">
                                 <div class="video-placeholder">
                                     <div class="icon">💻</div>
-                                    <div>等待Live2D助手连接</div>
+                                    <div>等待Live2D数字人连接</div>
                                 </div>
                             </div>
                         </div>
@@ -1600,7 +1600,7 @@
                     {% else %}
                     <div class="empty-state">
                         <div class="icon">🎯</div>
-                        <p>开始与丽娃学伴对话吧！</p>
+                        <p>开始与数智学伴对话吧！</p>
                     </div>
                     {% endif %}
                 </div>
@@ -1716,8 +1716,8 @@
                         
                         this.isInCall = true;
                         this.updateCallUI(true);
-                        this.updateCallStatus('丽娃学伴已就绪，请说话...');
-                        this.showToast('丽娃学伴已启动', 'success');
+                        this.updateCallStatus('数智学伴已就绪，请说话...');
+                        this.showToast('数智学伴已启动', 'success');
                         
                     } else {
                         throw new Error(data.error || '启动失败');
@@ -2843,7 +2843,7 @@
                     <div class="typing-dot"></div>
                     <div class="typing-dot"></div>
                     <div class="typing-dot"></div>
-                    <span style="margin-left: 10px; color: #6c757d;">丽娃学伴正在思考...</span>
+                    <span style="margin-left: 10px; color: #6c757d;">数智学伴正在思考...</span>
                 `;
                 this.chatMessages.appendChild(typingIndicator);
                 this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
