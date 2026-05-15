@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.10)  11 MAY 2026 17:01
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.10)  15 MAY 2026 20:48
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -326,132 +326,187 @@ e
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-LaTeX Font Info:    Trying to load font information for U+msa on input line 17.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 35.
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 17.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 35.
 
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
-LaTeX Font Info:    Trying to load font information for U+lasy on input line 17
+LaTeX Font Info:    Trying to load font information for U+lasy on input line 35
 .
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/base/ulasy.fd
 File: ulasy.fd 1998/08/17 v2.2e LaTeX symbol font definitions
 )
-Overfull \hbox (7.96297pt too wide) in paragraph at lines 20--22
+Overfull \hbox (7.96297pt too wide) in paragraph at lines 40--42
 \T1/aer/m/n/9 driv-ing dig-i-tal hu-man in-ter-ac-tion through an emotion-cente
 red
  []
 
 
-Overfull \hbox (5.00027pt too wide) in paragraph at lines 20--22
+Overfull \hbox (5.00027pt too wide) in paragraph at lines 40--42
 \T1/aer/m/n/9 sion, the sys-tem achieves smooth real-time in-ter-ac-tion. Small
 -
  []
 
 
-Overfull \hbox (4.27267pt too wide) in paragraph at lines 29--30
+Overfull \hbox (4.27267pt too wide) in paragraph at lines 49--50
 \T1/aer/m/n/9 that in-ter-na-tional stu-dents face sig-nif-i-cant chal-lenges i
 n learn-
- []
-
-
-Overfull \hbox (1.5829pt too wide) in paragraph at lines 55--56
-[]\T1/aer/b/n/9 Technical\T1/aer/m/n/9 : Im-ple-ment emotion-permeating ar-chi-
-tec-ture
  []
 
 [1{/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{/usr/l
 ocal/texlive/2026/texmf-dist/fonts/enc/dvips/base/8r.enc}
 
 ]
-<docs/MetaPal_System_Architecture.pdf, id=12, 963.6pt x 542.025pt>
+Overfull \hbox (1.5829pt too wide) in paragraph at lines 75--76
+[]\T1/aer/b/n/9 Technical\T1/aer/m/n/9 : Im-ple-ment emotion-permeating ar-chi-
+tec-ture
+ []
+
+
+Overfull \hbox (3.23955pt too wide) in paragraph at lines 80--81
+\T1/aer/m/n/9 Meta-Pal treats \T1/aer/b/n/9 emo-tion as a first-class ed-u-ca-t
+ional data stream
+ []
+
+<docs/MetaPal_System_Architecture.pdf, id=13, 963.6pt x 542.025pt>
 File: docs/MetaPal_System_Architecture.pdf Graphic file (type pdf)
 <use docs/MetaPal_System_Architecture.pdf>
 Package pdftex.def Info: docs/MetaPal_System_Architecture.pdf  used on input li
-ne 71.
+ne 91.
 (pdftex.def)             Requested size: 226.79846pt x 127.57439pt.
 
-Overfull \hbox (1.231pt too wide) in paragraph at lines 77--78
+Overfull \hbox (1.231pt too wide) in paragraph at lines 97--98
 \T1/aer/m/n/9 The per-cep-tion layer cap-tures user video in real-time through
  []
 
-<docs/perception_layer.pdf, id=13, 963.6pt x 542.025pt>
+<docs/perception_layer.pdf, id=14, 963.6pt x 542.025pt>
 File: docs/perception_layer.pdf Graphic file (type pdf)
 <use docs/perception_layer.pdf>
-Package pdftex.def Info: docs/perception_layer.pdf  used on input line 82.
+Package pdftex.def Info: docs/perception_layer.pdf  used on input line 102.
 (pdftex.def)             Requested size: 226.79846pt x 127.57439pt.
-<docs/understanding_layer.pdf, id=14, 963.6pt x 542.025pt>
+<docs/understanding_layer.pdf, id=15, 963.6pt x 542.025pt>
 File: docs/understanding_layer.pdf Graphic file (type pdf)
 <use docs/understanding_layer.pdf>
-Package pdftex.def Info: docs/understanding_layer.pdf  used on input line 93.
-(pdftex.def)             Requested size: 226.79846pt x 127.57439pt.
-<docs/decision_layer.pdf, id=15, 963.6pt x 542.025pt>
-File: docs/decision_layer.pdf Graphic file (type pdf)
-<use docs/decision_layer.pdf>
-Package pdftex.def Info: docs/decision_layer.pdf  used on input line 104.
+Package pdftex.def Info: docs/understanding_layer.pdf  used on input line 113.
 (pdftex.def)             Requested size: 226.79846pt x 127.57439pt.
 [2 <./docs/MetaPal_System_Architecture.pdf> <./docs/perception_layer.pdf> <./do
-cs/understanding_layer.pdf> <./docs/decision_layer.pdf>]
-<docs/expression_layer.pdf, id=115, 963.6pt x 542.025pt>
+cs/understanding_layer.pdf>]
+<docs/decision_layer.pdf, id=96, 963.6pt x 542.025pt>
+File: docs/decision_layer.pdf Graphic file (type pdf)
+<use docs/decision_layer.pdf>
+Package pdftex.def Info: docs/decision_layer.pdf  used on input line 124.
+(pdftex.def)             Requested size: 226.79846pt x 127.57439pt.
+<docs/expression_layer.pdf, id=97, 963.6pt x 542.025pt>
 File: docs/expression_layer.pdf Graphic file (type pdf)
 <use docs/expression_layer.pdf>
-Package pdftex.def Info: docs/expression_layer.pdf  used on input line 115.
+Package pdftex.def Info: docs/expression_layer.pdf  used on input line 137.
 (pdftex.def)             Requested size: 226.79846pt x 127.57439pt.
 
-Overfull \hbox (14.34818pt too wide) in paragraph at lines 119--119
+Overfull \hbox (14.34818pt too wide) in paragraph at lines 141--141
 []\secfnt EVALUATION AND PRE-LIM-I-NARY FEED-
  []
 
-<docs/MetaPal_System_Deployment.png, id=116, 1107.13625pt x 872.25874pt>
+<docs/MetaPal_System_Deployment.png, id=98, 1107.13625pt x 872.25874pt>
 File: docs/MetaPal_System_Deployment.png Graphic file (type png)
 <use docs/MetaPal_System_Deployment.png>
 Package pdftex.def Info: docs/MetaPal_System_Deployment.png  used on input line
- 128.
+ 150.
 (pdftex.def)             Requested size: 226.79846pt x 178.68109pt.
 
-Overfull \hbox (8.39496pt too wide) in paragraph at lines 138--139
+Overfull \hbox (2.52748pt too wide) in paragraph at lines 160--161
+\T1/aer/m/n/9 Pre-lim-i-nary anal-y-sis showed that the sys-tem's emo-tion reco
+g-
+ []
+
+
+Overfull \hbox (1.56409pt too wide) in paragraph at lines 160--161
+\T1/aer/m/n/9 from high-context cul-tures re-ceived higher sen-si-tiv-ity weigh
+ts
+ []
+
+
+Overfull \hbox (8.39496pt too wide) in paragraph at lines 164--165
 []\T1/aer/b/n/9 Process\T1/aer/m/n/9 : Par-tic-i-pants com-pleted sev-eral week
 s of cross-cultural
  []
 
-
-Overfull \hbox (2.93306pt too wide) in paragraph at lines 155--156
+[3 <./docs/decision_layer.pdf> <./docs/expression_layer.pdf> <./docs/MetaPal_Sy
+stem_Deployment.png>]
+Overfull \hbox (2.93306pt too wide) in paragraph at lines 181--182
 []\T1/aer/b/n/9 Paradigm Shift\T1/aer/m/n/9 : Meta-Pal re-con-structs human-com
 puter
  []
 
-[3 <./docs/expression_layer.pdf> <./docs/MetaPal_System_Deployment.png>]
-(./final_paper.bbl) [4] (./final_paper.aux)
+
+Overfull \hbox (3.10603pt too wide) in paragraph at lines 200--201
+\T1/aer/b/n/9 nolo-gies can be sys-tem-at-i-cally in-te-grated to solve a real,
+ under-
+ []
+
+
+Overfull \hbox (2.93054pt too wide) in paragraph at lines 207--208
+\T1/aer/m/n/9 oral train-ing for in-ter-na-tional stu-dents, ad-dress-ing emo-
+ []
+
+
+Overfull \hbox (8.40207pt too wide) in paragraph at lines 211--212
+\T1/aer/m/n/9 end-to-end la-tency, en-abling nat-u-ral turn-taking in cross-
+ []
+
+
+Overfull \hbox (2.1859pt too wide) in paragraph at lines 225--226
+[]\T1/aer/b/n/9 System Com-plete-ness\T1/aer/m/n/9 : Com-plete tech-ni-cal ar-c
+hi-tec-ture:
+ []
+
+
+Overfull \hbox (1.95883pt too wide) in paragraph at lines 225--226
+\T1/aer/m/n/9 real-time mul-ti-modal per-cep-tion, emotion-semantic un-
+ []
+
+
+Overfull \hbox (11.23993pt too wide) in paragraph at lines 234--235
+\T1/aer/m/n/9 search and De-vel-op-ment Pro-gram of China (2023YFC3604802),
+ []
+
+(./final_paper.bbl [4]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+) [5]
+(./final_paper.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 4151 strings out of 467525
- 62778 string characters out of 5418982
- 477076 words of memory out of 5000000
- 32984 multiletter control sequences out of 15000+600000
- 671803 words of font info for 90 fonts, out of 8000000 for 9000
+ 4159 strings out of 467525
+ 62868 string characters out of 5418982
+ 481092 words of memory out of 5000000
+ 32989 multiletter control sequences out of 15000+600000
+ 673956 words of font info for 93 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 87i,9n,93p,974b,246s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 87i,13n,93p,974b,273s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmb10.pfb>
-</usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></u
-sr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr
-/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmti9.pfb></usr/l
-ocal/texlive/2026/texmf-dist/fonts/type1/urw/helvetic/uhvb8a.pfb></usr/local/te
-xlive/2026/texmf-dist/fonts/type1/urw/helvetic/uhvr8a.pfb></usr/local/texlive/2
-026/texmf-dist/fonts/type1/urw/times/utmb8a.pfb>
-Output written on final_paper.pdf (4 pages, 4438118 bytes).
+</usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi9.pfb></
+usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr
+/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr/lo
+cal/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr/loca
+l/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmti9.pfb></usr/local/
+texlive/2026/texmf-dist/fonts/type1/urw/helvetic/uhvb8a.pfb></usr/local/texlive
+/2026/texmf-dist/fonts/type1/urw/helvetic/uhvr8a.pfb></usr/local/texlive/2026/t
+exmf-dist/fonts/type1/urw/times/utmb8a.pfb>
+Output written on final_paper.pdf (5 pages, 4463926 bytes).
 PDF statistics:
- 214 PDF objects out of 1000 (max. 8388607)
- 81 compressed objects within 1 object stream
+ 227 PDF objects out of 1000 (max. 8388607)
+ 89 compressed objects within 1 object stream
  0 named destinations out of 1000 (max. 500000)
  31 words of extra memory for PDF output out of 10000 (max. 10000000)
 

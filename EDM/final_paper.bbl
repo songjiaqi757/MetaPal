@@ -76,6 +76,33 @@ R.~W. Picard.
 \newblock Affective computing: Challenges.
 \newblock {\em International Journal of Social Robotics}, 2(3):193--198, 2010.
 
+\bibitem{wang2025d2sp}
+H.~Wang, X.~Mai, Z.~Tao, X.~Tong, J.~Lin, Y.~Wang, J.~Yu, S.~Yan, Z.~Zhou, and
+  W.~Zhang.
+\newblock D2sp: Dynamic dual-stage purification framework for dual noise
+  mitigation in vision-based affective recognition.
+\newblock In {\em CVPR}, 2025.
+
+\bibitem{wang2026hief}
+H.~Wang, X.~Mai, Z.~Tao, J.~Yu, Z.~Zhou, X.~Tong, S.~Yan, Q.~Zhao, S.~Gao,
+  Y.~Wang, and W.~Zhang.
+\newblock Hi-ef: Benchmarking for human-interaction-based emotion forecasting.
+\newblock In {\em AAAI}, 2026.
+
+\bibitem{wang2022affective}
+Y.~Wang, W.~Song, W.~Tao, D.~Yang, A.~Liotta, X.~Li, S.~Gao, Y.~Sun, W.~Ge,
+  W.~Zhang, and W.~Zhang.
+\newblock A systematic review on affective computing: Emotion models,
+  databases, and recent advances.
+\newblock {\em Information Fusion}, 2022.
+\newblock ESI Highly Cited Paper.
+
+\bibitem{wang2022ferv39k}
+Y.~Wang, Y.~Sun, Y.~Huang, Z.~Liu, S.~Gao, W.~Zhang, W.~Ge, and W.~Zhang.
+\newblock Ferv39k: A large-scale multi-scene dataset for facial expression
+  recognition in videos.
+\newblock In {\em CVPR}, 2022.
+
 \bibitem{ref12}
 A.~E. Woolfolk, K.~A. Davis, and S.~J. Pape.
 \newblock Teacher talk to diverse learners: A study of teacher-student
@@ -84,7 +111,7 @@ A.~E. Woolfolk, K.~A. Davis, and S.~J. Pape.
 
 \bibitem{ref5}
 Y.~Zhang and A.~Goodwin.
-\newblock Unpacking the complexity of international chinese doctoral students\'
+\newblock Unpacking the complexity of international chinese doctoral students'
   learning and adjustment experiences.
 \newblock {\em Higher Education}, 62(5):595--613, 2011.
 
