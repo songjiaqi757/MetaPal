@@ -1,4 +1,3 @@
-```markdown
 # MetaPal
 
 **A New Paradigm for Human-Computer Interaction — From Command Response to Emotional Empathy**
@@ -148,11 +147,11 @@ cd MetaPal
 
 # 2. 创建并激活虚拟环境（二选一）
 # 方法A：conda
-conda create -n MetaPal python=3.9
+conda create -n MetaPal python=3.11
 conda activate MetaPal
 
 # 方法B：venv
-python -m venv venv
+python3.11 -m venv venv
 # Windows:
 venv\Scripts\activate
 # Mac/Linux:
@@ -168,7 +167,12 @@ python manage.py migrate
 python manage.py createsuperuser
 
 # 6. 运行开发服务器
-python manage.py runserver
+python manage.py runserver  
+
+
+# 7.华师大校园网部署
+python manage.py runserver_plus 0.0.0.0:8000 --cert-file cert.pem --key-file key.pem
+nohup python manage.py runserver_plus 0.0.0.0:8000 --cert-file cert.pem --key-file key.pem > server.log 2>&1 &
 ```
 
 ---
@@ -187,7 +191,7 @@ git checkout -b your-feature-branch
 # 3. 开始开发...
 
 # 4. 推送并创建PR
-git push origin your-feature-branch
+git push origin your-feature-branch  #✅ 方案一：SSH 方式（一劳永逸，推荐）  ✅ 方案二：私人令牌（HTTPS，不推荐）
 # 然后在 Gitee 上创建 Pull Request
 ```
 
@@ -213,5 +217,3 @@ git push origin your-feature-branch
 ---
 
 **我们携手一路同行。**
-```
-

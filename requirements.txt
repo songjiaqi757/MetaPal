@@ -2,7 +2,14 @@
 # MetaPal（数智学伴） is licensed under Mulan PSL v2.
 # See LICENSE file for details.
 
-accelerate==1.11.0
+# ============================================================
+# 依赖说明：
+# 1. 以下列表为 MetaPal 核心系统（CPU 环境）的必需依赖。
+# 2. 经实测，accelerate, torch, torchaudio, audioop-lts 四个包在 CPU 环境下无需安装。
+# 3. 这四个包是为未来扩展至 GPU 环境，进行本地化模型训练/推理所预留。
+# ============================================================
+
+# ========== 核心依赖 ==========
 addict==2.4.0
 aiohappyeyeballs==2.6.1
 aiohttp==3.13.2
@@ -15,7 +22,6 @@ antlr4-python3-runtime==4.9.3
 anyio==4.11.0
 asgiref==3.10.0
 attrs==25.4.0
-audioop-lts==0.2.2
 audioread==3.1.0
 babel==2.17.0
 black==25.11.0
@@ -149,9 +155,7 @@ tensorboardX==2.6.4
 termcolor==3.2.0
 threadpoolctl==3.6.0
 tokenizers==0.21.4
-torch==2.9.0
 torch-complex==0.4.4
-torchaudio==2.9.0
 tqdm==4.67.1
 # ViTImageProcessor 在较新版本中可用；旧版本 (<4.27) 会导致导入失败
 # 2026-03-07: 更新为 >=4.30 以支持 HardlyHumans/Facial-expression-detection
@@ -168,3 +172,12 @@ yacs==0.1.8
 yarl==1.22.0
 zhipuai==2.1.5.20250825
 deepseek==1.0.0
+
+# ============================================================
+# 可选扩展依赖 (为未来 GPU 环境下的本地模型训练/推理预留)
+# 经实测，以下 4 个包在当前 CPU 生产环境下无需安装。
+# ============================================================
+# accelerate
+# torch==2.9.0
+# torchaudio==2.9.0
+# audioop-lts==0.2.2
