@@ -1,4 +1,3 @@
-```markdown
 # MetaPal
 
 **A New Paradigm for Human-Computer Interaction — From Command Response to Emotional Empathy**
@@ -148,11 +147,11 @@ cd MetaPal
 
 # 2. 创建并激活虚拟环境（二选一）
 # 方法A：conda
-conda create -n MetaPal python=3.9
+conda create -n MetaPal python=3.11
 conda activate MetaPal
 
 # 方法B：venv
-python -m venv venv
+python3.11 -m venv venv
 # Windows:
 venv\Scripts\activate
 # Mac/Linux:
@@ -213,5 +212,3 @@ git push origin your-feature-branch
 ---
 
 **我们携手一路同行。**
-```
-

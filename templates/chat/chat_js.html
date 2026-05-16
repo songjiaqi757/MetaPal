@@ -381,7 +381,7 @@
 
         async startVideoCall() {
             try {
-                this.updateCallStatus('正在启动3D数字人视频通话...');
+                this.updateCallStatus('正在启动2D数字人视频通话...');
                 
                 const response = await fetch('/chat/digital_human/start_video_call/', {
                     method: 'POST',
@@ -522,7 +522,7 @@
         }
 
         initialize3DBeauty() {
-            console.log('初始化3D数字人...');
+            console.log('初始化2D数字人...');
             
             const container = document.getElementById('digital-human-video');
             const wrapper = document.getElementById('digitalHumanVideoWrapper');
@@ -564,7 +564,7 @@
             window.digitalHumanModel = model;
             
             console.log('✅ 数字人模型已保存到全局变量');
-            console.log('3D数字人界面初始化完成');
+            console.log('2D数字人界面初始化完成');
         }
 
         startVoiceRecognition() {
