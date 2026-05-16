@@ -186,7 +186,7 @@ git checkout -b your-feature-branch
 # 3. 开始开发...
 
 # 4. 推送并创建PR
-git push origin your-feature-branch
+git push origin your-feature-branch     #✅ 方案一：使用私人令牌（HTTPS，推荐，最快）   ✅ 方案二：改用 SSH 方式（一劳永逸，无需重复输入）
 # 然后在 Gitee 上创建 Pull Request
 ```
 
