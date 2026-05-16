@@ -167,7 +167,12 @@ python manage.py migrate
 python manage.py createsuperuser
 
 # 6. 运行开发服务器
-python manage.py runserver
+python manage.py runserver  
+
+
+# 7.华师大校园网部署
+python manage.py runserver_plus 0.0.0.0:8000 --cert-file cert.pem --key-file key.pem
+nohup python manage.py runserver_plus 0.0.0.0:8000 --cert-file cert.pem --key-file key.pem > server.log 2>&1 &
 ```
 
 ---
