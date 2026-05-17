@@ -1102,7 +1102,10 @@
                 }
                 
                 this.showToast('通话已结束', 'info');
-                
+                // 标记为非通话状态并更新UI（会恢复语音按钮）
+                this.isInCall = false;
+                try { this.updateCallUI(false); } catch (e) {}
+
                 setTimeout(() => {
                     window.location.reload();
                 }, 500);
@@ -1119,6 +1122,25 @@
                 endCallBtn.style.display = isInCall ? 'flex' : 'none';
             }
             
+            // 隐藏/显示页面侧边的语音输入按钮，防止通话时麦克风冲突
+            try {
+                const voiceBtn = document.getElementById('voiceBtn');
+                if (voiceBtn) {
+                    if (isInCall) {
+                        // 隐藏并在有录音时停止页面端ASR
+                        voiceBtn.style.display = 'none';
+                        if (window.chatInterface && window.chatInterface.isRecording) {
+                            try { window.chatInterface.stopRecording(); } catch (e) {}
+                        }
+                    } else {
+                        // 恢复显示
+                        voiceBtn.style.display = '';
+                    }
+                }
+            } catch (e) {
+                console.warn('更新语音按钮显示状态失败', e);
+            }
+
             // 添加这行代码：切换call-active类
             const videoCallSection = document.getElementById('videoCallSection');
             if (videoCallSection) {
