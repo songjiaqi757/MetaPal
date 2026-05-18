@@ -167,10 +167,10 @@ python manage.py migrate
 python manage.py createsuperuser
 
 # 6. 运行开发服务器
-python manage.py runserver  
+python manage.py runserver  ---情感模块优化 团队成员使用
 
 
-# 7.华师大校园网部署
+# 7.华师大校园网部署    ---校园师生使用 邵辉负责
 python manage.py runserver_plus 0.0.0.0:8000 --cert-file cert.pem --key-file key.pem
 nohup python manage.py runserver_plus 0.0.0.0:8000 --cert-file cert.pem --key-file key.pem > server.log 2>&1 &
 ```
