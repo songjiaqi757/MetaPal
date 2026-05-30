@@ -11,6 +11,7 @@ os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
 EMOTION_VAD = {
     "happy": {"valence": 0.8, "arousal": 0.6, "dominance": 0.6},
     "surprise": {"valence": 0.3, "arousal": 0.8, "dominance": 0.4},
+    "confused": {"valence": -0.2, "arousal": 0.55, "dominance": 0.35},
     "neutral": {"valence": 0.0, "arousal": 0.2, "dominance": 0.5},
     "sad": {"valence": -0.6, "arousal": 0.3, "dominance": 0.3},
     "angry": {"valence": -0.7, "arousal": 0.8, "dominance": 0.7},
@@ -23,52 +24,122 @@ class EmotionService:
     """
     Real-time facial emotion service used by the video-call frame API.
 
-    The browser sends one JPEG frame every few seconds. This service detects the
-    largest face, classifies it with the local ViT model, smooths the result, and
-    returns emotion plus simple VAD/engagement signals for the decision layer.
+    Preferred backend:
+    - MediaPipe Face Landmarker blendshapes + lightweight rule classifier.
+
+    Fallback backend:
+    - Local ViT expression classifier, if MediaPipe cannot be initialized.
     """
 
     def __init__(self, smooth_window=5, surprise_threshold=0.6, frame_skip=1):
         import cv2
-        import torch
-        from transformers import AutoModelForImageClassification, ViTImageProcessor
 
         self.cv2 = cv2
-        self.torch = torch
-        self.ViTImageProcessor = ViTImageProcessor
-        self.AutoModelForImageClassification = AutoModelForImageClassification
-
         self.surprise_threshold = surprise_threshold
         self.frame_skip = max(1, frame_skip)
         self.frame_count = 0
         self.emotion_history = deque(maxlen=smooth_window)
-        self.last_result = {
-            "emotion": "neutral",
+        self.backend = None
+        self.last_result = self._empty_result("neutral")
+
+        try:
+            self._init_mediapipe()
+            self.backend = "mediapipe_blendshape_rules"
+            print("Emotion service loaded with MediaPipe blendshape backend")
+        except Exception as exc:
+            print(f"MediaPipe emotion backend unavailable: {exc}")
+            self._init_vit()
+            self.backend = "vit_expression_classifier"
+            print("Emotion service loaded with ViT fallback backend")
+
+    def _empty_result(self, emotion, has_face=False):
+        return {
+            "emotion": emotion,
             "confidence": 0.0,
             "engagement": 0.0,
-            "has_face": False,
-            **EMOTION_VAD["neutral"],
+            "has_face": has_face,
+            "backend": self.backend,
+            "rationale": "no face detected" if not has_face else "",
+            "features": {},
+            "top_blendshapes": [],
+            **EMOTION_VAD.get(emotion, EMOTION_VAD["neutral"]),
         }
 
-        self.face_detector = cv2.CascadeClassifier(
-            cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
+    def _init_mediapipe(self):
+        import atexit
+        import mediapipe as mp
+        from mediapipe.tasks import python
+        from mediapipe.tasks.python import vision
+
+        model_path = self._resolve_mediapipe_model_path()
+        options = vision.FaceLandmarkerOptions(
+            base_options=python.BaseOptions(model_asset_path=str(model_path)),
+            output_face_blendshapes=True,
+            output_facial_transformation_matrixes=False,
+            num_faces=1,
+            running_mode=vision.RunningMode.IMAGE,
+        )
+        self.mp = mp
+        self.mp_vision = vision
+        self.face_landmarker = vision.FaceLandmarker.create_from_options(options)
+        atexit.register(self.close)
+
+    def close(self):
+        detector = getattr(self, "face_landmarker", None)
+        if detector is not None:
+            try:
+                detector.close()
+            except Exception:
+                pass
+            self.face_landmarker = None
+
+    def _init_vit(self):
+        import torch
+        from transformers import AutoModelForImageClassification, ViTImageProcessor
+
+        self.torch = torch
+        self.ViTImageProcessor = ViTImageProcessor
+        self.AutoModelForImageClassification = AutoModelForImageClassification
+
+        self.face_detector = self.cv2.CascadeClassifier(
+            self.cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
         )
 
-        model_path = self._resolve_model_path()
-        print(f"Loading emotion model from: {model_path}")
+        model_path = self._resolve_vit_model_path()
+        print(f"Loading fallback ViT emotion model from: {model_path}")
         self.processor = ViTImageProcessor.from_pretrained(str(model_path))
         self.model = AutoModelForImageClassification.from_pretrained(str(model_path))
         self.model.eval()
         self.id2label = self.model.config.id2label
-        print("Emotion model loaded successfully")
 
-    def _resolve_model_path(self):
+    def _resolve_mediapipe_model_path(self):
+        configured = getattr(settings, "MEDIAPIPE_FACE_LANDMARKER_PATH", None)
+        candidates = []
+        if configured:
+            candidates.append(Path(configured))
+        candidates.append(
+            Path(settings.BASE_DIR)
+            / "emotion-recognition"
+            / "mediapipe"
+            / "face_landmarker.task"
+        )
+
+        for candidate in candidates:
+            if candidate.exists():
+                return candidate
+
+        raise FileNotFoundError(
+            "MediaPipe face_landmarker.task not found. Download it to "
+            "E:\\MetaPal\\emotion-recognition\\mediapipe\\face_landmarker.task "
+            "or set MEDIAPIPE_FACE_LANDMARKER_PATH."
+        )
+
+    def _resolve_vit_model_path(self):
         configured = getattr(settings, "EMOTION_MODEL_PATH", None)
         candidates = []
         if configured:
             candidates.append(Path(configured))
         candidates.append(Path(settings.BASE_DIR) / "emotion-recognition" / "model")
-        candidates.append(Path("F:/数字学伴/LiwaPal-main/emotion-recognition/model"))
 
         for candidate in candidates:
             if (
@@ -79,7 +150,7 @@ class EmotionService:
                 return candidate
 
         raise FileNotFoundError(
-            "Emotion model not found. Copy the model folder to "
+            "Fallback ViT emotion model not found. Copy the model folder to "
             "E:\\MetaPal\\emotion-recognition\\model or set EMOTION_MODEL_PATH."
         )
 
@@ -93,13 +164,160 @@ class EmotionService:
         score = 0.45
         if emotion in {"happy", "surprise"} and confidence > 0.4:
             score += 0.3
+        if emotion == "confused" and confidence > 0.45:
+            score += 0.05
         if confidence > 0.8:
-            score += 0.2
+            score += 0.15
         if emotion in {"sad", "fear"} and confidence > 0.5:
             score -= 0.15
         return round(max(0.0, min(score, 1.0)), 2)
 
-    def _predict_face(self, face_img_bgr):
+    def _score(self, scores, name):
+        return float(scores.get(name, 0.0))
+
+    def _avg(self, scores, *names):
+        if not names:
+            return 0.0
+        return sum(self._score(scores, name) for name in names) / len(names)
+
+    def _classify_blendshapes(self, scores):
+        smile = self._avg(scores, "mouthSmileLeft", "mouthSmileRight")
+        frown = self._avg(scores, "mouthFrownLeft", "mouthFrownRight")
+        brow_down = self._avg(scores, "browDownLeft", "browDownRight")
+        brow_inner_up = self._score(scores, "browInnerUp")
+        eye_squint = self._avg(scores, "eyeSquintLeft", "eyeSquintRight")
+        eye_wide = self._avg(scores, "eyeWideLeft", "eyeWideRight")
+        jaw_open = self._score(scores, "jawOpen")
+        mouth_press = self._avg(scores, "mouthPressLeft", "mouthPressRight")
+        mouth_lower_down = self._avg(scores, "mouthLowerDownLeft", "mouthLowerDownRight")
+        smile_left = self._score(scores, "mouthSmileLeft")
+        smile_right = self._score(scores, "mouthSmileRight")
+        smile_asymmetry = abs(smile_left - smile_right)
+
+        features = {
+            "mouthSmile": round(smile, 3),
+            "mouthSmileLeft": round(smile_left, 3),
+            "mouthSmileRight": round(smile_right, 3),
+            "mouthSmileAsymmetry": round(smile_asymmetry, 3),
+            "mouthFrown": round(frown, 3),
+            "browDown": round(brow_down, 3),
+            "browInnerUp": round(brow_inner_up, 3),
+            "eyeSquint": round(eye_squint, 3),
+            "eyeWide": round(eye_wide, 3),
+            "jawOpen": round(jaw_open, 3),
+            "mouthPress": round(mouth_press, 3),
+            "mouthLowerDown": round(mouth_lower_down, 3),
+        }
+
+        is_clear_smile = smile > 0.28 and brow_down < 0.45
+        is_subtle_smile = (
+            smile > 0.18
+            and max(smile_left, smile_right) > 0.28
+            and brow_down < 0.5
+            and frown < 0.15
+            and mouth_press < 0.2
+        )
+        is_smiling_eye_pattern = smile > 0.16 and eye_squint > 0.18 and brow_down < 0.42
+        is_low_score_smile = (
+            smile > 0.02
+            and eye_squint > 0.22
+            and brow_down < 0.12
+            and frown < 0.03
+            and mouth_press < 0.08
+            and jaw_open < 0.08
+        )
+
+        if is_clear_smile or is_subtle_smile or is_smiling_eye_pattern or is_low_score_smile:
+            emotion = "happy"
+            if is_low_score_smile and not (is_clear_smile or is_subtle_smile or is_smiling_eye_pattern):
+                confidence = min(0.72, 0.46 + eye_squint * 0.35 + smile * 0.8)
+                rationale = "嘴角上扬分数较低，但眼部有笑意、无皱眉和嘴角下撇，判断为轻微积极/微笑状态。"
+            else:
+                confidence = min(
+                    0.95,
+                    0.5 + smile * 0.65 + max(smile_left, smile_right) * 0.15,
+                )
+                rationale = "嘴角上扬明显，眉头没有明显下压，判断为积极/愉快状态。"
+        elif eye_wide > 0.35 and jaw_open > 0.25:
+            emotion = "surprise"
+            confidence = min(0.9, 0.45 + (eye_wide + jaw_open) * 0.35)
+            rationale = "眼睛睁大且下颌张开，判断为惊讶或突然反应。"
+        elif brow_down > 0.35 and eye_squint > 0.25 and smile < 0.35:
+            emotion = "confused"
+            confidence = min(0.9, 0.45 + (brow_down + eye_squint) * 0.3)
+            rationale = "眉头下压、眼部收紧且没有明显微笑，判断为困惑或认知负荷较高。"
+        elif (
+            brow_inner_up > 0.42
+            and smile < 0.08
+            and (
+                frown > 0.06
+                or mouth_lower_down > 0.35
+                or (eye_squint < 0.18 and mouth_press > 0.12)
+            )
+        ):
+            emotion = "sad"
+            confidence = min(0.85, 0.45 + brow_inner_up * 0.35 + frown * 0.2)
+            rationale = "内眉上扬且嘴角缺少上扬，判断为低落或需要鼓励。"
+        elif brow_down > 0.55 and mouth_press > 0.25 and smile < 0.2:
+            emotion = "angry"
+            confidence = min(0.85, 0.45 + brow_down * 0.3 + mouth_press * 0.2)
+            rationale = "眉头强烈下压并伴随嘴唇紧压，判断为强负面或挫败状态。"
+        else:
+            emotion = "neutral"
+            confidence = 0.55
+            rationale = "没有明显微笑、惊讶、困惑或低落特征，判断为平稳状态。"
+
+        return emotion, round(confidence, 2), features, rationale
+
+    def _analyze_with_mediapipe(self, frame):
+        image_rgb = self.cv2.cvtColor(frame, self.cv2.COLOR_BGR2RGB)
+        mp_image = self.mp.Image(
+            image_format=self.mp.ImageFormat.SRGB,
+            data=image_rgb,
+        )
+        result = self.face_landmarker.detect(mp_image)
+
+        if not result.face_landmarks or not result.face_blendshapes:
+            self.last_result = self._empty_result("neutral", has_face=False)
+            self.last_result["backend"] = self.backend
+            return self.last_result
+
+        categories = result.face_blendshapes[0]
+        scores = {item.category_name: float(item.score) for item in categories}
+        current_emotion, confidence, features, current_rationale = self._classify_blendshapes(scores)
+        smoothed_emotion = self._smooth_emotion(current_emotion)
+        vad = EMOTION_VAD.get(smoothed_emotion, EMOTION_VAD["neutral"])
+        rationale = current_rationale
+        if smoothed_emotion != current_emotion:
+            rationale = (
+                f"当前帧倾向 {current_emotion}，但平滑窗口综合后输出 "
+                f"{smoothed_emotion}；当前帧理由：{current_rationale}"
+            )
+        top_blendshapes = sorted(
+            (
+                {"name": item.category_name, "score": round(float(item.score), 3)}
+                for item in categories
+            ),
+            key=lambda item: item["score"],
+            reverse=True,
+        )[:12]
+
+        self.last_result = {
+            "emotion": smoothed_emotion,
+            "confidence": confidence,
+            "engagement": self._compute_engagement(smoothed_emotion, confidence, True),
+            "has_face": True,
+            "backend": self.backend,
+            "rationale": rationale,
+            "current_emotion": current_emotion,
+            "smoothed_emotion": smoothed_emotion,
+            "features": features,
+            "top_blendshapes": top_blendshapes,
+            **vad,
+        }
+        return self.last_result
+
+    def _predict_vit_face(self, face_img_bgr):
         import torch.nn.functional as F
         from PIL import Image
 
@@ -115,25 +333,13 @@ class EmotionService:
         emotion = self.id2label[top_index.item()].lower()
         return emotion, top_probability.item()
 
-    def analyze_frame(self, frame):
-        if frame is None:
-            return self.last_result
-
-        self.frame_count += 1
-        if self.frame_count % self.frame_skip != 0:
-            return self.last_result
-
+    def _analyze_with_vit(self, frame):
         gray = self.cv2.cvtColor(frame, self.cv2.COLOR_BGR2GRAY)
         faces = self.face_detector.detectMultiScale(gray, 1.1, 4)
 
         if len(faces) == 0:
-            self.last_result = {
-                "emotion": "neutral",
-                "confidence": 0.0,
-                "engagement": 0.0,
-                "has_face": False,
-                **EMOTION_VAD["neutral"],
-            }
+            self.last_result = self._empty_result("neutral", has_face=False)
+            self.last_result["backend"] = self.backend
             return self.last_result
 
         x, y, width, height = max(faces, key=lambda face: face[2] * face[3])
@@ -141,7 +347,7 @@ class EmotionService:
             return self.last_result
 
         face_img = frame[y : y + height, x : x + width]
-        raw_emotion, confidence = self._predict_face(face_img)
+        raw_emotion, confidence = self._predict_vit_face(face_img)
 
         if raw_emotion == "surprise" and confidence < self.surprise_threshold:
             raw_emotion = "neutral"
@@ -153,6 +359,10 @@ class EmotionService:
             "confidence": round(confidence, 2),
             "engagement": self._compute_engagement(emotion, confidence, True),
             "has_face": True,
+            "backend": self.backend,
+            "rationale": "fallback ViT classifier output; no blendshape rationale available",
+            "features": {},
+            "top_blendshapes": [],
             "face_box": {
                 "x": int(x),
                 "y": int(y),
@@ -162,6 +372,18 @@ class EmotionService:
             **vad,
         }
         return self.last_result
+
+    def analyze_frame(self, frame):
+        if frame is None:
+            return self.last_result
+
+        self.frame_count += 1
+        if self.frame_count % self.frame_skip != 0:
+            return self.last_result
+
+        if self.backend == "mediapipe_blendshape_rules":
+            return self._analyze_with_mediapipe(frame)
+        return self._analyze_with_vit(frame)
 
     def analyze_emotion(self, frame):
         return self.analyze_frame(frame)

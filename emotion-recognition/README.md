@@ -10,7 +10,9 @@
 浏览器摄像头画面
   -> 前端每 2 秒抓取一帧 JPEG
   -> POST /chat/api/emotion/analyze/
-  -> 后端调用 ViT 表情识别模型
+  -> 后端优先调用 MediaPipe Face Landmarker
+  -> 输出 face blendshape scores
+  -> 轻量规则分类器生成 emotion + rationale
   -> 生成标准化 emotion_state
   -> 写入 chat/services/emotion_state.py 管理的统一状态
   -> 决策层、LLM 层、表达层等模块按需读取
@@ -24,7 +26,8 @@ emotion-recognition/
 ├── test_image.py           # 单张图片测试脚本
 ├── test_video.py           # 视频文件测试脚本
 ├── image.png               # 测试图片
-└── model/                  # 本地 ViT 模型文件，不提交到 Git
+├── mediapipe/              # Face Landmarker .task 文件，不提交到 Git
+└── model/                  # ViT 备用模型文件，不提交到 Git
 ```
 
 Django 项目实际调用的服务在：
@@ -49,7 +52,42 @@ media/emotion_state/latest.json
 
 ## 模型文件
 
-模型目录必须放在：
+当前优先使用 MediaPipe Face Landmarker：
+
+```text
+E:\MetaPal\emotion-recognition\mediapipe\face_landmarker.task
+```
+
+这个目录里的 `.task` 文件不是 happy/sad 情绪分类器，而是 Google MediaPipe 的人脸关键点与表情动作特征提取器。它会从当前帧中检测人脸，并输出嘴角、眉毛、眼睛、下颌等 blendshape scores，例如：
+
+```json
+{
+  "mouthSmileLeft": 0.31,
+  "mouthSmileRight": 0.24,
+  "browDownLeft": 0.12,
+  "browDownRight": 0.18,
+  "eyeSquintLeft": 0.22,
+  "eyeSquintRight": 0.19
+}
+```
+
+真正把这些分数翻译成 `happy`、`confused`、`sad` 等标签的是：
+
+```text
+chat/services/emotion_service.py
+```
+
+下载命令：
+
+```powershell
+cd E:\MetaPal
+New-Item -ItemType Directory -Force -Path emotion-recognition\mediapipe | Out-Null
+Invoke-WebRequest -Uri "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task" -OutFile "emotion-recognition\mediapipe\face_landmarker.task"
+```
+
+这个 `.task` 文件约 3.8MB，不提交到 Gitee。
+
+如果 MediaPipe 初始化失败，后端会回退到原来的 ViT 模型。ViT 备用模型目录必须放在：
 
 ```text
 E:\MetaPal\emotion-recognition\model
@@ -63,7 +101,7 @@ model.safetensors
 preprocessor_config.json
 ```
 
-`model.safetensors` 体积较大，不要提交到 Gitee。团队成员首次运行时，需要单独获得 `model/` 目录并放到上述位置。
+`model.safetensors` 体积较大，不要提交到 Gitee。团队成员首次运行时，如果需要 ViT fallback，需要单独获得 `model/` 目录并放到上述位置。
 
 ## 标准输出格式
 
@@ -87,11 +125,13 @@ preprocessor_config.json
     "confidence": 0.39,
     "engagement": 0.45,
     "has_face": true,
-    "face_box": {
-      "x": 84,
-      "y": 36,
-      "width": 287,
-      "height": 287
+    "backend": "mediapipe_blendshape_rules",
+    "rationale": "嘴角上扬明显，眉头没有明显下压，判断为积极/愉快状态。",
+    "features": {
+      "mouthSmile": 0.865,
+      "browDown": 0.217,
+      "eyeSquint": 0.487,
+      "jawOpen": 0.357
     },
     "valence": 0.8,
     "arousal": 0.6,
@@ -102,14 +142,81 @@ preprocessor_config.json
 
 字段含义：
 
-- `emotion`：情绪类别，例如 `happy`、`neutral`、`sad`、`angry`、`surprise`。
+- `emotion`：情绪类别，例如 `happy`、`neutral`、`confused`、`sad`、`angry`、`surprise`。
 - `confidence`：模型置信度。
 - `engagement`：参与度估计，供教学策略使用。
 - `has_face`：是否检测到有效人脸。
 - `valence`：情绪效价，正值偏积极，负值偏消极。
 - `arousal`：唤醒度，数值越高表示情绪越强烈。
 - `dominance`：掌控感，数值越高表示状态越主动。
-- `raw`：模型原始输出，保留人脸框等调试信息。
+- `raw.backend`：当前情感后端，优先为 `mediapipe_blendshape_rules`，失败时为 `vit_expression_classifier`。
+- `raw.rationale`：可解释的情感判断理由，供 Emotional Rationale Verifier 使用。
+- `raw.features`：从 blendshape scores 汇总出来的关键面部特征。
+- `raw.top_blendshapes`：当前帧分数最高的若干 blendshape，适合调试。
+
+## MediaPipe 规则分类器
+
+MediaPipe 不直接输出 `happy/sad`，而是输出嘴角、眉毛、眼睛、下颌等 blendshape 分数。当前后端用一个轻量规则分类器生成情绪。
+
+后端会先把左右两侧的原始分数汇总成更稳定的 `features`：
+
+```text
+mouthSmile = average(mouthSmileLeft, mouthSmileRight)
+browDown = average(browDownLeft, browDownRight)
+eyeSquint = average(eyeSquintLeft, eyeSquintRight)
+mouthFrown = average(mouthFrownLeft, mouthFrownRight)
+```
+
+当前规则大致如下：
+
+```text
+清晰微笑:
+mouthSmile > 0.28 + browDown < 0.45
+  -> happy
+
+轻微/单侧微笑:
+mouthSmile > 0.18 + max(mouthSmileLeft, mouthSmileRight) > 0.28
++ browDown < 0.5 + mouthFrown < 0.15 + mouthPress < 0.2
+  -> happy
+
+笑眼模式:
+mouthSmile > 0.16 + eyeSquint > 0.18 + browDown < 0.42
+  -> happy
+
+低嘴角分数的轻微笑:
+mouthSmile > 0.02 + eyeSquint > 0.22
++ browDown < 0.12 + mouthFrown < 0.03
++ mouthPress < 0.08 + jawOpen < 0.08
+  -> happy
+
+eyeWide 高 + jawOpen 高
+  -> surprise
+
+browDown 高 + eyeSquint 高 + smile 低
+  -> confused
+
+browInnerUp 高 + smile 很低 + 嘴部低落信号
+  -> sad
+
+browDown 很高 + mouthPress 高 + smile 很低
+  -> angry
+```
+
+这种方式不追求一次性“猜准所有情绪”，而是优先输出可解释、可调参、适合实时的学习状态信号。后续如果有课堂数据，可以把这些 `features` 作为输入训练 Logistic Regression、RandomForest 或小 MLP。
+
+注意：在实际摄像头里，有些人的微笑不会让 `mouthSmile` 分数很高，尤其是含蓄微笑、礼貌笑、摄像头角度偏低或人脸较小时。因此当前规则额外支持“低嘴角分数的轻微笑”：只要眼部有笑意、没有皱眉、没有嘴角下撇或嘴唇紧压，就可以输出低置信度 `happy`，避免把笑脸误判为 `sad`。
+
+为避免平滑窗口造成解释和标签不一致，后端还会输出：
+
+```json
+{
+  "emotion": "happy",
+  "current_emotion": "happy",
+  "smoothed_emotion": "happy"
+}
+```
+
+如果当前帧和窗口平滑后的结果不同，`rationale` 会明确说明“当前帧倾向什么，平滑后输出什么”。
 
 ## 其他模块如何读取
 
@@ -242,15 +349,23 @@ python -c "import os; os.environ.setdefault('DJANGO_SETTINGS_MODULE','MetaPal.se
 
 ## 常见问题
 
-### 1. 找不到模型
+### 1. 找不到 MediaPipe 模型
 
 报错类似：
 
 ```text
-Emotion model not found
+MediaPipe face_landmarker.task not found
 ```
 
-请确认模型文件位于：
+请先下载：
+
+```powershell
+cd E:\MetaPal
+New-Item -ItemType Directory -Force -Path emotion-recognition\mediapipe | Out-Null
+Invoke-WebRequest -Uri "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task" -OutFile "emotion-recognition\mediapipe\face_landmarker.task"
+```
+
+如果 MediaPipe 模型不存在，但 ViT 备用模型存在，后端会尝试回退到：
 
 ```text
 E:\MetaPal\emotion-recognition\model
@@ -299,7 +414,8 @@ $env:KMP_DUPLICATE_LIB_OK="TRUE"
 
 ```text
 emotion-recognition/model/
+emotion-recognition/mediapipe/*.task
 media/emotion_state/
 ```
 
-提交代码时只提交服务代码、接口和 README，不要提交模型权重或运行时情绪状态快照。
+提交代码时只提交服务代码、接口和 README，不要提交模型权重、`.task` 文件或运行时情绪状态快照。

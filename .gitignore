@@ -19,3 +19,4 @@ media/emotion_state/
 
 # Local emotion model weights are large; keep them local.
 emotion-recognition/model/
+emotion-recognition/mediapipe/*.task

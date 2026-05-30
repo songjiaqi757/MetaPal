@@ -73,7 +73,7 @@ def decide_teaching_strategy(
 
     # 认知困惑 (Cognitive Dissonance) -> 学习发生的时刻，但需要支架。
     # 注意：在学习场景中，Surprise 往往代表"没想到这么难"或"被卡住"。
-    CONFUSION = ["surprise"]
+    CONFUSION = ["surprise", "confused"]
 
     # 积极/平稳情绪 -> 适合高强度学习或挑战的心流状态。
     POSITIVE_NEUTRAL = ["happy", "neutral"]
