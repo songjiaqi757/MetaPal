@@ -38,6 +38,11 @@ urlpatterns = [
         views.analyze_frame,
         name="analyze_frame",
     ),
+    path(
+        "api/emotion/latest/",
+        views.latest_emotion_state,
+        name="latest_emotion_state",
+    ),
     # 数字人视频通话路由
     path(
         "digital_human/start_video_call/",

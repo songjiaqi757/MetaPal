@@ -15,3 +15,7 @@ env/
 
 # Media files (optional)
 media/audio/
+media/emotion_state/
+
+# Local emotion model weights are large; keep them local.
+emotion-recognition/model/
