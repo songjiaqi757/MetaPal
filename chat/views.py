@@ -22,7 +22,7 @@ from .services.digital_human import DigitalHumanService
 from .services.llm_service import create_chat_completion
 from .services.interaction_service import InteractionService
 from .services.ise_service import IseService
-from .services.decision_logic import decide_teaching_strategy
+from strategy_decider import decide_teaching_strategy
 from .services.emotion_service import get_emotion_service
 
 # 初始化服务
