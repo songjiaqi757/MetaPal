@@ -2,7 +2,7 @@ import re
 
 
 class RAGService:
-    """轻量级 RAG 服务（MVP 版，内置词汇数据）。"""
+    """Lightweight MVP RAG service backed by a small in-memory vocabulary set."""
 
     def __init__(self):
         self._vocab_entries = [
@@ -85,14 +85,7 @@ class RAGService:
         return re.findall(r"[\u4e00-\u9fff]{1,4}|[a-zA-Z0-9]+", text.lower())
 
     def retrieve(self, query, filters=None, top_k=3):
-        """
-        根据 query 返回相关词汇知识。
-
-        Args:
-            query: 用户输入
-            filters: 过滤条件（MVP 支持 hsk_level）
-            top_k: 返回数量
-        """
+        """Return the most relevant vocabulary entries for a learner query."""
         filters = filters or {}
         tokens = self._tokenize(query)
         if not tokens:
@@ -101,7 +94,9 @@ class RAGService:
         hsk_level = filters.get("hsk_level")
         candidates = self._vocab_entries
         if hsk_level:
-            candidates = [entry for entry in candidates if entry["hsk_level"] == hsk_level]
+            candidates = [
+                entry for entry in candidates if entry["hsk_level"] == hsk_level
+            ]
 
         scored = []
         for entry in candidates:
@@ -134,7 +129,7 @@ class RAGService:
 
     @staticmethod
     def build_context(retrieved_items):
-        """把检索结果格式化为可注入 system prompt 的文本。"""
+        """Format retrieval results as a compact system prompt supplement."""
         if not retrieved_items:
             return (
                 "【RAG词汇知识】\n"
