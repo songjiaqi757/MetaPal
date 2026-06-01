@@ -115,14 +115,7 @@ MetaPal/
 │   ├── 📄 models.py                  # 数据模型(用户、对话、消息)
 │   ├── 📄 tests.py
 │   ├── 📄 views.py                   # 视图函数
-│   ├── 📄 urls.py                    # 应用URL路由
-│   └── 📁 services/                  # 服务层
-│       ├── 📄 __init__.py
-│       ├── 📄 voice_service.py       # 语音服务
-│       ├── 📄 digital_human.py       # 数字人服务
-│       ├── 📄 subtitles_service.py   # 中英文字幕服务
-│       ├── 📄 trtc_bridge.py         # TTS驱动Live2D逻辑中枢
-│       └── 📄 llm_service.py         # 大模型重构prompt：情感+ASR评级→TTS/字幕/交互逻辑
+│   └── 📄 urls.py                    # 应用URL路由
 ├── 📁 templates/                     # 模板文件
 │   └── 📁 chat/
 │       ├── 📄 home.html              # 主聊天页面
@@ -134,6 +127,49 @@ MetaPal/
 │   └── 📁 images/
 └── 📁 media/                         # 媒体文件
     └── 📁 audio/                     # 生成的语音文件
+
+## 核心服务架构（情感引擎）
+
+MetaPal的情感引擎架构如下：
+
+├── 📁 chat/services/                 # 核心服务层
+│   ├── 📄 __init__.py                # 服务模块初始化
+│   ├── 📄 voice_service.py           # 🎵 语音服务层：文本转语音、音频处理、缓存管理
+│   │   ├── 支持Edge TTS和gTTS双引擎
+│   │   ├── 提供音频缓存机制
+│   │   └── 处理音频时长计算
+│   ├── 📄 ise_service.py             # 🎤 语音评测服务：讯飞ISE集成、XML解析
+│   │   ├── 生成认证token
+│   │   ├── 解析语音评测结果
+│   │   └── 提供发音评分数据
+│   ├── 📄 emotion_service.py         # 😊 情感识别服务：表情识别、情绪分析
+│   │   ├── 基于OpenCV的面部检测
+│   │   ├── 简单情绪分类算法
+│   │   └── 情绪历史平滑处理
+│   ├── 📄 decision_logic.py         # 🧠 决策逻辑层：教学策略生成、情感反馈
+│   │   ├── 多场景决策逻辑（安抚/鼓励/引导等）
+│   │   ├── 纠错级别控制
+│   │   └── 系统指令生成
+│   ├── 📄 interaction_service.py     # 🎭 交互服务：前端特效控制、UI反馈
+│   │   ├── 支持鲜花、鼓掌、对号等特效
+│   │   ├── 提供前端交互配置
+│   │   └── 信号验证与处理
+│   ├── 📄 llm_service.py            # 🤖 LLM服务层：大模型适配、对话生成
+│   │   ├── Deepseek和智谱AI双适配
+│   │   ├── 统一的聊天完成接口
+│   │   └── 模型自动切换与回退
+│   ├── 📄 subtitles_service.py     # 📝 字幕服务：双语字幕生成、翻译
+│   │   ├── 中文到英文翻译
+│   │   ├── 字幕分段处理
+│   │   └── 时间同步计算
+│   ├── 📄 digital_human.py          # 🎭 数字人服务：表情控制、视频流生成
+│   │   ├── 表情状态管理
+│   │   ├── 说话动画控制
+│   │   └── 视频流生成与处理
+│   └── 📄 trtc_bridge.py            # 🔗 TRTC桥接：视频通话、房间管理
+│       ├── TRTC用户签名生成
+│       ├── 视频房间创建
+│       └── 数字人流集成
 ```
 
 ---
