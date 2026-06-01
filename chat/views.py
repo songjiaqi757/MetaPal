@@ -24,6 +24,11 @@ from .services.interaction_service import InteractionService
 from .services.ise_service import IseService
 from strategy_decider import decide_teaching_strategy
 from .services.emotion_service import get_emotion_service
+from .services.emotion_state import (
+    get_emotion_state_snapshot_path,
+    get_latest_emotion_state,
+    update_emotion_state,
+)
 from .services.rag_service import rag_service
 
 # 初始化服务
@@ -626,6 +631,11 @@ def analyze_frame(request):
         asr_data = data.get("asr_data", {}) or {}
         content_eval = data.get("content_eval", None)
         conversation_id = data.get("conversation_id", None)
+        if conversation_id is not None:
+            try:
+                conversation_id = int(conversation_id)
+            except (TypeError, ValueError):
+                conversation_id = None
 
         if not image_b64:
             return JsonResponse(
@@ -659,6 +669,12 @@ def analyze_frame(request):
             )
 
         emotion = result.get("emotion", "neutral")
+        emotion_state = update_emotion_state(
+            user_id=request.user.id,
+            conversation_id=conversation_id,
+            emotion_result=result,
+            source="video_frame",
+        )
 
         # 调用决策引擎
         decision = decide_teaching_strategy(
@@ -682,6 +698,7 @@ def analyze_frame(request):
         response = {
             "success": True,
             "emotion_result": result,
+            "emotion_state": emotion_state,
             "decision": {
                 "strategy": decision.strategy,
                 "ui_effect": decision.ui_effect,
@@ -698,6 +715,36 @@ def analyze_frame(request):
         return JsonResponse({"success": False, "error": "无效的JSON数据"}, status=400)
     except Exception as e:
         return JsonResponse({"success": False, "error": str(e)}, status=500)
+
+
+@csrf_exempt
+@require_http_methods(["GET"])
+@login_required
+def latest_emotion_state(request):
+    """Return the latest standardized emotion output for downstream modules."""
+    conversation_id = request.GET.get("conversation_id")
+    if conversation_id:
+        try:
+            conversation_id = int(conversation_id)
+        except ValueError:
+            return JsonResponse(
+                {"success": False, "error": "conversation_id must be an integer"},
+                status=400,
+            )
+    else:
+        conversation_id = None
+
+    state = get_latest_emotion_state(
+        user_id=request.user.id,
+        conversation_id=conversation_id,
+    )
+    return JsonResponse(
+        {
+            "success": True,
+            "emotion_state": state,
+            "snapshot_path": get_emotion_state_snapshot_path(),
+        }
+    )
 
 
 @csrf_exempt
