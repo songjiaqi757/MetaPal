@@ -24,6 +24,7 @@ from .services.interaction_service import InteractionService
 from .services.ise_service import IseService
 from strategy_decider import decide_teaching_strategy
 from .services.emotion_service import get_emotion_service
+from .services.rag_service import rag_service
 
 # 初始化服务
 voice_service = VoiceService()
@@ -391,6 +392,26 @@ def get_enhanced_ai_response(
         for msg in history_list:
             role = "user" if msg.message_type == "user" else "assistant"
             messages.append({"role": role, "content": msg.content})
+
+        # 在调用 LLM 前注入 RAG 上下文（MVP：内置词汇知识）
+        try:
+            rag_filters = {"hsk_level": None}
+            retrieved_items = rag_service.retrieve(
+                user_message, filters=rag_filters, top_k=3
+            )
+            rag_context = rag_service.build_context(retrieved_items)
+            messages.append(
+                {
+                    "role": "system",
+                    "content": (
+                        "你是一位中文学习辅导老师。请优先使用下面提供的词汇、语法、搭配知识辅助回答。"
+                        "如果知识不足，请明确说明并给出稳妥建议。\n\n"
+                        f"{rag_context}"
+                    ),
+                }
+            )
+        except Exception as rag_error:
+            logger.warning("RAG retrieve failed: %s", rag_error)
 
         messages.append({"role": "user", "content": user_message})
 
