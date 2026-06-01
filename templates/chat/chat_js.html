@@ -2566,4 +2566,298 @@
 
     console.log('🎉 鼓励特效模块已加载完毕');
 
+    // ==================== 四层情感状态面板管理 ====================
+    class EmotionStatusManager {
+        constructor() {
+            this.isInitialized = false;
+            this.updateInterval = null;
+            this.emotionStates = {
+                perception: {
+                    emotion: 'neutral',
+                    confidence: 0
+                },
+                understanding: {
+                    intent: 'unknown',
+                    keywords: []
+                },
+                decision: {
+                    strategy: 'neutral',
+                    correction: 'None'
+                },
+                expression: {
+                    mode: 'normal',
+                    avatar: 'neutral'
+                }
+            };
+        }
+
+        /**
+         * 初始化状态管理器
+         */
+        init() {
+            if (this.isInitialized) return;
+
+            console.log('🚀 初始化情感状态管理器');
+
+            // 模拟初始数据
+            this.updatePerception('neutral', 0);
+            this.updateUnderstanding('unknown', []);
+            this.updateDecision('neutral', 'None');
+            this.updateExpression('normal', 'neutral');
+
+            // 开始定期更新状态
+            this.startPeriodicUpdate();
+
+            this.isInitialized = true;
+        }
+
+        /**
+         * 开始定期更新状态
+         */
+        startPeriodicUpdate() {
+            // 每秒更新一次状态
+            this.updateInterval = setInterval(() => {
+                this.simulateStateChange();
+            }, 1000);
+        }
+
+        /**
+         * 停止更新状态
+         */
+        stopPeriodicUpdate() {
+            if (this.updateInterval) {
+                clearInterval(this.updateInterval);
+                this.updateInterval = null;
+            }
+        }
+
+        /**
+         * 更新感知层状态
+         */
+        updatePerception(emotion, confidence) {
+            this.emotionStates.perception = { emotion, confidence };
+
+            // 更新UI
+            const emotionElement = document.getElementById('perception-emotion');
+            const confidenceElement = document.getElementById('perception-confidence');
+
+            if (emotionElement) {
+                emotionElement.textContent = this.formatEmotion(emotion);
+            }
+
+            if (confidenceElement) {
+                confidenceElement.textContent = `${Math.round(confidence * 100)}%`;
+            }
+        }
+
+        /**
+         * 更新理解层状态
+         */
+        updateUnderstanding(intent, keywords) {
+            this.emotionStates.understanding = { intent, keywords };
+
+            // 更新UI
+            const intentElement = document.getElementById('understanding-intent');
+            const keywordsElement = document.getElementById('understanding-keywords');
+
+            if (intentElement) {
+                intentElement.textContent = this.formatIntent(intent);
+            }
+
+            if (keywordsElement) {
+                keywordsElement.textContent = keywords.length > 0 ? keywords.join(', ') : '无';
+            }
+        }
+
+        /**
+         * 更新决策层状态
+         */
+        updateDecision(strategy, correction) {
+            this.emotionStates.decision = { strategy, correction };
+
+            // 更新UI
+            const strategyElement = document.getElementById('decision-strategy');
+            const correctionElement = document.getElementById('decision-correction');
+
+            if (strategyElement) {
+                strategyElement.textContent = this.formatStrategy(strategy);
+            }
+
+            if (correctionElement) {
+                correctionElement.textContent = correction;
+            }
+        }
+
+        /**
+         * 更新表达层状态
+         */
+        updateExpression(mode, avatar) {
+            this.emotionStates.expression = { mode, avatar };
+
+            // 更新UI
+            const modeElement = document.getElementById('expression-mode');
+            const avatarElement = document.getElementById('expression-avatar');
+
+            if (modeElement) {
+                modeElement.textContent = this.formatMode(mode);
+            }
+
+            if (avatarElement) {
+                avatarElement.textContent = this.formatAvatar(avatar);
+            }
+        }
+
+        /**
+         * 模拟状态变化（用于演示）
+         */
+        simulateStateChange() {
+            // 随机选择一个层级进行更新
+            const layers = ['perception', 'understanding', 'decision', 'expression'];
+            const randomLayer = layers[Math.floor(Math.random() * layers.length)];
+
+            switch (randomLayer) {
+                case 'perception':
+                    const emotions = ['happy', 'sad', 'neutral', 'surprised', 'angry'];
+                    const randomEmotion = emotions[Math.floor(Math.random() * emotions.length)];
+                    const randomConfidence = 0.5 + Math.random() * 0.5;
+                    this.updatePerception(randomEmotion, randomConfidence);
+                    break;
+
+                case 'understanding':
+                    const intents = ['question', 'statement', 'request', 'greeting', 'unknown'];
+                    const randomIntent = intents[Math.floor(Math.random() * intents.length)];
+                    const keywords = ['学习', '中文', '发音', '语法', '文化'];
+                    const randomKeywords = Array.from({length: Math.floor(Math.random() * 3) + 1}, 
+                        () => keywords[Math.floor(Math.random() * keywords.length)]);
+                    this.updateUnderstanding(randomIntent, randomKeywords);
+                    break;
+
+                case 'decision':
+                    const strategies = ['Comfort', 'Encourage', 'Guide', 'Redirect', 'Refine', 'Challenge', 'Correct'];
+                    const randomStrategy = strategies[Math.floor(Math.random() * strategies.length)];
+                    const corrections = ['None', 'Soft', 'Standard', 'Hard'];
+                    const randomCorrection = corrections[Math.floor(Math.random() * corrections.length)];
+                    this.updateDecision(randomStrategy, randomCorrection);
+                    break;
+
+                case 'expression':
+                    const modes = ['normal', 'celebrate', 'focus', 'healing', 'warm-glow'];
+                    const randomMode = modes[Math.floor(Math.random() * modes.length)];
+                    const avatars = ['neutral', 'happy', 'sad', 'surprised', 'speaking'];
+                    const randomAvatar = avatars[Math.floor(Math.random() * avatars.length)];
+                    this.updateExpression(randomMode, randomAvatar);
+                    break;
+            }
+        }
+
+        /**
+         * 格式化情绪显示
+         */
+        formatEmotion(emotion) {
+            const emotionMap = {
+                'happy': '😊 开心',
+                'sad': '😢 悲伤',
+                'neutral': '😐 中性',
+                'surprised': '😲 惊讶',
+                'angry': '😠 愤怒',
+                'fear': '😨 恐惧',
+                'disgust': '🤢 厌恶'
+            };
+            return emotionMap[emotion] || emotion;
+        }
+
+        /**
+         * 格式化意图显示
+         */
+        formatIntent(intent) {
+            const intentMap = {
+                'question': '❓ 询问',
+                'statement': '💬 陈述',
+                'request': '🙏 请求',
+                'greeting': '👋 问候',
+                'unknown': '❓ 未知'
+            };
+            return intentMap[intent] || intent;
+        }
+
+        /**
+         * 格式化策略显示
+         */
+        formatStrategy(strategy) {
+            const strategyMap = {
+                'Comfort': '😌 安抚',
+                'Encourage': '👏 鼓励',
+                'Guide': '🧭 引导',
+                'Redirect': '🔄 拉回话题',
+                'Refine': '✍️ 精修',
+                'Challenge': '🚀 挑战',
+                'Correct': '✅ 纠错',
+                'neutral': '😐 中性'
+            };
+            return strategyMap[strategy] || strategy;
+        }
+
+        /**
+         * 格式化模式显示
+         */
+        formatMode(mode) {
+            const modeMap = {
+                'normal': '😐 普通',
+                'celebrate': '🎉 庆祝',
+                'focus': '🔍 聚焦',
+                'healing': '💖 治愈',
+                'warm-glow': '🌅 暖光',
+                'helper-hint': '💡 提示'
+            };
+            return modeMap[mode] || mode;
+        }
+
+        /**
+         * 格式化表情显示
+         */
+        formatAvatar(avatar) {
+            const avatarMap = {
+                'neutral': '😐 中性',
+                'happy': '😊 开心',
+                'sad': '😢 悲伤',
+                'surprised': '😲 惊讶',
+                'speaking': '🗣️ 说话中',
+                'concern': '😟 担忧',
+                'warm_smile': '😊 温暖微笑',
+                'nod': '👔 点头',
+                'applause': '👏 鼓掌'
+            };
+            return avatarMap[avatar] || avatar;
+        }
+
+        /**
+         * 从后端API获取真实状态
+         */
+        async fetchRealtimeStatus() {
+            try {
+                // 这里将来会调用后端API获取真实状态
+                // const response = await fetch('/chat/api/emotion-status/');
+                // const data = await response.json();
+
+                // 目前使用模拟数据
+                this.simulateStateChange();
+            } catch (error) {
+                console.error('获取情感状态失败:', error);
+            }
+        }
+    }
+
+    // 创建全局情感状态管理器实例
+    const emotionStatusManager = new EmotionStatusManager();
+
+    // 在DOM加载完成后初始化情感状态面板
+    document.addEventListener('DOMContentLoaded', function() {
+        // 初始化情感状态管理器
+        emotionStatusManager.init();
+
+        // 如果是视频通话激活状态，调整面板显示
+        if (document.body.classList.contains('call-active')) {
+            console.log('📞 通话激活状态，调整情感面板显示');
+        }
+    });
 </script>
