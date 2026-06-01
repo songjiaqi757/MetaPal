@@ -165,6 +165,10 @@ mouthSmile = average(mouthSmileLeft, mouthSmileRight)
 browDown = average(browDownLeft, browDownRight)
 eyeSquint = average(eyeSquintLeft, eyeSquintRight)
 mouthFrown = average(mouthFrownLeft, mouthFrownRight)
+mouthPucker = mouthPucker
+browOuterUp = average(browOuterUpLeft, browOuterUpRight)
+eyeLookUp = average(eyeLookUpLeft, eyeLookUpRight)
+eyeLookDown = average(eyeLookDownLeft, eyeLookDownRight)
 ```
 
 当前规则大致如下：
@@ -189,22 +193,37 @@ mouthSmile > 0.02 + eyeSquint > 0.22
 + mouthPress < 0.08 + jawOpen < 0.08
   -> happy
 
-eyeWide 高 + jawOpen 高
+闭嘴/横向微笑:
+mouthSmile > 0.005 + mouthStretch > 0.18
++ eyeSquint > 0.22 + browDown < 0.12
++ mouthFrown < 0.03 + mouthPress < 0.08
++ jawOpen < 0.1
+  -> happy
+
+下颌张开 + 嘴部下拉 + mouthPucker 低
+  -> fear
+
+下颌张开 + mouthPucker 高 + mouthLowerDown 低
   -> surprise
 
-browDown 高 + eyeSquint 高 + smile 低
+下颌或嘴部张开 + eyeSquint 高 + 嘴部低落/收拢信号
+  -> disgust
+
+下颌未张开 + smile 很低 + browInnerUp/eyeSquint 高
   -> confused
 
-browInnerUp 高 + smile 很低 + 嘴部低落信号
-  -> sad
-
-browDown 很高 + mouthPress 高 + smile 很低
+下颌未张开 + mouthPucker/eyeSquint/eyeLookUp 组合明显
   -> angry
+
+下颌未张开 + smile 很低 + browInnerUp/frown 或适中 mouthPucker
+  -> sad
 ```
 
 这种方式不追求一次性“猜准所有情绪”，而是优先输出可解释、可调参、适合实时的学习状态信号。后续如果有课堂数据，可以把这些 `features` 作为输入训练 Logistic Regression、RandomForest 或小 MLP。
 
-注意：在实际摄像头里，有些人的微笑不会让 `mouthSmile` 分数很高，尤其是含蓄微笑、礼貌笑、摄像头角度偏低或人脸较小时。因此当前规则额外支持“低嘴角分数的轻微笑”：只要眼部有笑意、没有皱眉、没有嘴角下撇或嘴唇紧压，就可以输出低置信度 `happy`，避免把笑脸误判为 `sad`。
+基于当前 `expression_samples.jsonl` 的一轮回放，规则在 374 条样本上约为 65% 命中率。当前较稳定的是 `happy`、`neutral`、`fear`、`surprise`，仍然明显混淆的是 `sad`、`confused`、`angry`、`disgust`。如果继续追求准确率，建议从手写阈值切换为基于采样数据训练的小分类器。
+
+注意：在实际摄像头里，有些人的微笑不会让 `mouthSmile` 分数很高，尤其是含蓄微笑、闭嘴笑、礼貌笑、摄像头角度偏低或人脸较小时。MediaPipe 有时会把这种笑更多地表达为 `mouthStretch`，而不是 `mouthSmile`。因此当前规则额外支持“低嘴角分数的轻微笑”和“闭嘴/横向微笑”：只要眼部有笑意或嘴部横向拉伸、没有皱眉、没有嘴角下撇或嘴唇紧压，就可以输出低置信度 `happy`，避免把笑脸误判为 `neutral` 或 `sad`。
 
 为避免平滑窗口造成解释和标签不一致，后端还会输出：
 
@@ -347,6 +366,88 @@ python -c "import os; os.environ.setdefault('DJANGO_SETTINGS_MODULE','MetaPal.se
 
 如果输出包含 `emotion`、`confidence`、`has_face`，说明模型加载和推理正常。
 
+## 采集八类表情样本
+
+如果当前规则对你的摄像头或表情风格不够准确，可以先采集真实样本，再根据数据调阈值。脚本位置：
+
+```text
+emotion-recognition/collect_expression_samples.py
+```
+
+支持八类真实标签：
+
+```text
+neutral
+happy
+sad
+angry
+surprise
+fear
+disgust
+confused
+```
+
+运行：
+
+```powershell
+cd E:\MetaPal
+conda activate LiwaPal
+$env:KMP_DUPLICATE_LIB_OK="TRUE"
+python emotion-recognition\collect_expression_samples.py --seconds 6 --interval 0.5
+```
+
+运行后按提示输入真实表情标签，比如：
+
+```text
+happy
+```
+
+然后对着镜头保持该表情 6 秒。脚本会每 0.5 秒记录一次后端识别结果。录完一类后继续输入下一类标签，输入 `q` 退出。
+
+如果要同时保存采样图片，使用：
+
+```powershell
+python emotion-recognition\collect_expression_samples.py --seconds 6 --interval 0.5 --save-frames
+```
+
+输出文件：
+
+```text
+E:\MetaPal\emotion-recognition\samples\expression_samples.jsonl
+```
+
+每一行是一条 JSON 记录，包含：
+
+```json
+{
+  "timestamp": "2026-06-01T12:00:00+00:00",
+  "true_label": "happy",
+  "predicted_emotion": "neutral",
+  "current_emotion": "happy",
+  "smoothed_emotion": "neutral",
+  "confidence": 0.6,
+  "has_face": true,
+  "backend": "mediapipe_blendshape_rules",
+  "rationale": "...",
+  "features": {
+    "mouthSmile": 0.047,
+    "browDown": 0.0,
+    "browInnerUp": 0.452,
+    "eyeSquint": 0.284
+  },
+  "top_blendshapes": []
+}
+```
+
+这些样本是后续调规则最重要的依据。建议每类至少采 10 到 20 条，尤其多采：
+
+- 你的自然微笑
+- 中性听讲
+- 皱眉困惑
+- 疲惫但不难过
+
+采完后可以对比 `true_label` 和 `predicted_emotion`，找出哪类最容易误判，再调 `chat/services/emotion_service.py` 里的 `_classify_blendshapes()`。
+
 ## 常见问题
 
 ### 1. 找不到 MediaPipe 模型
@@ -415,7 +516,8 @@ $env:KMP_DUPLICATE_LIB_OK="TRUE"
 ```text
 emotion-recognition/model/
 emotion-recognition/mediapipe/*.task
+emotion-recognition/samples/
 media/emotion_state/
 ```
 
-提交代码时只提交服务代码、接口和 README，不要提交模型权重、`.task` 文件或运行时情绪状态快照。
+提交代码时只提交服务代码、接口和 README，不要提交模型权重、`.task` 文件、采样数据或运行时情绪状态快照。

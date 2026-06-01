@@ -193,6 +193,11 @@ class EmotionService:
         smile_left = self._score(scores, "mouthSmileLeft")
         smile_right = self._score(scores, "mouthSmileRight")
         smile_asymmetry = abs(smile_left - smile_right)
+        mouth_pucker = self._score(scores, "mouthPucker")
+        mouth_stretch = self._avg(scores, "mouthStretchLeft", "mouthStretchRight")
+        brow_outer_up = self._avg(scores, "browOuterUpLeft", "browOuterUpRight")
+        eye_look_up = self._avg(scores, "eyeLookUpLeft", "eyeLookUpRight")
+        eye_look_down = self._avg(scores, "eyeLookDownLeft", "eyeLookDownRight")
 
         features = {
             "mouthSmile": round(smile, 3),
@@ -200,10 +205,15 @@ class EmotionService:
             "mouthSmileRight": round(smile_right, 3),
             "mouthSmileAsymmetry": round(smile_asymmetry, 3),
             "mouthFrown": round(frown, 3),
+            "mouthPucker": round(mouth_pucker, 3),
+            "mouthStretch": round(mouth_stretch, 3),
             "browDown": round(brow_down, 3),
             "browInnerUp": round(brow_inner_up, 3),
+            "browOuterUp": round(brow_outer_up, 3),
             "eyeSquint": round(eye_squint, 3),
             "eyeWide": round(eye_wide, 3),
+            "eyeLookUp": round(eye_look_up, 3),
+            "eyeLookDown": round(eye_look_down, 3),
             "jawOpen": round(jaw_open, 3),
             "mouthPress": round(mouth_press, 3),
             "mouthLowerDown": round(mouth_lower_down, 3),
@@ -223,45 +233,129 @@ class EmotionService:
             and eye_squint > 0.22
             and brow_down < 0.12
             and frown < 0.03
-            and mouth_press < 0.08
+            and mouth_press < 0.11
             and jaw_open < 0.08
         )
+        is_stretched_smile = (
+            smile > 0.005
+            and mouth_stretch > 0.18
+            and eye_squint > 0.22
+            and brow_down < 0.12
+            and frown < 0.03
+            and mouth_press < 0.11
+            and jaw_open < 0.1
+        )
+        is_brow_smile = (
+            brow_inner_up > 0.5
+            and eye_squint > 0.22
+            and mouth_pucker < 0.2
+            and frown < 0.01
+            and brow_down < 0.02
+            and jaw_open < 0.2
+            and mouth_press < 0.11
+        )
 
-        if is_clear_smile or is_subtle_smile or is_smiling_eye_pattern or is_low_score_smile:
+        if (
+            is_clear_smile
+            or is_subtle_smile
+            or is_smiling_eye_pattern
+            or is_low_score_smile
+            or is_stretched_smile
+            or is_brow_smile
+        ):
             emotion = "happy"
-            if is_low_score_smile and not (is_clear_smile or is_subtle_smile or is_smiling_eye_pattern):
+            if (is_low_score_smile or is_stretched_smile or is_brow_smile) and not (
+                is_clear_smile or is_subtle_smile or is_smiling_eye_pattern
+            ):
                 confidence = min(0.72, 0.46 + eye_squint * 0.35 + smile * 0.8)
-                rationale = "嘴角上扬分数较低，但眼部有笑意、无皱眉和嘴角下撇，判断为轻微积极/微笑状态。"
+                rationale = "嘴角上扬分数较低，但眼部有笑意或嘴部横向拉伸，且无皱眉和嘴角下撇，判断为轻微积极/微笑状态。"
             else:
                 confidence = min(
                     0.95,
                     0.5 + smile * 0.65 + max(smile_left, smile_right) * 0.15,
                 )
                 rationale = "嘴角上扬明显，眉头没有明显下压，判断为积极/愉快状态。"
-        elif eye_wide > 0.35 and jaw_open > 0.25:
-            emotion = "surprise"
-            confidence = min(0.9, 0.45 + (eye_wide + jaw_open) * 0.35)
-            rationale = "眼睛睁大且下颌张开，判断为惊讶或突然反应。"
-        elif brow_down > 0.35 and eye_squint > 0.25 and smile < 0.35:
-            emotion = "confused"
-            confidence = min(0.9, 0.45 + (brow_down + eye_squint) * 0.3)
-            rationale = "眉头下压、眼部收紧且没有明显微笑，判断为困惑或认知负荷较高。"
         elif (
-            brow_inner_up > 0.42
-            and smile < 0.08
+            (jaw_open > 0.38 and mouth_pucker > 0.45 and mouth_lower_down < 0.12)
+            or (jaw_open > 0.22 and mouth_pucker > 0.55)
+            or (jaw_open > 0.4 and brow_inner_up > 0.6 and eye_wide < 0.12)
+        ):
+            emotion = "surprise"
+            confidence = min(0.9, 0.45 + jaw_open * 0.25 + mouth_pucker * 0.2)
+            rationale = "下颌张开且嘴部明显收拢，眉部上扬，判断为惊讶或突然反应。"
+        elif (
+            jaw_open > 0.5
+            and mouth_lower_down > 0.18
+            and mouth_pucker < 0.45
+            and (eye_wide > 0.12 or eye_look_up > 0.18)
+        ):
+            emotion = "fear"
+            confidence = min(0.86, 0.42 + jaw_open * 0.28 + brow_inner_up * 0.16)
+            rationale = "下颌明显张开、嘴部下拉，并伴随睁眼或上视，判断为害怕或紧张状态。"
+        elif (
+            jaw_open > 0.08
+            and eye_squint > 0.28
+            and eye_wide < 0.08
+            and (frown > 0.008 or mouth_lower_down > 0.08 or jaw_open > 0.45)
+        ):
+            emotion = "disgust"
+            confidence = min(0.85, 0.42 + eye_squint * 0.25 + jaw_open * 0.25 + mouth_pucker * 0.1)
+            rationale = "眼部收紧、嘴部张开或收拢，并伴随嘴部低落信号，判断为厌恶或抗拒状态。"
+        elif (
+            jaw_open < 0.04
+            and smile < 0.03
+            and frown < 0.005
+            and mouth_press < 0.006
+            and mouth_lower_down < 0.006
+            and eye_look_up < 0.06
+            and eye_squint < 0.31
+            and mouth_pucker > 0.6
+        ):
+            emotion = "neutral"
+            confidence = 0.58
+            rationale = "嘴部虽有收拢信号，但其他嘴部和眼部特征平稳，判断为中性状态。"
+        elif (
+            jaw_open < 0.12
+            and smile < 0.03
             and (
-                frown > 0.06
-                or mouth_lower_down > 0.35
-                or (eye_squint < 0.18 and mouth_press > 0.12)
+                (brow_inner_up > 0.3 and frown > 0.05)
+                or (
+                    0.18 < mouth_pucker < 0.75
+                    and 0.28 < brow_inner_up < 0.58
+                    and eye_look_down > 0.16
+                    and eye_look_up < 0.17
+                    and brow_outer_up < 0.58
+                )
             )
         ):
             emotion = "sad"
             confidence = min(0.85, 0.45 + brow_inner_up * 0.35 + frown * 0.2)
             rationale = "内眉上扬且嘴角缺少上扬，判断为低落或需要鼓励。"
-        elif brow_down > 0.55 and mouth_press > 0.25 and smile < 0.2:
+        elif (
+            jaw_open < 0.25
+            and smile < 0.03
+            and mouth_pucker > 0.12
+            and eye_squint > 0.24
+            and brow_inner_up < 0.58
+            and brow_outer_up < 0.37
+            and eye_look_down < 0.14
+            and eye_look_up > 0.14
+        ):
             emotion = "angry"
-            confidence = min(0.85, 0.45 + brow_down * 0.3 + mouth_press * 0.2)
-            rationale = "眉头强烈下压并伴随嘴唇紧压，判断为强负面或挫败状态。"
+            confidence = min(0.82, 0.4 + mouth_pucker * 0.2 + eye_squint * 0.25 + eye_look_up * 0.25)
+            rationale = "眼部收紧、嘴部收拢且视线上抬，判断为生气或挫败状态。"
+        elif (
+            jaw_open < 0.05
+            and smile < 0.03
+            and (
+                (brow_inner_up > 0.35 and eye_squint > 0.2 and brow_outer_up > 0.5)
+                or (brow_inner_up > 0.7 and mouth_pucker < 0.85)
+            )
+            and not (eye_look_down > 0.32 and brow_inner_up < 0.58)
+        ):
+            emotion = "confused"
+            confidence = min(0.88, 0.4 + brow_inner_up * 0.25 + eye_squint * 0.25)
+            rationale = "内眉上扬、眼部收紧、嘴角无笑意且下颌未张开，判断为困惑或认知负荷较高。"
         else:
             emotion = "neutral"
             confidence = 0.55
