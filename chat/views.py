@@ -346,12 +346,71 @@ def create_new_chat(request):
         return JsonResponse({"success": False, "error": str(e)})
 
 
+def _get_latest_ise_assessment(conversation):
+    if not conversation:
+        return None
+
+    message = (
+        conversation.messages.filter(
+            message_type="user",
+            ise_total_score__isnull=False,
+        )
+        .order_by("-timestamp")
+        .first()
+    )
+    if not message:
+        return None
+
+    assessment = {
+        "total_score": message.ise_total_score,
+        "is_rejected": message.ise_is_rejected,
+        "source_message_id": message.id,
+    }
+    score_fields = {
+        "accuracy_score": message.ise_accuracy_score,
+        "fluency_score": message.ise_fluency_score,
+        "integrity_score": message.ise_integrity_score,
+        "phone_score": message.ise_phone_score,
+        "tone_score": message.ise_tone_score,
+        "emotion_score": message.ise_emotion_score,
+    }
+    for key, value in score_fields.items():
+        if value is not None:
+            assessment[key] = value
+
+    return assessment
+
+
+def _get_latest_emotion_for_strategy(user_id, conversation_id=None):
+    emotion_state = get_latest_emotion_state(
+        user_id=user_id,
+        conversation_id=conversation_id,
+    )
+    if not emotion_state:
+        return "neutral", None
+
+    return emotion_state.get("emotion") or "neutral", emotion_state
+
+
+def _decision_payload(decision):
+    return {
+        "strategy": decision.strategy,
+        "ui_effect": decision.ui_effect,
+        "avatar_action": decision.avatar_action,
+        "system_instruction": decision.system_instruction,
+        "correction_level": decision.correction_level,
+        "effect_signal": decision.effect_signal,
+    }
+
+
 def get_enhanced_ai_response(
     conversation,
     user_message,
     max_history_rounds=12,
     asr_data=None,
     user_emotion="neutral",
+    content_eval=None,
+    decision=None,
 ):
     """
     获取增强的AI回复，集成决策引擎
@@ -368,10 +427,10 @@ def get_enhanced_ai_response(
     """
     try:
         # 获取教学策略决策
-        decision = decide_teaching_strategy(
+        decision = decision or decide_teaching_strategy(
             asr_data=asr_data or {},
             user_emotion=user_emotion,
-            content_eval=None,  # 暂时不使用内容评估
+            content_eval=content_eval,
         )
 
         # 使用决策引擎生成的system_instruction
@@ -498,6 +557,7 @@ def digital_human_video_response(request):
         session_id = data.get("session_id", "")
         conversation_id = data.get("conversation_id", "")
 
+        conversation = None
         user_message_obj = None
         if conversation_id:
             try:
@@ -510,7 +570,30 @@ def digital_human_video_response(request):
             except Conversation.DoesNotExist:
                 pass
 
-        ai_response, decision = get_enhanced_ai_response(conversation, user_message)
+        if conversation is None:
+            return JsonResponse(
+                {"success": False, "error": "conversation_id is invalid"},
+                status=400,
+            )
+
+        conversation_id_int = conversation.id
+        user_emotion, emotion_state = _get_latest_emotion_for_strategy(
+            request.user.id,
+            conversation_id_int,
+        )
+        ise_assessment = _get_latest_ise_assessment(conversation)
+        decision = decide_teaching_strategy(
+            asr_data=ise_assessment or {},
+            user_emotion=user_emotion,
+            content_eval=None,
+        )
+        ai_response, decision = get_enhanced_ai_response(
+            conversation,
+            user_message,
+            asr_data=ise_assessment,
+            user_emotion=user_emotion,
+            decision=decision,
+        )
         audio_url, audio_duration = voice_service.text_to_speech(
             ai_response, request.user
         )
@@ -545,13 +628,10 @@ def digital_human_video_response(request):
                 "message_id": (
                     user_message_obj.id if user_message_obj else None
                 ),  # 返回用户消息ID用于ISE评测
-                "decision": {
-                    "strategy": decision.strategy,
-                    "ui_effect": decision.ui_effect,
-                    "avatar_action": decision.avatar_action,
-                    "system_instruction": decision.system_instruction,
-                    "correction_level": decision.correction_level,
-                    "effect_signal": decision.effect_signal,
+                "decision": _decision_payload(decision),
+                "strategy_context": {
+                    "emotion_state": emotion_state,
+                    "ise_assessment": ise_assessment,
                 },
             }
         )
@@ -677,10 +757,6 @@ def analyze_frame(request):
         )
 
         # 调用决策引擎
-        decision = decide_teaching_strategy(
-            asr_data=asr_data or {}, user_emotion=emotion, content_eval=content_eval
-        )
-
         # 原本会将检测到的情感写入对话历史作为系统消息，
         # 但这会污染真正的交流记录。默认不保存。
         # 如需调试，可在 settings 中开启 `SAVE_EMOTION_LOGS`。
@@ -699,14 +775,7 @@ def analyze_frame(request):
             "success": True,
             "emotion_result": result,
             "emotion_state": emotion_state,
-            "decision": {
-                "strategy": decision.strategy,
-                "ui_effect": decision.ui_effect,
-                "avatar_action": decision.avatar_action,
-                "system_instruction": decision.system_instruction,
-                "correction_level": decision.correction_level,
-                "effect_signal": decision.effect_signal,
-            },
+            "decision": None,
         }
 
         return JsonResponse(response)

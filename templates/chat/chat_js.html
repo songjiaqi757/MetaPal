@@ -673,6 +673,12 @@
 
                 if (data.success) {
                     // 如果返回了message_id，触发ISE评测
+                    if (data.decision && data.decision.effect_signal) {
+                        window.lastEffectSignal = data.decision.effect_signal;
+                        window.lastStrategyDecision = data.decision;
+                        console.log('Video decision signal:', window.lastEffectSignal);
+                    }
+
                     if (data.message_id && message.trim()) {
                         // 异步触发ISE评测（不阻塞对话）
                         this.iseClient.evaluateSpeechAsync(
