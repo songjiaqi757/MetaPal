@@ -1238,6 +1238,7 @@
                 const data = await resp.json();
                 if (data && data.success) {
                     console.log('Emotion analyze result:', data);
+                    try { emotionStatusManager.updateFromBackend(data); } catch (e) {}
                     // 移除情感状态显示，避免干扰用户界面
                     // try { this.updateCallStatus(`情感: ${data.emotion_result.emotion} (${data.emotion_result.confidence})`); } catch (e) {}
                 } else {
@@ -2615,10 +2616,11 @@
          * 开始定期更新状态
          */
         startPeriodicUpdate() {
-            // 每秒更新一次状态
+            // Read the latest backend emotion state; do not generate simulated values.
+            this.fetchRealtimeStatus();
             this.updateInterval = setInterval(() => {
-                this.simulateStateChange();
-            }, 1000);
+                this.fetchRealtimeStatus();
+            }, 2000);
         }
 
         /**
@@ -2704,6 +2706,28 @@
 
             if (avatarElement) {
                 avatarElement.textContent = this.formatAvatar(avatar);
+            }
+
+        }
+
+        updateFromBackend(data) {
+            const state = data && (data.emotion_state || data.emotion_result);
+            if (state) {
+                const emotion = state.emotion || 'neutral';
+                const confidence = Number(state.confidence || 0);
+                this.updatePerception(emotion, confidence);
+            }
+
+            const decision = data && data.decision;
+            if (decision) {
+                this.updateDecision(
+                    decision.strategy || 'neutral',
+                    decision.correction_level || decision.correction || 'None'
+                );
+                this.updateExpression(
+                    decision.ui_effect || 'normal',
+                    decision.avatar_action || 'neutral'
+                );
             }
         }
 
@@ -2839,8 +2863,15 @@
                 // const response = await fetch('/chat/api/emotion-status/');
                 // const data = await response.json();
 
-                // 目前使用模拟数据
-                this.simulateStateChange();
+                // Read the standardized backend output.
+                const response = await fetch('/chat/api/emotion/latest/', {
+                    method: 'GET',
+                    credentials: 'same-origin'
+                });
+                const data = await response.json();
+                if (data && data.success && data.emotion_state) {
+                    this.updateFromBackend({ emotion_state: data.emotion_state });
+                }
             } catch (error) {
                 console.error('获取情感状态失败:', error);
             }
