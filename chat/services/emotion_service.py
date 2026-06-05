@@ -1,4 +1,5 @@
 from collections import Counter, deque
+import importlib.util
 import os
 from pathlib import Path
 import threading
@@ -18,6 +19,54 @@ EMOTION_VAD = {
     "fear": {"valence": -0.7, "arousal": 0.7, "dominance": 0.2},
     "disgust": {"valence": -0.6, "arousal": 0.5, "dominance": 0.4},
 }
+
+
+class EmotionServiceUnavailable(RuntimeError):
+    """Raised when no emotion backend can be initialized."""
+
+    def __init__(self, message, diagnostics=None):
+        super().__init__(message)
+        self.diagnostics = diagnostics or {}
+
+
+def _module_available(module_name):
+    return importlib.util.find_spec(module_name) is not None
+
+
+def _model_candidate(path, required_files=None):
+    required_files = required_files or []
+    required_status = {
+        filename: (path / filename).exists() for filename in required_files
+    }
+    return {
+        "path": str(path),
+        "exists": path.exists(),
+        "required_files": required_status,
+        "usable": path.exists() and all(required_status.values()),
+    }
+
+
+def _mediapipe_model_candidates():
+    configured = getattr(settings, "MEDIAPIPE_FACE_LANDMARKER_PATH", None)
+    candidates = []
+    if configured:
+        candidates.append(Path(configured))
+    candidates.append(
+        Path(settings.BASE_DIR)
+        / "emotion-recognition"
+        / "mediapipe"
+        / "face_landmarker.task"
+    )
+    return candidates
+
+
+def _vit_model_candidates():
+    configured = getattr(settings, "EMOTION_MODEL_PATH", None)
+    candidates = []
+    if configured:
+        candidates.append(Path(configured))
+    candidates.append(Path(settings.BASE_DIR) / "emotion-recognition" / "model")
+    return candidates
 
 
 class EmotionService:
@@ -47,10 +96,18 @@ class EmotionService:
             self.backend = "mediapipe_blendshape_rules"
             print("Emotion service loaded with MediaPipe blendshape backend")
         except Exception as exc:
-            print(f"MediaPipe emotion backend unavailable: {exc}")
-            self._init_vit()
-            self.backend = "vit_expression_classifier"
-            print("Emotion service loaded with ViT fallback backend")
+            mediapipe_error = str(exc)
+            print(f"MediaPipe emotion backend unavailable: {mediapipe_error}")
+            try:
+                self._init_vit()
+                self.backend = "vit_expression_classifier"
+                print("Emotion service loaded with ViT fallback backend")
+            except Exception as vit_exc:
+                vit_error = str(vit_exc)
+                raise RuntimeError(
+                    "Emotion service unavailable. "
+                    f"MediaPipe error: {mediapipe_error}; ViT error: {vit_error}"
+                ) from vit_exc
 
     def _empty_result(self, emotion, has_face=False):
         return {
@@ -72,6 +129,7 @@ class EmotionService:
         from mediapipe.tasks.python import vision
 
         model_path = self._resolve_mediapipe_model_path()
+        self.model_path = str(model_path)
         options = vision.FaceLandmarkerOptions(
             base_options=python.BaseOptions(model_asset_path=str(model_path)),
             output_face_blendshapes=True,
@@ -106,6 +164,7 @@ class EmotionService:
         )
 
         model_path = self._resolve_vit_model_path()
+        self.model_path = str(model_path)
         print(f"Loading fallback ViT emotion model from: {model_path}")
         self.processor = ViTImageProcessor.from_pretrained(str(model_path))
         self.model = AutoModelForImageClassification.from_pretrained(str(model_path))
@@ -113,35 +172,18 @@ class EmotionService:
         self.id2label = self.model.config.id2label
 
     def _resolve_mediapipe_model_path(self):
-        configured = getattr(settings, "MEDIAPIPE_FACE_LANDMARKER_PATH", None)
-        candidates = []
-        if configured:
-            candidates.append(Path(configured))
-        candidates.append(
-            Path(settings.BASE_DIR)
-            / "emotion-recognition"
-            / "mediapipe"
-            / "face_landmarker.task"
-        )
-
-        for candidate in candidates:
+        for candidate in _mediapipe_model_candidates():
             if candidate.exists():
                 return candidate
 
         raise FileNotFoundError(
             "MediaPipe face_landmarker.task not found. Download it to "
-            "E:\\MetaPal\\emotion-recognition\\mediapipe\\face_landmarker.task "
+            f"{Path(settings.BASE_DIR) / 'emotion-recognition' / 'mediapipe' / 'face_landmarker.task'} "
             "or set MEDIAPIPE_FACE_LANDMARKER_PATH."
         )
 
     def _resolve_vit_model_path(self):
-        configured = getattr(settings, "EMOTION_MODEL_PATH", None)
-        candidates = []
-        if configured:
-            candidates.append(Path(configured))
-        candidates.append(Path(settings.BASE_DIR) / "emotion-recognition" / "model")
-
-        for candidate in candidates:
+        for candidate in _vit_model_candidates():
             if (
                 candidate.exists()
                 and (candidate / "config.json").exists()
@@ -151,7 +193,8 @@ class EmotionService:
 
         raise FileNotFoundError(
             "Fallback ViT emotion model not found. Copy the model folder to "
-            "E:\\MetaPal\\emotion-recognition\\model or set EMOTION_MODEL_PATH."
+            f"{Path(settings.BASE_DIR) / 'emotion-recognition' / 'model'} "
+            "or set EMOTION_MODEL_PATH."
         )
 
     def _smooth_emotion(self, emotion):
@@ -485,12 +528,91 @@ class EmotionService:
 
 _emotion_service_instance = None
 _emotion_service_lock = threading.Lock()
+_emotion_service_init_error = None
+
+
+def get_emotion_diagnostics():
+    dependencies = {
+        "cv2": _module_available("cv2"),
+        "numpy": _module_available("numpy"),
+        "PIL": _module_available("PIL"),
+        "mediapipe": _module_available("mediapipe"),
+        "torch": _module_available("torch"),
+        "transformers": _module_available("transformers"),
+    }
+    mediapipe_candidates = [
+        _model_candidate(candidate) for candidate in _mediapipe_model_candidates()
+    ]
+    vit_candidates = [
+        _model_candidate(
+            candidate,
+            required_files=[
+                "config.json",
+                "model.safetensors",
+                "preprocessor_config.json",
+            ],
+        )
+        for candidate in _vit_model_candidates()
+    ]
+
+    mediapipe_ready = (
+        dependencies["cv2"]
+        and dependencies["numpy"]
+        and dependencies["mediapipe"]
+        and any(candidate["usable"] for candidate in mediapipe_candidates)
+    )
+    vit_ready = (
+        dependencies["cv2"]
+        and dependencies["numpy"]
+        and dependencies["PIL"]
+        and dependencies["torch"]
+        and dependencies["transformers"]
+        and any(candidate["usable"] for candidate in vit_candidates)
+    )
+    initialized = _emotion_service_instance is not None
+    active_backend = (
+        getattr(_emotion_service_instance, "backend", None)
+        if _emotion_service_instance is not None
+        else None
+    )
+    active_model_path = (
+        getattr(_emotion_service_instance, "model_path", None)
+        if _emotion_service_instance is not None
+        else None
+    )
+
+    return {
+        "available": initialized or mediapipe_ready or vit_ready,
+        "initialized": initialized,
+        "active_backend": active_backend,
+        "active_model_path": active_model_path,
+        "last_error": _emotion_service_init_error,
+        "dependencies": dependencies,
+        "models": {
+            "mediapipe_face_landmarker": {
+                "ready": mediapipe_ready,
+                "candidates": mediapipe_candidates,
+            },
+            "vit_fallback": {
+                "ready": vit_ready,
+                "candidates": vit_candidates,
+            },
+        },
+    }
 
 
 def get_emotion_service():
-    global _emotion_service_instance
+    global _emotion_service_instance, _emotion_service_init_error
     if _emotion_service_instance is None:
         with _emotion_service_lock:
             if _emotion_service_instance is None:
-                _emotion_service_instance = EmotionService()
+                try:
+                    _emotion_service_instance = EmotionService()
+                    _emotion_service_init_error = None
+                except Exception as exc:
+                    _emotion_service_init_error = str(exc)
+                    raise EmotionServiceUnavailable(
+                        str(exc),
+                        diagnostics=get_emotion_diagnostics(),
+                    ) from exc
     return _emotion_service_instance

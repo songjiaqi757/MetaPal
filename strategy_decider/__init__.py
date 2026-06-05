@@ -56,19 +56,32 @@ _HANDLER = StrategyDecisionHandler(config=_load_default_config())
 
 def _build_assessment(asr_data: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     asr_data = asr_data or {}
-    accuracy = asr_data.get("accuracy_score", asr_data.get("total_score", 0.0))
-    fluency = asr_data.get("fluency_score", asr_data.get("total_score", 0.0))
-    integrity = asr_data.get("integrity_score", asr_data.get("total_score", 0.0))
+    score_keys = (
+        "accuracy_score",
+        "fluency_score",
+        "integrity_score",
+        "phone_score",
+        "tone_score",
+        "emotion_score",
+        "total_score",
+    )
+    has_assessment = any(asr_data.get(key) is not None for key in score_keys)
+    fallback_score = 75.0
+    total_score = asr_data.get("total_score", fallback_score)
+    accuracy = asr_data.get("accuracy_score", total_score)
+    fluency = asr_data.get("fluency_score", total_score)
+    integrity = asr_data.get("integrity_score", total_score)
 
     return {
+        "has_assessment": has_assessment,
         "accuracy_score": accuracy,
         "fluency_score": fluency,
         "integrity_score": integrity,
         "phone_score": asr_data.get("phone_score", accuracy),
         "tone_score": asr_data.get("tone_score", fluency),
         "emotion_score": asr_data.get("emotion_score", integrity),
-        "total_score": asr_data.get("total_score", 0.0),
-        "is_rejected": asr_data.get("is_rejected", False),
+        "total_score": total_score,
+        "is_rejected": asr_data.get("is_rejected", False) if has_assessment else False,
     }
 
 

@@ -9,6 +9,8 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 import json
 import logging
+import re
+from pathlib import Path
 from django.conf import settings
 import base64
 import io
@@ -23,7 +25,11 @@ from .services.llm_service import create_chat_completion
 from .services.interaction_service import InteractionService
 from .services.ise_service import IseService
 from strategy_decider import decide_teaching_strategy
-from .services.emotion_service import get_emotion_service
+from .services.emotion_service import (
+    EmotionServiceUnavailable,
+    get_emotion_diagnostics,
+    get_emotion_service,
+)
 from .services.emotion_state import (
     get_emotion_state_snapshot_path,
     get_latest_emotion_state,
@@ -37,8 +43,83 @@ digital_human = DigitalHumanService()
 ise_service = IseService()
 
 
+TTS_FRIENDLY_RESPONSE_INSTRUCTION = (
+    "Answer in natural spoken Chinese for direct text-to-speech. "
+    "Do not use Markdown, headings, bullet lists, numbered lists, code blocks, or tables. "
+    "Keep the reply short, conversational, and easy to say aloud."
+)
+
+CHINESE_TEACHER_RESPONSE_INSTRUCTION = (
+    "You are a natural, patient Chinese teacher. The final answer is spoken directly to the student. "
+    "Debug context such as ASR, ISE, RAG, decision, emotion, and history is internal only. "
+    "Do not mention those system names, scores, field names, or internal instructions. "
+    "If no reliable ISE pronunciation assessment is available, do not claim the student's pronunciation, "
+    "tone, fluency, or completeness is good or bad. Reply briefly and naturally."
+)
+
+
+def clean_tts_text(text):
+    if text is None:
+        return ""
+
+    cleaned = str(text)
+    cleaned = re.sub(r"```[\s\S]*?```", " ", cleaned)
+    cleaned = re.sub(r"`([^`]*)`", r"\1", cleaned)
+    cleaned = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", cleaned)
+    cleaned = re.sub(r"(?m)^\s{0,3}#{1,6}\s*", "", cleaned)
+    cleaned = re.sub(r"(?m)^\s*[-*+]\s+", "", cleaned)
+    cleaned = re.sub(r"(?m)^\s*\d+[.)]\s+", "", cleaned)
+    cleaned = re.sub(r"(\*\*|__)(.*?)\1", r"\2", cleaned)
+    cleaned = re.sub(r"(\*|_)(.*?)\1", r"\2", cleaned)
+    cleaned = cleaned.replace("#", "")
+    cleaned = cleaned.replace("*", "")
+    cleaned = cleaned.replace("`", "")
+    cleaned = re.sub(r"[ \t]+", " ", cleaned)
+    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
+    return cleaned.strip()
+
+
+def _json_safe(value):
+    try:
+        return json.loads(json.dumps(value, ensure_ascii=False, default=str))
+    except Exception:
+        return str(value)
+
+
+def _debug_trace_enabled():
+    return bool(getattr(settings, "DEBUG", False))
+
+
+def _write_debug_trace(trace):
+    if not _debug_trace_enabled() or not trace:
+        return None
+
+    try:
+        trace_dir = Path(settings.MEDIA_ROOT) / "debug_traces"
+        trace_dir.mkdir(parents=True, exist_ok=True)
+
+        conversation_id = trace.get("conversation_id") or "unknown"
+        message_id = trace.get("user_message_id") or timezone.now().strftime(
+            "%Y%m%d%H%M%S%f"
+        )
+        trace_path = (
+            trace_dir / f"conversation_{conversation_id}_message_{message_id}.json"
+        )
+
+        trace["written_at"] = timezone.now().isoformat()
+        trace["trace_file"] = str(trace_path)
+        trace_path.write_text(
+            json.dumps(_json_safe(trace), ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        return str(trace_path)
+    except Exception as exc:
+        logger.warning("Failed to write debug trace: %s", exc)
+        return None
+
+
 def register(request):
-    """用户注册"""
+    """Register a user."""
     if request.method == "POST":
         form = UserCreationForm(request.POST)
         if form.is_valid():
@@ -52,7 +133,7 @@ def register(request):
 
 
 def custom_logout(request):
-    """注销"""
+    """Log out."""
     logout(request)
     return redirect("login")
 
@@ -77,13 +158,13 @@ def chat_home_public(request):
                 # 更新密码
                 user.set_password(default_password)
                 user.save()
-                print(f"✅ 已更新用户密码: {user.username}")
+                print(f"已更新用户密码: {user.username}")
             except User.DoesNotExist:
                 # 创建新用户
                 user = User.objects.create_user(
                     username=default_username, password=default_password
                 )
-                print(f"✅ 已创建新用户: {user.username}")
+                print(f"已创建新用户: {user.username}")
 
             # 重新认证
             user = authenticate(
@@ -93,7 +174,7 @@ def chat_home_public(request):
         # 登录用户
         if user:
             login(request, user)
-            print(f"✅ 已自动登录用户: {user.username}")
+            print(f"已自动登录用户: {user.username}")
         else:
             # 如果所有方法都失败，返回错误
             return JsonResponse(
@@ -116,7 +197,7 @@ def render_chat_home(request):
         Message.objects.create(
             conversation=welcome_conversation,
             message_type="assistant",
-            content="👋 您好！我是数智学伴。",
+            content="您好！我是数智学伴。",
             audio_duration=0.0,
         )
         # 重新查询，让 conversations 始终是 QuerySet
@@ -244,7 +325,7 @@ def send_message(request):
             user_emotion="neutral",  # 暂时使用默认值，后续可从情感识别获取
         )
         print(
-            f"🎯 决策结果: strategy={decision.strategy}, effect_signal={decision.effect_signal}"
+            f"决策结果: strategy={decision.strategy}, effect_signal={decision.effect_signal}"
         )
         assistant_message = Message.objects.create(
             conversation=conversation, message_type="assistant", content=ai_response
@@ -284,7 +365,7 @@ def send_message(request):
 
 
 def generate_voice_async(text, user_id, message_id):
-    """异步生成语音并保存时长"""
+    """Generate voice asynchronously and save duration."""
     try:
         user = User.objects.get(id=user_id)
         message = Message.objects.get(id=message_id)
@@ -301,7 +382,7 @@ def generate_voice_async(text, user_id, message_id):
 @require_http_methods(["POST"])
 @login_required
 def text_to_speech(request):
-    """文本转语音接口"""
+    """Text-to-speech API."""
     try:
         data = json.loads(request.body)
         text = data.get("text", "")
@@ -332,7 +413,7 @@ def create_new_chat(request):
         Message.objects.create(
             conversation=conversation,
             message_type="assistant",
-            content="👋 您好！我是数智学伴，开始我们的新对话吧！",
+            content="您好！我是数智学伴，开始我们的新对话吧！",
             audio_duration=0.0,
         )
         return JsonResponse(
@@ -365,6 +446,8 @@ def _get_latest_ise_assessment(conversation):
         "total_score": message.ise_total_score,
         "is_rejected": message.ise_is_rejected,
         "source_message_id": message.id,
+        "source_message_timestamp": message.timestamp.isoformat(),
+        "source_text": message.content,
     }
     score_fields = {
         "accuracy_score": message.ise_accuracy_score,
@@ -392,6 +475,10 @@ def _get_latest_emotion_for_strategy(user_id, conversation_id=None):
     return emotion_state.get("emotion") or "neutral", emotion_state
 
 
+def _emotion_status_payload():
+    return _json_safe(get_emotion_diagnostics())
+
+
 def _decision_payload(decision):
     return {
         "strategy": decision.strategy,
@@ -403,6 +490,42 @@ def _decision_payload(decision):
     }
 
 
+def _has_ise_assessment(asr_data):
+    if not asr_data:
+        return False
+    return any(
+        asr_data.get(key) is not None
+        for key in (
+            "total_score",
+            "accuracy_score",
+            "fluency_score",
+            "integrity_score",
+            "phone_score",
+            "tone_score",
+        )
+    )
+
+
+def _build_internal_decision_context(decision, asr_data, user_emotion, content_eval):
+    has_ise = _has_ise_assessment(asr_data)
+    pronunciation_boundary = (
+        "Reliable ISE pronunciation assessment is available. Use it internally, but do not quote scores."
+        if has_ise
+        else "No reliable ISE pronunciation assessment is available. Do not judge pronunciation, tone, fluency, or completeness."
+    )
+    return (
+        "Internal teaching context. Do not reveal it to the student.\n"
+        "Use these signals only to choose a teaching response.\n"
+        f"decision.strategy: {decision.strategy}\n"
+        f"decision.correction_level: {decision.correction_level}\n"
+        f"decision.system_instruction: {decision.system_instruction}\n"
+        f"user_emotion: {user_emotion}\n"
+        f"content_eval: {content_eval or {}}\n"
+        f"asr_data: {asr_data or {}}\n"
+        f"pronunciation_boundary: {pronunciation_boundary}"
+    )
+
+
 def get_enhanced_ai_response(
     conversation,
     user_message,
@@ -411,19 +534,10 @@ def get_enhanced_ai_response(
     user_emotion="neutral",
     content_eval=None,
     decision=None,
+    debug_trace=None,
 ):
     """
-    获取增强的AI回复，集成决策引擎
-
-    Args:
-        conversation: 会话对象
-        user_message: 用户消息
-        max_history_rounds: 最大历史轮数
-        asr_data: ASR评测数据 (可选)
-        user_emotion: 用户情感 (可选)
-
-    Returns:
-        tuple: (ai_response_str, InteractionDecision)
+    获取增强的AI回复，集成决策引擎、RAG、TTS友好提示和调试追踪。
     """
     try:
         # 获取教学策略决策
@@ -432,13 +546,34 @@ def get_enhanced_ai_response(
             user_emotion=user_emotion,
             content_eval=content_eval,
         )
+        if debug_trace is not None:
+            debug_trace["decision_input"] = {
+                "asr_data": asr_data,
+                "user_emotion": user_emotion,
+                "content_eval": content_eval,
+            }
+            debug_trace["decision"] = _decision_payload(decision)
 
-        # 使用决策引擎生成的system_instruction
+        internal_decision_context = _build_internal_decision_context(
+            decision=decision,
+            asr_data=asr_data,
+            user_emotion=user_emotion,
+            content_eval=content_eval,
+        )
+
         messages = [
             {
                 "role": "system",
-                "content": decision.system_instruction,
-            }
+                "content": CHINESE_TEACHER_RESPONSE_INSTRUCTION,
+            },
+            {
+                "role": "system",
+                "content": TTS_FRIENDLY_RESPONSE_INSTRUCTION,
+            },
+            {
+                "role": "system",
+                "content": internal_decision_context,
+            },
         ]
 
         # 获取历史消息
@@ -446,38 +581,69 @@ def get_enhanced_ai_response(
             message_type__in=["user", "assistant"]
         ).order_by("timestamp")
 
-        # ✅ 修复：转换为列表再负索引切片
+        # 转换为列表再负索引切片
         history_list = list(history_qs)
 
         if len(history_list) > max_history_rounds * 2:
             history_list = history_list[-max_history_rounds * 2 :]
+
+        if debug_trace is not None:
+            debug_trace["history_messages"] = [
+                {
+                    "id": msg.id,
+                    "type": msg.message_type,
+                    "content": msg.content,
+                    "timestamp": msg.timestamp.isoformat(),
+                }
+                for msg in history_list
+            ]
 
         # 转成 LLM messages
         for msg in history_list:
             role = "user" if msg.message_type == "user" else "assistant"
             messages.append({"role": role, "content": msg.content})
 
-        # 在调用 LLM 前注入 RAG 上下文（MVP：内置词汇知识）
+        # 在调用 LLM 前注入 RAG 上下文
         try:
             rag_filters = {"hsk_level": None}
             retrieved_items = rag_service.retrieve(
                 user_message, filters=rag_filters, top_k=3
             )
             rag_context = rag_service.build_context(retrieved_items)
+            if debug_trace is not None:
+                debug_trace["rag"] = {
+                    "query": user_message,
+                    "filters": rag_filters,
+                    "retrieved_items": retrieved_items,
+                    "context": rag_context,
+                }
             messages.append(
                 {
                     "role": "system",
                     "content": (
-                        "你是一位中文学习辅导老师。请优先使用下面提供的词汇、语法、搭配知识辅助回答。"
-                        "如果知识不足，请明确说明并给出稳妥建议。\n\n"
+                        "Internal RAG reference. Do not mention RAG, retrieval, or sources to the student.\n\n"
                         f"{rag_context}"
                     ),
                 }
             )
         except Exception as rag_error:
             logger.warning("RAG retrieve failed: %s", rag_error)
+            if debug_trace is not None:
+                debug_trace["rag"] = {
+                    "query": user_message,
+                    "error": str(rag_error),
+                }
 
         messages.append({"role": "user", "content": user_message})
+
+        if debug_trace is not None:
+            debug_trace["llm_request"] = {
+                "model": "glm-4",
+                "temperature": 0.8,
+                "top_p": 0.9,
+                "max_tokens": 100,
+                "messages": messages,
+            }
 
         response = create_chat_completion(
             model="glm-4",
@@ -488,9 +654,15 @@ def get_enhanced_ai_response(
         )
 
         try:
-            ai_response = response.choices[0].message.content
+            raw_response = response.choices[0].message.content
+            ai_response = clean_tts_text(raw_response)
+            if debug_trace is not None:
+                debug_trace["llm_response"] = {
+                    "raw": raw_response,
+                    "cleaned": ai_response,
+                }
 
-            # 后端仍可选地触发一次特效（用于日志/服务器端演示）
+            # 后端仍可选地触发一次特效，用于日志或服务端演示
             if decision.effect_signal != "none":
                 try:
                     effect_result = InteractionService.trigger_effect(
@@ -503,13 +675,27 @@ def get_enhanced_ai_response(
             return ai_response, decision
         except Exception:
             try:
-                return response["choices"][0]["message"]["content"], decision
+                raw_response = response["choices"][0]["message"]["content"]
+                ai_response = clean_tts_text(raw_response)
+                if debug_trace is not None:
+                    debug_trace["llm_response"] = {
+                        "raw": raw_response,
+                        "cleaned": ai_response,
+                    }
+                return ai_response, decision
             except Exception:
-                return str(response), decision
+                raw_response = str(response)
+                ai_response = clean_tts_text(raw_response)
+                if debug_trace is not None:
+                    debug_trace["llm_response"] = {
+                        "raw": raw_response,
+                        "cleaned": ai_response,
+                    }
+                return ai_response, decision
 
     except Exception as e:
         print("LLM 调用失败:", e)
-        return "抱歉，我刚刚走神了一下，可以再说一遍吗？"
+        return "抱歉，我刚才没有处理好。我们换一个简单句子继续吧。", decision
 
 
 @csrf_exempt
@@ -524,12 +710,12 @@ def start_digital_human_video_call(request):
             welcome_message, session_id=room_config["room_id"]
         )
         conversation = Conversation.objects.create(
-            user=request.user, title="🎥 数字人视频通话"
+            user=request.user, title="数字人视频通话"
         )
         Message.objects.create(
             conversation=conversation,
             message_type="assistant",
-            content="🎥 数字人视频通话已启动！",
+            content="数字人视频通话已启动。",
             audio_duration=0.0,
         )
         return JsonResponse(
@@ -577,36 +763,70 @@ def digital_human_video_response(request):
             )
 
         conversation_id_int = conversation.id
+        debug_trace = None
+        if _debug_trace_enabled():
+            debug_trace = {
+                "trace_type": "digital_human_video_response",
+                "request_time": timezone.now().isoformat(),
+                "user_id": request.user.id,
+                "username": request.user.username,
+                "conversation_id": conversation_id_int,
+                "user_message_id": user_message_obj.id if user_message_obj else None,
+                "user_message": user_message,
+                "session_id": session_id,
+            }
+
         user_emotion, emotion_state = _get_latest_emotion_for_strategy(
             request.user.id,
             conversation_id_int,
         )
+        emotion_service_status = _emotion_status_payload()
         ise_assessment = _get_latest_ise_assessment(conversation)
+        if debug_trace is not None:
+            debug_trace["strategy_context"] = {
+                "emotion_state": emotion_state,
+                "emotion_service": emotion_service_status,
+                "ise_assessment": ise_assessment,
+            }
+
         decision = decide_teaching_strategy(
             asr_data=ise_assessment or {},
             user_emotion=user_emotion,
             content_eval=None,
         )
+        if debug_trace is not None:
+            debug_trace["precomputed_decision"] = _decision_payload(decision)
+
         ai_response, decision = get_enhanced_ai_response(
             conversation,
             user_message,
             asr_data=ise_assessment,
             user_emotion=user_emotion,
             decision=decision,
+            debug_trace=debug_trace,
         )
         audio_url, audio_duration = voice_service.text_to_speech(
             ai_response, request.user
         )
+        if debug_trace is not None:
+            debug_trace["tts"] = {
+                "audio_url": audio_url,
+                "audio_duration": audio_duration,
+            }
+
         digital_response = digital_human.process_user_input(
             ai_response, session_id=session_id
         )
+        if debug_trace is not None:
+            debug_trace["digital_human_response"] = _json_safe(digital_response)
 
+        assistant_message_obj = None
         if conversation_id and digital_response["success"]:
             try:
                 conversation = Conversation.objects.get(
                     id=conversation_id, user=request.user
                 )
-                Message.objects.create(
+                assistant_message_obj = Message.objects.create(
                     conversation=conversation,
                     message_type="assistant",
                     content=ai_response,
@@ -615,6 +835,12 @@ def digital_human_video_response(request):
                 )
             except Conversation.DoesNotExist:
                 pass
+
+        if debug_trace is not None:
+            debug_trace["assistant_message_id"] = (
+                assistant_message_obj.id if assistant_message_obj else None
+            )
+        debug_trace_path = _write_debug_trace(debug_trace)
 
         return JsonResponse(
             {
@@ -631,8 +857,10 @@ def digital_human_video_response(request):
                 "decision": _decision_payload(decision),
                 "strategy_context": {
                     "emotion_state": emotion_state,
+                    "emotion_service": emotion_service_status,
                     "ise_assessment": ise_assessment,
                 },
+                "debug_trace_path": debug_trace_path,
             }
         )
     except Exception as e:
@@ -656,14 +884,14 @@ def end_digital_human_call(request):
                 Message.objects.create(
                     conversation=conversation,
                     message_type="assistant",
-                    content="📞 视频通话已结束。",
+                    content="视频通话已结束。",
                 )
             except Conversation.DoesNotExist:
                 pass
         return JsonResponse(
             {
                 "success": True,
-                "message": "视频通话已结束",
+                "message": "视频通话已结束。",
                 "digital_human_state": digital_human.get_digital_human_state(),
                 "stop_result": stop_result,
             }
@@ -693,18 +921,7 @@ def get_digital_human_status(request):
 @require_http_methods(["POST"])
 @login_required
 def analyze_frame(request):
-    """
-    接收前端上传的单帧图片（base64），调用 EmotionService 进行分析，
-    再调用决策引擎 `decide_teaching_strategy` 返回决策结果。
-
-    请求体示例:
-    {
-        "image": "data:image/jpeg;base64,/9j/4AAQSk...",
-        "asr_data": { ... },       # 可选
-        "content_eval": { ... },   # 可选
-        "conversation_id": 123     # 可选，保存结果到会话
-    }
-    """
+    """分析前端上传的单帧图片，更新情绪状态。"""
     try:
         data = json.loads(request.body)
         image_b64 = data.get("image")
@@ -734,18 +951,57 @@ def analyze_frame(request):
             import numpy as np
         except Exception as e:
             return JsonResponse(
-                {"success": False, "error": f"图像处理依赖缺失: {e}"}, status=500
+                {
+                    "success": False,
+                    "error": "image_dependency_missing",
+                    "message": f"图像处理依赖缺失: {e}",
+                    "emotion_service": _emotion_status_payload(),
+                    "emotion_state": get_latest_emotion_state(
+                        user_id=request.user.id,
+                        conversation_id=conversation_id,
+                    ),
+                    "snapshot_path": get_emotion_state_snapshot_path(),
+                },
+                status=500,
             )
 
         pil = Image.open(io.BytesIO(img_bytes)).convert("RGB")
         frame = cv2.cvtColor(np.array(pil), cv2.COLOR_RGB2BGR)
 
-        emotion_service = get_emotion_service()
+        try:
+            emotion_service = get_emotion_service()
+        except EmotionServiceUnavailable as e:
+            return JsonResponse(
+                {
+                    "success": False,
+                    "error": "emotion_service_unavailable",
+                    "message": str(e),
+                    "emotion_service": _json_safe(e.diagnostics),
+                    "emotion_state": get_latest_emotion_state(
+                        user_id=request.user.id,
+                        conversation_id=conversation_id,
+                    ),
+                    "snapshot_path": get_emotion_state_snapshot_path(),
+                },
+                status=503,
+            )
+
         result = emotion_service.analyze_emotion(frame)
 
         if not result:
             return JsonResponse(
-                {"success": False, "error": "情感分析失败或跳帧"}, status=500
+                {
+                    "success": False,
+                    "error": "emotion_analysis_failed",
+                    "message": "emotion analysis returned no result",
+                    "emotion_service": _emotion_status_payload(),
+                    "emotion_state": get_latest_emotion_state(
+                        user_id=request.user.id,
+                        conversation_id=conversation_id,
+                    ),
+                    "snapshot_path": get_emotion_state_snapshot_path(),
+                },
+                status=500,
             )
 
         emotion = result.get("emotion", "neutral")
@@ -756,10 +1012,8 @@ def analyze_frame(request):
             source="video_frame",
         )
 
-        # 调用决策引擎
-        # 原本会将检测到的情感写入对话历史作为系统消息，
-        # 但这会污染真正的交流记录。默认不保存。
-        # 如需调试，可在 settings 中开启 `SAVE_EMOTION_LOGS`。
+        # 默认只更新情绪快照，不把情绪写入真实对话历史，避免污染交流记录。
+        # 如需调试，可在 settings 中开启 SAVE_EMOTION_LOGS。
         if conversation_id and getattr(settings, "SAVE_EMOTION_LOGS", False):
             try:
                 conv = Conversation.objects.get(id=conversation_id, user=request.user)
@@ -775,6 +1029,7 @@ def analyze_frame(request):
             "success": True,
             "emotion_result": result,
             "emotion_state": emotion_state,
+            "emotion_service": _emotion_status_payload(),
             "decision": None,
         }
 
@@ -811,6 +1066,7 @@ def latest_emotion_state(request):
         {
             "success": True,
             "emotion_state": state,
+            "emotion_service": _emotion_status_payload(),
             "snapshot_path": get_emotion_state_snapshot_path(),
         }
     )
@@ -868,10 +1124,7 @@ def delete_conversation(request):
 @require_http_methods(["POST"])
 @login_required
 def generate_subtitles_api(request):
-    """
-    独立字幕生成API
-    不依赖现有业务逻辑，完全旁路处理
-    """
+    """独立字幕生成API，不依赖现有业务逻辑。"""
     try:
         data = json.loads(request.body)
         chinese_text = data.get("text", "")
@@ -919,7 +1172,7 @@ def generate_subtitles_api(request):
                             }
                         ],
                     },
-                    "message": "字幕服务未启用，仅显示中文",
+                    "message": "字幕服务未启用，仅显示中文。",
                 }
             )
 
@@ -945,18 +1198,7 @@ def generate_subtitles_api(request):
 @csrf_exempt
 @require_http_methods(["POST"])
 def trigger_interaction_effect(request):
-    """
-    触发前端交互特效的中转接口
-
-    接收LLM输出的4种信号：鲜花、鼓掌、对号、不交互
-    返回特效配置信息，驱动前端显示相应特效
-
-    请求体示例：
-    {
-        "signal": "flower",  // 或 "clap", "check", "none"
-        "count": 10          // 可选，特效数量，默认10
-    }
-    """
+    """触发前端交互特效的中转接口。"""
     try:
         data = json.loads(request.body)
         signal = data.get("signal", "").strip()
@@ -992,13 +1234,10 @@ def trigger_interaction_effect(request):
 @require_http_methods(["POST"])
 @login_required
 def get_ise_auth_token(request):
-    """
-    获取讯飞ISE认证token
-    前端使用此token连接讯飞ISE WebSocket进行语音评测
-    """
+    """获取讯飞ISE认证信息，供前端连接 WebSocket 评测。"""
     try:
         data = json.loads(request.body)
-        text = data.get("text", "")  # 评测文本（可选）
+        text = data.get("text", "")  # 评测文本，可选
 
         auth_info = ise_service.generate_auth_token(text)
 
@@ -1025,10 +1264,7 @@ def get_ise_auth_token(request):
 @require_http_methods(["POST"])
 @login_required
 def save_ise_result(request):
-    """
-    保存ISE评测结果到数据库
-    前端在获得ISE评测结果后调用此接口保存
-    """
+    """保存ISE评测结果到数据库。"""
     try:
         data = json.loads(request.body)
         conversation_id = data.get("conversation_id")
@@ -1036,12 +1272,15 @@ def save_ise_result(request):
         ise_result_xml = data.get("ise_result_xml", "")  # XML格式的评测结果
         audio_text = data.get("audio_text", "")  # 评测的文本内容
 
-        if not conversation_id or not message_id:
+        if not conversation_id:
             return JsonResponse(
-                {"success": False, "error": "conversation_id和message_id不能为空"}
+                {"success": False, "error": "conversation_id不能为空"}
             )
 
         # 解析ISE XML结果
+        if message_id in ("", None, "null", "undefined"):
+            message_id = None
+
         parsed_result = None
         if ise_result_xml:
             parsed_result = ise_service.parse_ise_xml_result(ise_result_xml)
@@ -1054,29 +1293,33 @@ def save_ise_result(request):
 
             # 如果提供了message_id，直接使用；否则通过文本匹配查找
             if message_id:
-                message = Message.objects.get(id=message_id, conversation=conversation)
+                message = Message.objects.get(
+                    id=message_id,
+                    conversation=conversation,
+                    message_type="user",
+                )
             else:
-                # 通过文本匹配查找最近的消息
+                message = None
                 if audio_text:
                     message = (
-                        Message.objects.filter(
-                            conversation=conversation,
+                        conversation.messages.filter(
                             message_type="user",
                             content=audio_text,
                         )
                         .order_by("-timestamp")
                         .first()
                     )
-
-                    if not message:
-                        return JsonResponse(
-                            {"success": False, "error": "未找到匹配的消息"}
-                        )
-                else:
+                if not message:
+                    message = (
+                        conversation.messages.filter(message_type="user")
+                        .order_by("-timestamp")
+                        .first()
+                    )
+                if not message:
                     return JsonResponse(
                         {
                             "success": False,
-                            "error": "message_id和audio_text不能同时为空",
+                            "error": "No user message found for ISE result",
                         }
                     )
         except (Conversation.DoesNotExist, Message.DoesNotExist):
@@ -1099,7 +1342,8 @@ def save_ise_result(request):
             return JsonResponse(
                 {
                     "success": True,
-                    "message": "ISE评测结果已保存",
+                    "message": "ISE result saved",
+                    "saved_message_id": message.id,
                     "scores": {
                         "total_score": parsed_result.get("total_score"),
                         "accuracy_score": parsed_result.get("accuracy_score"),
@@ -1109,15 +1353,16 @@ def save_ise_result(request):
                 }
             )
         else:
-            # 即使解析失败，也保存原始XML
+            # 即使解析失败，也保存原始XML，方便后续排查
             message.ise_result_xml = ise_result_xml
             message.save()
 
             return JsonResponse(
                 {
                     "success": True,
-                    "message": "ISE评测结果已保存（原始XML）",
-                    "warning": "XML解析失败，仅保存原始数据",
+                    "message": "ISE raw XML saved",
+                    "saved_message_id": message.id,
+                    "warning": "XML parse failed; raw XML saved only",
                 }
             )
 

@@ -96,6 +96,7 @@ class EmotionAssessment(BaseModel):
 
 
 class ReadSentenceAssessment(BaseModel):
+    has_assessment: bool = False
     accuracy_score: float = 0.0
     fluency_score: float = 0.0
     integrity_score: float = 0.0
@@ -107,14 +108,29 @@ class ReadSentenceAssessment(BaseModel):
 
     @classmethod
     def from_raw(cls, raw: Dict[str, Any]) -> "ReadSentenceAssessment":
+        score_keys = (
+            "accuracy_score",
+            "fluency_score",
+            "integrity_score",
+            "phone_score",
+            "tone_score",
+            "emotion_score",
+            "total_score",
+        )
+        has_assessment = raw.get("has_assessment")
+        if has_assessment is None:
+            has_assessment = any(raw.get(key) is not None for key in score_keys)
+        else:
+            has_assessment = to_bool(has_assessment)
         return cls(
-            accuracy_score=clamp_score(raw.get("accuracy_score")),
-            fluency_score=clamp_score(raw.get("fluency_score")),
-            integrity_score=clamp_score(raw.get("integrity_score")),
-            phone_score=clamp_score(raw.get("phone_score")),
-            tone_score=clamp_score(raw.get("tone_score")),
-            emotion_score=clamp_score(raw.get("emotion_score")),
-            total_score=clamp_score(raw.get("total_score")),
+            has_assessment=has_assessment,
+            accuracy_score=clamp_score(raw.get("accuracy_score"), default=75.0),
+            fluency_score=clamp_score(raw.get("fluency_score"), default=75.0),
+            integrity_score=clamp_score(raw.get("integrity_score"), default=75.0),
+            phone_score=clamp_score(raw.get("phone_score"), default=75.0),
+            tone_score=clamp_score(raw.get("tone_score"), default=75.0),
+            emotion_score=clamp_score(raw.get("emotion_score"), default=75.0),
+            total_score=clamp_score(raw.get("total_score"), default=75.0),
             is_rejected=to_bool(raw.get("is_rejected")),
         )
 
