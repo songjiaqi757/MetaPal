@@ -53,13 +53,17 @@ class EmotionService:
             print("Emotion service loaded with ViT fallback backend")
 
     def _empty_result(self, emotion, has_face=False):
+        learning_state = "calm" if has_face else "distracted"
         return {
             "emotion": emotion,
             "confidence": 0.0,
+            "learning_state": learning_state,
+            "learning_confidence": 0.75 if not has_face else 0.0,
             "engagement": 0.0,
             "has_face": has_face,
             "backend": self.backend,
             "rationale": "no face detected" if not has_face else "",
+            "learning_rationale": "未检测到有效人脸，判断为走神或离开画面。" if not has_face else "",
             "features": {},
             "top_blendshapes": [],
             **EMOTION_VAD.get(emotion, EMOTION_VAD["neutral"]),
@@ -363,6 +367,59 @@ class EmotionService:
 
         return emotion, round(confidence, 2), features, rationale
 
+    def _classify_learning_state(self, features, emotion, confidence, has_face=True):
+        if not has_face:
+            return "distracted", 0.75, "未检测到有效人脸，判断为走神或离开画面。"
+
+        smile = features.get("mouthSmile", 0.0)
+        mouth_pucker = features.get("mouthPucker", 0.0)
+        brow_inner_up = features.get("browInnerUp", 0.0)
+        brow_outer_up = features.get("browOuterUp", 0.0)
+        eye_squint = features.get("eyeSquint", 0.0)
+        eye_wide = features.get("eyeWide", 0.0)
+        eye_look_down = features.get("eyeLookDown", 0.0)
+        jaw_open = features.get("jawOpen", 0.0)
+        mouth_press = features.get("mouthPress", 0.0)
+
+        if (
+            jaw_open > 0.25
+            and mouth_pucker > 0.45
+            and brow_inner_up > 0.55
+            and mouth_press < 0.02
+        ):
+            score = min(0.9, 0.5 + jaw_open * 0.35 + brow_inner_up * 0.15)
+            return "aha", round(score, 2), "下颌张开、眉部上扬且嘴部收拢，判断为突然理解或顿悟。"
+
+        if smile > 0.12 or (emotion == "happy" and confidence > 0.5):
+            score = min(0.92, 0.48 + smile * 0.55 + confidence * 0.2)
+            return "pleased", round(score, 2), "检测到明显微笑或积极表情，判断为愉悦/开心。"
+
+        if (
+            jaw_open < 0.13
+            and smile < 0.04
+            and eye_look_down > 0.2
+            and brow_inner_up > 0.34
+            and eye_squint > 0.28
+            and eye_wide < 0.04
+        ):
+            score = min(
+                0.86,
+                0.45 + eye_look_down * 0.22 + eye_squint * 0.18 + brow_inner_up * 0.12,
+            )
+            return "discouraged", round(score, 2), "视线偏低、眼部收紧且缺少微笑，判断为低落或受挫。"
+
+        if (
+            jaw_open < 0.09
+            and smile < 0.04
+            and eye_squint > 0.3
+            and brow_outer_up < 0.5
+            and eye_wide < 0.05
+        ):
+            score = min(0.84, 0.45 + eye_squint * 0.25 + brow_inner_up * 0.12)
+            return "confused", round(score, 2), "眼部收紧、嘴角无明显上扬且没有张口反应，判断为困惑。"
+
+        return "calm", 0.58, "没有明显困惑、顿悟、低落或愉悦特征，判断为平稳状态。"
+
     def _analyze_with_mediapipe(self, frame):
         image_rgb = self.cv2.cvtColor(frame, self.cv2.COLOR_BGR2RGB)
         mp_image = self.mp.Image(
@@ -387,6 +444,12 @@ class EmotionService:
                 f"当前帧倾向 {current_emotion}，但平滑窗口综合后输出 "
                 f"{smoothed_emotion}；当前帧理由：{current_rationale}"
             )
+        learning_state, learning_confidence, learning_rationale = self._classify_learning_state(
+            features,
+            smoothed_emotion,
+            confidence,
+            has_face=True,
+        )
         top_blendshapes = sorted(
             (
                 {"name": item.category_name, "score": round(float(item.score), 3)}
@@ -399,6 +462,9 @@ class EmotionService:
         self.last_result = {
             "emotion": smoothed_emotion,
             "confidence": confidence,
+            "learning_state": learning_state,
+            "learning_confidence": learning_confidence,
+            "learning_rationale": learning_rationale,
             "engagement": self._compute_engagement(smoothed_emotion, confidence, True),
             "has_face": True,
             "backend": self.backend,
@@ -448,9 +514,18 @@ class EmotionService:
 
         emotion = self._smooth_emotion(raw_emotion)
         vad = EMOTION_VAD.get(emotion, EMOTION_VAD["neutral"])
+        learning_state, learning_confidence, learning_rationale = self._classify_learning_state(
+            {},
+            emotion,
+            confidence,
+            has_face=True,
+        )
         self.last_result = {
             "emotion": emotion,
             "confidence": round(confidence, 2),
+            "learning_state": learning_state,
+            "learning_confidence": learning_confidence,
+            "learning_rationale": learning_rationale,
             "engagement": self._compute_engagement(emotion, confidence, True),
             "has_face": True,
             "backend": self.backend,
