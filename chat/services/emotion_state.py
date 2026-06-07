@@ -48,6 +48,12 @@ def update_emotion_state(
         "source": source,
         "emotion": result.get("emotion", "neutral"),
         "confidence": result.get("confidence", 0.0),
+        "learning_state": result.get("learning_state", "calm"),
+        "learning_confidence": result.get("learning_confidence", 0.0),
+        "rationale": result.get(
+            "learning_rationale",
+            result.get("rationale", ""),
+        ),
         "engagement": result.get("engagement", 0.0),
         "has_face": result.get("has_face", False),
         "valence": result.get("valence", 0.0),
