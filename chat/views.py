@@ -313,16 +313,30 @@ def send_message(request):
             conversation = Conversation.objects.create(user=request.user, title=title)
 
         # 保存用户消息
-        Message.objects.create(
+        user_message_obj = Message.objects.create(
             conversation=conversation, message_type="user", content=message_content
+        )
+
+        strategy_context = _build_strategy_context(
+            user_id=request.user.id,
+            conversation=conversation,
+            conversation_id=conversation.id,
+            request_data=data,
+        )
+        decision = decide_teaching_strategy(
+            asr_data=strategy_context["ise_assessment"] or {},
+            user_emotion=strategy_context["user_emotion"],
+            content_eval=strategy_context["content_eval"],
         )
 
         # AI回复 - 集成决策引擎
         ai_response, decision = get_enhanced_ai_response(
             conversation,
             message_content,
-            asr_data=None,  # 暂时使用默认值，后续可从语音评测获取
-            user_emotion="neutral",  # 暂时使用默认值，后续可从情感识别获取
+            asr_data=strategy_context["ise_assessment"],
+            user_emotion=strategy_context["user_emotion"],
+            content_eval=strategy_context["content_eval"],
+            decision=decision,
         )
         print(
             f"决策结果: strategy={decision.strategy}, effect_signal={decision.effect_signal}"
@@ -336,17 +350,12 @@ def send_message(request):
             "conversation_id": conversation.id,
             "conversation_title": conversation.title,
             "assistant_message": ai_response,
-            "message_id": assistant_message.id,
+            "message_id": user_message_obj.id,
+            "assistant_message_id": assistant_message.id,
             "audio_pending": use_voice,
             # expose decision so frontend can act on effect_signal/strategy
-            "decision": {
-                "strategy": decision.strategy,
-                "ui_effect": decision.ui_effect,
-                "avatar_action": decision.avatar_action,
-                "system_instruction": decision.system_instruction,
-                "correction_level": decision.correction_level,
-                "effect_signal": decision.effect_signal,
-            },
+            "decision": _decision_payload(decision),
+            "strategy_context": _strategy_context_payload(strategy_context),
         }
 
         if use_voice:
@@ -464,6 +473,43 @@ def _get_latest_ise_assessment(conversation):
     return assessment
 
 
+def _normalize_ise_assessment(raw):
+    if not raw or not isinstance(raw, dict):
+        return None
+
+    allowed_keys = (
+        "total_score",
+        "accuracy_score",
+        "fluency_score",
+        "integrity_score",
+        "phone_score",
+        "tone_score",
+        "emotion_score",
+        "is_rejected",
+        "source_message_id",
+        "source_message_timestamp",
+        "source_text",
+    )
+    assessment = {}
+    for key in allowed_keys:
+        value = raw.get(key)
+        if value is not None:
+            assessment[key] = value
+
+    score_keys = (
+        "total_score",
+        "accuracy_score",
+        "fluency_score",
+        "integrity_score",
+        "phone_score",
+        "tone_score",
+        "emotion_score",
+    )
+    if not any(assessment.get(key) is not None for key in score_keys):
+        return None
+    return assessment
+
+
 def _get_latest_emotion_for_strategy(user_id, conversation_id=None):
     emotion_state = get_latest_emotion_state(
         user_id=user_id,
@@ -473,6 +519,77 @@ def _get_latest_emotion_for_strategy(user_id, conversation_id=None):
         return "neutral", None
 
     return emotion_state.get("emotion") or "neutral", emotion_state
+
+
+def _build_strategy_context(
+    *,
+    user_id,
+    conversation=None,
+    conversation_id=None,
+    request_data=None,
+    ise_assessment=None,
+):
+    request_data = request_data or {}
+    conversation_id = conversation_id or getattr(conversation, "id", None)
+
+    emotion_state_override = request_data.get("emotion_state")
+    has_emotion_state_override = isinstance(emotion_state_override, dict)
+    user_emotion_override = request_data.get("user_emotion")
+    if has_emotion_state_override:
+        emotion_state = emotion_state_override
+        user_emotion = emotion_state.get("emotion") or user_emotion_override or "neutral"
+    else:
+        user_emotion, emotion_state = _get_latest_emotion_for_strategy(
+            user_id,
+            conversation_id,
+        )
+        if user_emotion_override:
+            user_emotion = user_emotion_override
+
+    request_ise = (
+        request_data.get("ise_assessment")
+        or request_data.get("asr_data")
+        or request_data.get("asr")
+    )
+    normalized_request_ise = _normalize_ise_assessment(request_ise)
+    normalized_saved_ise = _normalize_ise_assessment(ise_assessment)
+    latest_saved_ise = (
+        _normalize_ise_assessment(_get_latest_ise_assessment(conversation))
+        if conversation is not None
+        else None
+    )
+    selected_ise = normalized_request_ise or normalized_saved_ise or latest_saved_ise
+
+    return {
+        "user_emotion": user_emotion or "neutral",
+        "emotion_state": emotion_state,
+        "emotion_service": _emotion_status_payload(),
+        "ise_assessment": selected_ise,
+        "content_eval": request_data.get("content_eval"),
+        "signal_sources": {
+            "emotion": "request" if has_emotion_state_override or user_emotion_override else "latest_state",
+            "ise": (
+                "request"
+                if normalized_request_ise
+                else "saved_current"
+                if normalized_saved_ise
+                else "latest_saved"
+                if latest_saved_ise
+                else "none"
+            ),
+            "content_eval": "request" if request_data.get("content_eval") else "none",
+        },
+    }
+
+
+def _strategy_context_payload(strategy_context):
+    return {
+        "emotion_state": strategy_context.get("emotion_state"),
+        "emotion_service": strategy_context.get("emotion_service"),
+        "ise_assessment": strategy_context.get("ise_assessment"),
+        "content_eval": strategy_context.get("content_eval"),
+        "signal_sources": strategy_context.get("signal_sources"),
+    }
 
 
 def _emotion_status_payload():
@@ -735,6 +852,52 @@ def start_digital_human_video_call(request):
 @csrf_exempt
 @require_http_methods(["POST"])
 @login_required
+def prepare_digital_human_user_turn(request):
+    """Create the user message before ISE so the current score can drive the reply."""
+    try:
+        data = json.loads(request.body)
+        conversation_id = data.get("conversation_id")
+        user_message = data.get("message", "").strip()
+
+        if not conversation_id:
+            return JsonResponse(
+                {"success": False, "error": "conversation_id is invalid"},
+                status=400,
+            )
+        if not user_message:
+            return JsonResponse(
+                {"success": False, "error": "message is empty"},
+                status=400,
+            )
+
+        conversation = Conversation.objects.get(id=conversation_id, user=request.user)
+        message = Message.objects.create(
+            conversation=conversation,
+            message_type="user",
+            content=user_message,
+        )
+
+        return JsonResponse(
+            {
+                "success": True,
+                "conversation_id": conversation.id,
+                "message_id": message.id,
+            }
+        )
+    except Conversation.DoesNotExist:
+        return JsonResponse(
+            {"success": False, "error": "conversation_id is invalid"},
+            status=400,
+        )
+    except json.JSONDecodeError:
+        return JsonResponse({"success": False, "error": "无效的JSON数据"}, status=400)
+    except Exception as e:
+        return JsonResponse({"success": False, "error": str(e)}, status=500)
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+@login_required
 def digital_human_video_response(request):
     """数字人通话响应"""
     try:
@@ -742,6 +905,7 @@ def digital_human_video_response(request):
         user_message = data.get("message", "")
         session_id = data.get("session_id", "")
         conversation_id = data.get("conversation_id", "")
+        message_id = data.get("message_id")
 
         conversation = None
         user_message_obj = None
@@ -750,11 +914,26 @@ def digital_human_video_response(request):
                 conversation = Conversation.objects.get(
                     id=conversation_id, user=request.user
                 )
-                user_message_obj = Message.objects.create(
-                    conversation=conversation, message_type="user", content=user_message
-                )
+                if message_id:
+                    user_message_obj = Message.objects.get(
+                        id=message_id,
+                        conversation=conversation,
+                        message_type="user",
+                    )
+                    user_message = user_message_obj.content
+                else:
+                    user_message_obj = Message.objects.create(
+                        conversation=conversation,
+                        message_type="user",
+                        content=user_message,
+                    )
             except Conversation.DoesNotExist:
                 pass
+            except Message.DoesNotExist:
+                return JsonResponse(
+                    {"success": False, "error": "message_id is invalid"},
+                    status=400,
+                )
 
         if conversation is None:
             return JsonResponse(
@@ -776,23 +955,19 @@ def digital_human_video_response(request):
                 "session_id": session_id,
             }
 
-        user_emotion, emotion_state = _get_latest_emotion_for_strategy(
-            request.user.id,
-            conversation_id_int,
+        strategy_context = _build_strategy_context(
+            user_id=request.user.id,
+            conversation=conversation,
+            conversation_id=conversation_id_int,
+            request_data=data,
         )
-        emotion_service_status = _emotion_status_payload()
-        ise_assessment = _get_latest_ise_assessment(conversation)
         if debug_trace is not None:
-            debug_trace["strategy_context"] = {
-                "emotion_state": emotion_state,
-                "emotion_service": emotion_service_status,
-                "ise_assessment": ise_assessment,
-            }
+            debug_trace["strategy_context"] = _strategy_context_payload(strategy_context)
 
         decision = decide_teaching_strategy(
-            asr_data=ise_assessment or {},
-            user_emotion=user_emotion,
-            content_eval=None,
+            asr_data=strategy_context["ise_assessment"] or {},
+            user_emotion=strategy_context["user_emotion"],
+            content_eval=strategy_context["content_eval"],
         )
         if debug_trace is not None:
             debug_trace["precomputed_decision"] = _decision_payload(decision)
@@ -800,8 +975,9 @@ def digital_human_video_response(request):
         ai_response, decision = get_enhanced_ai_response(
             conversation,
             user_message,
-            asr_data=ise_assessment,
-            user_emotion=user_emotion,
+            asr_data=strategy_context["ise_assessment"],
+            user_emotion=strategy_context["user_emotion"],
+            content_eval=strategy_context["content_eval"],
             decision=decision,
             debug_trace=debug_trace,
         )
@@ -855,11 +1031,7 @@ def digital_human_video_response(request):
                     user_message_obj.id if user_message_obj else None
                 ),  # 返回用户消息ID用于ISE评测
                 "decision": _decision_payload(decision),
-                "strategy_context": {
-                    "emotion_state": emotion_state,
-                    "emotion_service": emotion_service_status,
-                    "ise_assessment": ise_assessment,
-                },
+                "strategy_context": _strategy_context_payload(strategy_context),
                 "debug_trace_path": debug_trace_path,
             }
         )
@@ -1339,6 +1511,20 @@ def save_ise_result(request):
             message.ise_result_xml = parsed_result.get("raw_xml", ise_result_xml)
             message.save()
 
+            current_ise_assessment = _get_latest_ise_assessment(conversation)
+            strategy_context = _build_strategy_context(
+                user_id=request.user.id,
+                conversation=conversation,
+                conversation_id=conversation.id,
+                request_data=data,
+                ise_assessment=current_ise_assessment,
+            )
+            decision = decide_teaching_strategy(
+                asr_data=strategy_context["ise_assessment"] or {},
+                user_emotion=strategy_context["user_emotion"],
+                content_eval=strategy_context["content_eval"],
+            )
+
             return JsonResponse(
                 {
                     "success": True,
@@ -1350,6 +1536,8 @@ def save_ise_result(request):
                         "fluency_score": parsed_result.get("fluency_score"),
                         "integrity_score": parsed_result.get("integrity_score"),
                     },
+                    "decision": _decision_payload(decision),
+                    "strategy_context": _strategy_context_payload(strategy_context),
                 }
             )
         else:
@@ -1357,12 +1545,26 @@ def save_ise_result(request):
             message.ise_result_xml = ise_result_xml
             message.save()
 
+            strategy_context = _build_strategy_context(
+                user_id=request.user.id,
+                conversation=conversation,
+                conversation_id=conversation.id,
+                request_data=data,
+            )
+            decision = decide_teaching_strategy(
+                asr_data=strategy_context["ise_assessment"] or {},
+                user_emotion=strategy_context["user_emotion"],
+                content_eval=strategy_context["content_eval"],
+            )
+
             return JsonResponse(
                 {
                     "success": True,
                     "message": "ISE raw XML saved",
                     "saved_message_id": message.id,
                     "warning": "XML parse failed; raw XML saved only",
+                    "decision": _decision_payload(decision),
+                    "strategy_context": _strategy_context_payload(strategy_context),
                 }
             )
 

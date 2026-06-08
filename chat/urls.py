@@ -55,6 +55,11 @@ urlpatterns = [
         name="digital_human_video_response",
     ),
     path(
+        "digital_human/prepare_user_turn/",
+        views.prepare_digital_human_user_turn,
+        name="prepare_digital_human_user_turn",
+    ),
+    path(
         "digital_human/end_call/",
         views.end_digital_human_call,
         name="end_digital_human_call",
