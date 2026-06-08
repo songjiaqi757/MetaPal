@@ -785,9 +785,13 @@ def get_enhanced_ai_response(
                     effect_result = InteractionService.trigger_effect(
                         decision.effect_signal
                     )
-                    print(f"触发特效: {decision.effect_signal}, 结果: {effect_result}")
+                    print(
+                        "Effect triggered: "
+                        f"{decision.effect_signal}, "
+                        f"enabled={effect_result.get('trigger_effect')}"
+                    )
                 except Exception as e:
-                    print(f"特效触发失败: {e}")
+                    print(f"Effect trigger failed: {e}")
 
             return ai_response, decision
         except Exception:

@@ -1,111 +1,101 @@
-"""LLM 适配器：优先使用 Deepseek（若可用），否则回退到 zhipuai。
+"""LLM adapter used by chat and digital human flows.
 
-提供统一的 `create_chat_completion` 接口以保持现有调用逻辑不变。
+DeepSeek is called through its OpenAI-compatible API. ZhipuAI remains a fallback
+when the optional zhipuai package is installed.
 """
+
+import importlib
 
 from django.conf import settings
 
+
 _provider = None
-_deepseek = None
+_openai = None
 _zhipuai = None
 
 
-def _init_provider():
-    global _provider, _deepseek, _zhipuai
-    if _provider is not None:
-        return
-    import importlib
+def _load_openai():
+    global _openai
+    if _openai is None:
+        _openai = importlib.import_module("openai")
+    return _openai
 
-    try:
-        _deepseek = importlib.import_module("deepseek")
-        _provider = "deepseek"
-        print("LLM adapter: using deepseek")
-        return
-    except Exception as e:
-        print("LLM adapter: deepseek import failed:", e)
 
-    try:
+def _load_zhipuai():
+    global _zhipuai
+    if _zhipuai is None:
         _zhipuai = importlib.import_module("zhipuai")
-        _provider = "zhipuai"
-        print("LLM adapter: using zhipuai")
-        return
-    except Exception as e:
-        print("LLM adapter: zhipuai import failed:", e)
-        _provider = None
+    return _zhipuai
+
+
+def _deepseek_completion(model, messages, temperature, top_p, max_tokens):
+    openai_mod = _load_openai()
+    client = openai_mod.OpenAI(
+        api_key=settings.DEEPSEEK_API_KEY,
+        base_url=getattr(settings, "DEEPSEEK_BASE_URL", "https://api.deepseek.com"),
+    )
+    chosen_model = (
+        getattr(settings, "DEEPSEEK_MODEL", "deepseek-chat")
+        if "glm" in str(model).lower()
+        else model
+    )
+    return client.chat.completions.create(
+        model=chosen_model,
+        messages=messages,
+        temperature=temperature,
+        top_p=top_p,
+        max_tokens=max_tokens,
+    )
+
+
+def _zhipu_completion(model, messages, temperature, top_p, max_tokens):
+    zhipuai_mod = _load_zhipuai()
+    client = zhipuai_mod.ZhipuAI(api_key=settings.ZHIPU_API_KEY)
+    return client.chat.completions.create(
+        model=model,
+        messages=messages,
+        temperature=temperature,
+        top_p=top_p,
+        max_tokens=max_tokens,
+    )
 
 
 def create_chat_completion(model, messages, temperature=0.8, top_p=0.9, max_tokens=100):
-    """创建聊天完成请求。
+    """Create a chat completion response with a zhipu/openai-compatible shape."""
+    global _provider
 
-    返回的 response 保持与原始 SDK 相似的结构，调用方可继续使用
-    `response.choices[0].message.content` 等字段以兼容现有代码。
-    """
-    _init_provider()
+    errors = []
 
-    if _provider == "deepseek":
+    if getattr(settings, "DEEPSEEK_API_KEY", None):
         try:
-            # Deepseek 新版接口：deepseek.api.DeepSeekAPI
-            api_mod = getattr(_deepseek, "api", None)
-            if api_mod and hasattr(api_mod, "DeepSeekAPI"):
-                api_client = api_mod.DeepSeekAPI(
-                    api_key=getattr(settings, "DEEPSEEK_API_KEY", None)
-                )
+            response = _deepseek_completion(
+                model=model,
+                messages=messages,
+                temperature=temperature,
+                top_p=top_p,
+                max_tokens=max_tokens,
+            )
+            _provider = "deepseek"
+            return response
+        except Exception as e:
+            errors.append(f"deepseek: {e}")
+            print(f"DeepSeek LLM call failed: {e}")
 
-                # deepseek 的 chat_completion 接口接受 messages 列表或字符串
-                # deepseek 的可用模型与原来不同，尝试选择合适的模型名称
-                try:
-                    available = api_client.get_models()
-                except Exception:
-                    available = []
+    if getattr(settings, "ZHIPU_API_KEY", None):
+        try:
+            response = _zhipu_completion(
+                model=model,
+                messages=messages,
+                temperature=temperature,
+                top_p=top_p,
+                max_tokens=max_tokens,
+            )
+            _provider = "zhipuai"
+            return response
+        except Exception as e:
+            errors.append(f"zhipuai: {e}")
+            print(f"ZhipuAI LLM call failed: {e}")
 
-                chosen_model = model
-                if model not in available:
-                    # 如果原模型是 glm-4 或类似，回退到 deepseek-chat
-                    if "glm" in str(model).lower() or not available:
-                        chosen_model = "deepseek-chat"
-                    else:
-                        chosen_model = available[0]
-
-                print("Deepseek chosen model:", chosen_model)
-                content = api_client.chat_completion(
-                    prompt=messages,
-                    stream=False,
-                    model=chosen_model,
-                    temperature=temperature,
-                    top_p=top_p,
-                    max_tokens=max_tokens,
-                )
-                print("Deepseek chat_completion result type:", type(content))
-
-                # 构造兼容 zhipuai 的返回对象
-                import types
-
-                resp = types.SimpleNamespace()
-                resp.choices = [
-                    types.SimpleNamespace(
-                        message=types.SimpleNamespace(content=content)
-                    )
-                ]
-                return resp
-        except Exception:
-            import traceback
-
-            print("Deepseek chat_completion exception:\n", traceback.format_exc())
-            pass
-        except Exception:
-            # 如果 deepseek 调用失败，降级到 zhipuai（若可用）
-            pass
-
-    if _provider == "zhipuai":
-        client = _zhipuai.ZhipuAI(api_key=getattr(settings, "ZHIPU_API_KEY", None))
-        return client.chat.completions.create(
-            model=model,
-            messages=messages,
-            temperature=temperature,
-            top_p=top_p,
-            max_tokens=max_tokens,
-        )
-
-    raise RuntimeError(
-        "没有可用的 LLM 提供者：请安装 deepseek 或 zhipuai，并在设置中配置对应的 API key。"
-    )
+    _provider = None
+    detail = "; ".join(errors) if errors else "no configured provider"
+    raise RuntimeError(f"No available LLM provider. {detail}")

@@ -292,7 +292,7 @@
         display: flex;
         gap: 15px;
         margin-bottom: 15px;
-        min-height: 250px;
+        min-height: 360px;
     }
 
     .video-wrapper {
@@ -302,7 +302,7 @@
         border-radius: 12px;
         overflow: hidden;
         border: 2px solid rgba(102, 126, 234, 0.3);
-        min-height: 200px;
+        min-height: 320px;
     }
 
     .video-element {
@@ -323,6 +323,82 @@
         border-radius: 8px;
         font-size: 12px;
         z-index: 10;
+    }
+
+    .digital-human-mode-switch {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        gap: 6px;
+        z-index: 60;
+        background: rgba(0, 0, 0, 0.35);
+        padding: 4px;
+        border-radius: 8px;
+        backdrop-filter: blur(8px);
+    }
+
+    .digital-human-mode-btn {
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.12);
+        color: white;
+        cursor: pointer;
+        font-size: 12px;
+        line-height: 1;
+        padding: 6px 8px;
+        white-space: nowrap;
+    }
+
+    .digital-human-mode-btn.active {
+        background: rgba(255, 255, 255, 0.92);
+        color: #333;
+        font-weight: 600;
+    }
+
+    .prebuilt-avatar-stage {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        min-height: 320px;
+        overflow: hidden;
+        background: #0b0d12;
+    }
+
+    .prebuilt-expression-layer {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        opacity: 0;
+        pointer-events: none;
+        background: transparent;
+        transition: opacity 160ms ease;
+    }
+
+    #prebuiltExpressionVideo {
+        opacity: 1;
+    }
+
+    .prebuilt-avatar-status {
+        position: absolute;
+        left: 50%;
+        bottom: 16px;
+        transform: translateX(-50%);
+        z-index: 40;
+        max-width: calc(100% - 32px);
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.55);
+        color: white;
+        font-size: 11px;
+        font-weight: 500;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        backdrop-filter: blur(8px);
     }
 
     .video-placeholder {
@@ -1305,6 +1381,22 @@
         background: transparent !important;
     }
 
+    .call-active .prebuilt-avatar-stage {
+        min-height: 420px !important;
+    }
+
+    .call-active .prebuilt-expression-layer {
+        object-fit: contain !important;
+    }
+
+    .call-active .prebuilt-avatar-status {
+        bottom: 8px !important;
+        max-width: min(260px, calc(100% - 32px)) !important;
+        padding: 4px 9px !important;
+        font-size: 10px !important;
+        background: rgba(0, 0, 0, 0.38) !important;
+    }
+
     /* 优化数字人表情动画 */
     @keyframes beauty-float {
         0%, 100% { 
@@ -1451,8 +1543,23 @@
 
     /* 通话激活状态下的字幕位置调整 */
     .call-active .subtitles-overlay {
-        top: 15px;
-        background: rgba(0, 0, 0, 0.85);
+        top: auto;
+        bottom: 82px;
+        width: min(78%, 560px);
+        padding: 7px 12px;
+        background: rgba(0, 0, 0, 0.62);
+        border-radius: 9px;
+    }
+
+    .call-active .chinese-line {
+        font-size: 14px;
+        margin-bottom: 3px;
+        line-height: 1.25;
+    }
+
+    .call-active .english-line {
+        font-size: 12px;
+        line-height: 1.2;
     }
 
     /* 暗色模式适配 */
