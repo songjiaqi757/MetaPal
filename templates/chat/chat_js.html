@@ -38,6 +38,38 @@
         });
     }
 
+    const DIGITAL_HUMAN_MODE_KEY = 'metapalDigitalHumanMode';
+    window.digitalHumanMode = localStorage.getItem(DIGITAL_HUMAN_MODE_KEY) || 'live2d';
+
+    function getDigitalHumanMode() {
+        return window.digitalHumanMode || 'live2d';
+    }
+
+    function updateDigitalHumanModeUI(mode = getDigitalHumanMode()) {
+        document.querySelectorAll('[data-digital-human-mode]').forEach(button => {
+            button.classList.toggle('active', button.dataset.digitalHumanMode === mode);
+        });
+
+        const label = document.getElementById('digitalHumanModeLabel');
+        if (label) {
+            label.textContent = mode === 'emotion_assets' ? '🎬 预制数字人' : '💖 Live2D数字人';
+        }
+    }
+
+    function setDigitalHumanMode(mode) {
+        if (!['live2d', 'emotion_assets'].includes(mode)) return;
+        window.digitalHumanMode = mode;
+        localStorage.setItem(DIGITAL_HUMAN_MODE_KEY, mode);
+        updateDigitalHumanModeUI(mode);
+
+        if (window.digitalHumanCall && typeof window.digitalHumanCall.switchDigitalHumanMode === 'function') {
+            window.digitalHumanCall.switchDigitalHumanMode(mode);
+        }
+    }
+
+    window.setDigitalHumanMode = setDigitalHumanMode;
+    document.addEventListener('DOMContentLoaded', () => updateDigitalHumanModeUI());
+
     // ==================== 讯飞ISE语音评测客户端 ====================
     class IseClient {
         constructor() {
@@ -370,6 +402,8 @@
             this.digitalHumanModel = null;
             this.isDigitalHumanReady = false;
             this.isSpeaking = false;
+            this.emotionAvatarController = null;
+            this.emotionAvatarControllerModule = null;
             // 新增：ISE客户端
             this.iseClient = new IseClient();
             // Emotion capture state
@@ -682,7 +716,9 @@
                         );
                     }
 
-                    await this.playDigitalHumanResponse(data.response, data.audio_url, data.audio_duration);
+                    const strategy = data.decision?.strategy || 'Guide';
+                    window.lastDigitalHumanStrategy = strategy;
+                    await this.playDigitalHumanResponse(data.response, data.audio_url, data.audio_duration, strategy);
 
                     this.showToast('MetaPal已回复', 'success');
                 } else {
@@ -693,6 +729,155 @@
                 console.error('发送语音消息失败:', error);
                 this.showToast('发送失败: ' + error.message, 'error');
                 this.update3DBeautyState('listening', '倾听中...');
+            }
+        }
+
+        getDigitalHumanMode() {
+            return getDigitalHumanMode();
+        }
+
+        async switchDigitalHumanMode(mode) {
+            updateDigitalHumanModeUI(mode);
+            if (!this.isInCall) return;
+
+            if (mode === 'emotion_assets' && window.live2dManager) {
+                window.live2dManager.cleanup();
+            }
+            if (mode === 'live2d') {
+                this.destroyEmotionAssetsController();
+            }
+
+            await this.initialize3DBeauty();
+            this.update3DBeautyState('listening', '倾听中...');
+        }
+
+        async initializeEmotionAssetsAvatar() {
+            const container = document.getElementById('digital-human-video');
+            const wrapper = document.getElementById('digitalHumanVideoWrapper');
+            if (!container || !wrapper) return false;
+
+            this.destroyEmotionAssetsController();
+
+            container.innerHTML = `
+                <div class="prebuilt-avatar-stage">
+                    <video id="prebuiltExpressionVideo" class="prebuilt-expression-layer" muted playsinline></video>
+                    <video id="prebuiltExpressionVideoBuffer" class="prebuilt-expression-layer" muted playsinline></video>
+                    <div class="prebuilt-avatar-status" id="prebuiltStatusText">预制数字人待机中</div>
+                </div>
+                <div id="encouragement-effects" class="effects-container"></div>
+            `;
+            container.style.background = 'transparent';
+            container.style.borderRadius = '15px';
+            container.style.display = 'block';
+            container.style.position = 'relative';
+            container.style.overflow = 'hidden';
+
+            wrapper.classList.add('call-active');
+            await this.ensureEmotionAssetsController();
+            console.log('✅ 预制数字人已初始化');
+            return true;
+        }
+
+        async ensureEmotionAssetsController() {
+            if (this.emotionAvatarController) return this.emotionAvatarController;
+
+            const video = document.getElementById('prebuiltExpressionVideo');
+            const bufferVideo = document.getElementById('prebuiltExpressionVideoBuffer');
+            if (!video || !bufferVideo) {
+                throw new Error('预制数字人 video 容器未找到');
+            }
+
+            if (!this.emotionAvatarControllerModule) {
+                this.emotionAvatarControllerModule = await import('/emotion_assets/src/expression/emotion_avatar_controller.js');
+            }
+
+            this.emotionAvatarController = await this.emotionAvatarControllerModule.EmotionAvatarController.create({
+                videoElement: video,
+                bufferVideoElement: bufferVideo,
+                mappingUrl: '/emotion_assets/src/expression/expression_mapping.json',
+                initialState: 'idle',
+                defaultState: 'idle',
+                defaultStrategy: 'Guide',
+                logger: (name, detail) => {
+                    if (name === 'started') {
+                        console.log('🎬 预制数字人片段:', detail.file);
+                    }
+                    if (name === 'controller:state') {
+                        console.log('🎬 预制数字人状态:', detail.state);
+                    }
+                    if (name === 'controller:speak') {
+                        console.log('🎬 预制数字人策略:', detail.strategy, detail.audioDuration);
+                    }
+                    if (name === 'error') {
+                        console.error('预制数字人播放错误:', detail);
+                    }
+                }
+            });
+
+            return this.emotionAvatarController;
+        }
+
+        async playEmotionAssetsResponse(text, audioUrl, audioDuration = 5, strategy = 'Guide') {
+            const controller = await this.ensureEmotionAssetsController();
+
+            const duration = Number(audioDuration) > 0 ? Number(audioDuration) : 5;
+            const expressionPromise = controller.speak({
+                strategy,
+                audioDuration: duration
+            });
+            const audioPromise = this.playEmotionAssetsAudio(text, audioUrl);
+
+            await Promise.allSettled([expressionPromise, audioPromise]);
+        }
+
+        async playEmotionAssetsAudio(text, audioUrl) {
+            if (!audioUrl || audioUrl === 'browser_tts') {
+                return this.fallbackToBrowserTTS(text);
+            }
+
+            const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
+            return new Promise((resolve) => {
+                const audio = new Audio(fullAudioUrl);
+                audio.preload = 'auto';
+                audio.crossOrigin = 'anonymous';
+                audio.onended = () => resolve(true);
+                audio.onerror = (error) => {
+                    console.error('预制数字人音频播放失败:', error);
+                    resolve(false);
+                };
+                audio.play().catch(error => {
+                    console.error('预制数字人音频启动失败:', error);
+                    resolve(false);
+                });
+            });
+        }
+
+        updateEmotionAssetsState(state, message = '') {
+            const statusText = document.getElementById('prebuiltStatusText');
+            if (statusText) {
+                statusText.textContent = message || '预制数字人运行中';
+            }
+
+            if (!this.emotionAvatarController || state === 'speaking') return;
+
+            const shouldReturnIdle = state === 'listening' && /等待|下一次|下次/.test(message);
+            const stateMap = {
+                listening: shouldReturnIdle ? 'idle' : 'listening',
+                waiting: 'waiting',
+                thinking: 'thinking',
+                tts_processing: 'thinking',
+                idle: 'idle'
+            };
+            const expressionState = stateMap[state] || 'idle';
+            this.emotionAvatarController.setState(expressionState).catch(error => {
+                console.error('预制数字人状态播放失败:', error);
+            });
+        }
+
+        destroyEmotionAssetsController() {
+            if (this.emotionAvatarController) {
+                this.emotionAvatarController.stop();
+                this.emotionAvatarController = null;
             }
         }
 
@@ -772,10 +957,11 @@
             }
         }
 
-        async playDigitalHumanResponse(text, audioUrl, audioDuration = 5) {
+        async playDigitalHumanResponse(text, audioUrl, audioDuration = 5, strategy = null) {
             this.isSpeaking = true;
 
-            console.log('🔊 播放数字人回复:', { text, audioUrl, audioDuration });
+            const expressionStrategy = strategy || window.lastDigitalHumanStrategy || 'Guide';
+            console.log('🔊 播放数字人回复:', { text, audioUrl, audioDuration, strategy: expressionStrategy });
 
             this.updateCallStatus(`MetaPal: ${text}`);
             this.update3DBeautyState('speaking', '回复中...');
@@ -803,6 +989,11 @@
             // ========== 新增：显示双语字幕 END ==========
 
             try {
+                if (this.getDigitalHumanMode() === 'emotion_assets') {
+                    await this.playEmotionAssetsResponse(text, audioUrl, audioDuration, expressionStrategy);
+                    return;
+                }
+
                 if (audioUrl && audioUrl !== "browser_tts") {
                     const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
 
@@ -837,7 +1028,11 @@
                 await this.fallbackToBrowserTTS(text);
             } finally {
                 this.isSpeaking = false;
-                this.update3DBeautyState('listening', '等待下一次对话');
+                if (this.getDigitalHumanMode() === 'emotion_assets') {
+                    this.updateEmotionAssetsState('idle', '等待下一次对话');
+                } else {
+                    this.update3DBeautyState('listening', '等待下一次对话');
+                }
                 this.updateCallStatus('请继续说话...');
                 
                 // ========== 新增：语音播放完延迟隐藏字幕 ==========
@@ -1255,6 +1450,7 @@
     }
 
     const digitalHumanCall = new DigitalHumanVideoCall();
+    window.digitalHumanCall = digitalHumanCall;
 
     function startVideoCall() {
         digitalHumanCall.startVideoCall();
@@ -2191,11 +2387,20 @@
 
     const originalInitialize3DBeauty = DigitalHumanVideoCall.prototype.initialize3DBeauty;
     DigitalHumanVideoCall.prototype.initialize3DBeauty = async function() {
+        if (this.getDigitalHumanMode() === 'emotion_assets') {
+            if (window.live2dManager) {
+                window.live2dManager.cleanup();
+            }
+            await this.initializeEmotionAssetsAvatar();
+            return;
+        }
+
         console.log('初始化Live2D数字人...');
         
         const container = document.getElementById('digital-human-video');
         const wrapper = document.getElementById('digitalHumanVideoWrapper');
         
+        this.destroyEmotionAssetsController();
         container.innerHTML = '';
         container.style.background = 'transparent';
         container.style.borderRadius = '15px';
@@ -2224,6 +2429,11 @@
 
     const originalUpdate3DBeautyState = DigitalHumanVideoCall.prototype.update3DBeautyState;
     DigitalHumanVideoCall.prototype.update3DBeautyState = function(state, message = '') {
+        if (this.getDigitalHumanMode() === 'emotion_assets') {
+            this.updateEmotionAssetsState(state, message);
+            return;
+        }
+
         if (state === 'speaking' && live2dManager.model) {
             live2dManager.speak();
         }
@@ -2236,6 +2446,7 @@
     const originalEndCall = DigitalHumanVideoCall.prototype.endCall;
     DigitalHumanVideoCall.prototype.endCall = async function() {
         live2dManager.cleanup();
+        this.destroyEmotionAssetsController();
         
         if (originalEndCall) {
             await originalEndCall.call(this);
