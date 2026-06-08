@@ -345,6 +345,12 @@
                 const data = await response.json();
                 if (data.success) {
                     console.log('✅ ISE评测结果已保存:', data.scores);
+                    if (data.decision) {
+                        window.lastStrategyDecision = data.decision;
+                        window.lastEffectSignal = data.decision.effect_signal || 'none';
+                        try { emotionStatusManager.updateFromBackend(data); } catch (e) {}
+                        console.log('✅ ISE后决策已更新:', data.decision);
+                    }
                     // 可以在这里显示评测分数（可选，不影响实时对话）
                 } else {
                     console.warn('⚠️ ISE评测结果保存失败:', data.error);
@@ -443,7 +449,7 @@
             console.log('ISE PCM capture started');
         }
 
-        snapshotAudio(maxBytes = 16000 * 2 * 10) {
+        snapshotAudio(maxBytes = 16000 * 2 * 5) {
             if (!this.pcmChunks.length) return null;
 
             const selected = [];
@@ -552,11 +558,12 @@
                 })()
             });
 
-            await new Promise((resolve, reject) => {
+            return await new Promise((resolve, reject) => {
                 const ws = new WebSocket(authInfo.auth_url);
                 this.ws = ws;
                 let finished = false;
                 let stage = 'connect';
+                let savedIseResult = null;
 
                 const finish = (error) => {
                     if (finished) return;
@@ -568,7 +575,7 @@
                     if (this.ws === ws) {
                         this.ws = null;
                     }
-                    error ? reject(error) : resolve();
+                    error ? reject(error) : resolve(savedIseResult);
                 };
 
                 const sendJson = (nextStage, payload) => {
@@ -652,7 +659,7 @@
                     }
                 };
 
-                ws.onmessage = (event) => {
+                ws.onmessage = async (event) => {
                     try {
                         console.log('ISE debug: ws message raw', event.data);
                         const result = JSON.parse(event.data);
@@ -667,7 +674,7 @@
                             const encodedResult = data.data || data.result;
                             if (encodedResult) {
                                 const xmlResult = this.decodeBase64Utf8(encodedResult);
-                                this.handleIseResult(xmlResult, evaluationContext);
+                                savedIseResult = await this.handleIseResult(xmlResult, evaluationContext);
                             } else {
                                 console.warn('ISE final message has no XML payload:', result);
                             }
@@ -715,12 +722,20 @@
                 const data = await response.json();
                 if (data.success) {
                     console.log('ISE result saved:', data.scores, 'message_id:', data.saved_message_id);
+                    if (data.decision) {
+                        window.lastStrategyDecision = data.decision;
+                        window.lastEffectSignal = data.decision.effect_signal || 'none';
+                        try { emotionStatusManager.updateFromBackend(data); } catch (e) {}
+                        console.log('ISE-updated decision:', data.decision);
+                    }
+                    return data;
                 } else {
                     console.warn('ISE result save failed:', data.error);
                 }
             } catch (error) {
                 console.error('ISE result save failed:', error);
             }
+            return null;
         }
     };
 
@@ -734,6 +749,12 @@
             this.currentConversationId = null;
             this.recognition = null;
             this.isListening = false;
+            this.shouldAutoRestartRecognition = false;
+            this.recognitionRestartTimer = null;
+            this.recognitionStartInProgress = false;
+            this.lastRecognitionStartAt = 0;
+            this.recognitionRestartDelayMs = 1000;
+            this.maxRecognitionRestartDelayMs = 5000;
             this.digitalHumanApp = null;
             this.digitalHumanModel = null;
             this.isDigitalHumanReady = false;
@@ -951,6 +972,9 @@
                 this.recognition.onstart = () => {
                     console.log('语音识别开始');
                     this.isListening = true;
+                    this.recognitionStartInProgress = false;
+                    this.lastRecognitionStartAt = Date.now();
+                    this.recognitionRestartDelayMs = 1000;
                     this.update3DBeautyState('listening', '倾听中...');
                     // 开始录制音频用于ISE评测（异步，不阻塞）
                     if (this.iseClient) {
@@ -982,6 +1006,7 @@
                         console.log('识别到语音:', finalTranscript);
                         this.updateCallStatus(`您说: ${finalTranscript}`);
                         this.update3DBeautyState('thinking', `思考: ${finalTranscript}`);
+                        this.pauseVoiceRecognition();
                         
                         // 发送消息（不等待ISE评测）
                         // ISE评测会在sendVoiceMessageToDigitalHuman中异步触发
@@ -995,22 +1020,29 @@
 
                 this.recognition.onerror = (event) => {
                     console.error('语音识别错误:', event.error);
+                    this.isListening = false;
+                    this.recognitionStartInProgress = false;
+                    if (event.error === 'aborted' || event.error === 'network') {
+                        this.recognitionRestartDelayMs = Math.min(
+                            this.recognitionRestartDelayMs * 1.8,
+                            this.maxRecognitionRestartDelayMs
+                        );
+                    }
                     this.update3DBeautyState('listening', '倾听中...');
                 };
 
                 this.recognition.onend = () => {
-                    console.log('语音识别结束，重新启动');
+                    console.log('语音识别结束');
                     this.isListening = false;
-                    if (this.isInCall) {
-                        setTimeout(() => {
-                            this.recognition.start();
-                            this.update3DBeautyState('listening', '倾听中...');
-                        }, 100);
+                    this.recognitionStartInProgress = false;
+                    if (this.shouldAutoRestartRecognition && this.isInCall && !this.isSpeaking) {
+                        this.scheduleVoiceRecognitionRestart();
                     }
                 };
 
                 // 直接启动，不检查
-                this.recognition.start();
+                this.shouldAutoRestartRecognition = true;
+                this.startRecognitionSafely();
                 this.update3DBeautyState('listening', '语音识别已启动');
                 
             } catch (error) {
@@ -1021,12 +1053,112 @@
             }
         }
 
+        startRecognitionSafely() {
+            if (!this.recognition || !this.isInCall && !this.shouldAutoRestartRecognition) return;
+            if (this.isSpeaking || this.isListening || this.recognitionStartInProgress) return;
+
+            try {
+                this.recognitionStartInProgress = true;
+                this.recognition.start();
+            } catch (error) {
+                this.recognitionStartInProgress = false;
+                console.warn('语音识别重启失败:', error);
+                this.scheduleVoiceRecognitionRestart(this.recognitionRestartDelayMs);
+            }
+        }
+
+        scheduleVoiceRecognitionRestart(delayMs = null) {
+            if (!this.shouldAutoRestartRecognition || !this.isInCall || this.isSpeaking) return;
+            if (this.recognitionRestartTimer) {
+                clearTimeout(this.recognitionRestartTimer);
+            }
+
+            const elapsed = Date.now() - this.lastRecognitionStartAt;
+            const baseDelay = delayMs ?? this.recognitionRestartDelayMs;
+            const delay = elapsed < 800 ? Math.max(baseDelay, 1500) : baseDelay;
+            this.recognitionRestartTimer = setTimeout(() => {
+                this.recognitionRestartTimer = null;
+                this.startRecognitionSafely();
+                if (!this.isSpeaking) {
+                    this.update3DBeautyState('listening', '倾听中...');
+                }
+            }, delay);
+        }
+
+        pauseVoiceRecognition() {
+            this.shouldAutoRestartRecognition = false;
+            if (this.recognitionRestartTimer) {
+                clearTimeout(this.recognitionRestartTimer);
+                this.recognitionRestartTimer = null;
+            }
+            if (this.recognition) {
+                try { this.recognition.stop(); } catch (e) {}
+            }
+            this.isListening = false;
+            this.recognitionStartInProgress = false;
+        }
+
+        resumeVoiceRecognition(delayMs = 1200) {
+            if (!this.recognition || !this.isInCall) return;
+            this.shouldAutoRestartRecognition = true;
+            this.scheduleVoiceRecognitionRestart(delayMs);
+        }
+
         async sendVoiceMessageToDigitalHuman(message, iseAudioSnapshot = null) {
             // 删除移动端音频解锁检查
             if (!message.trim()) return;
 
             try {
                 this.update3DBeautyState('thinking', '思考中...');
+                this.updateCallStatus('正在评测发音...');
+
+                const turnResponse = await fetch('/chat/digital_human/prepare_user_turn/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCsrfToken()
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        conversation_id: this.currentConversationId
+                    })
+                });
+                const turnData = await turnResponse.json();
+                if (!turnData.success) {
+                    throw new Error(turnData.error || '创建语音轮次失败');
+                }
+
+                let currentIseAssessment = null;
+                let currentEmotionState = null;
+                if (this.iseClient && iseAudioSnapshot) {
+                    try {
+                        const isePromise = this.iseClient.evaluateSpeech(
+                            message,
+                            this.currentConversationId,
+                            turnData.message_id,
+                            iseAudioSnapshot
+                        );
+                        const timeoutPromise = new Promise(resolve => {
+                            setTimeout(() => resolve(null), 6500);
+                        });
+                        const iseResult = await Promise.race([isePromise, timeoutPromise]);
+                        currentIseAssessment = iseResult?.strategy_context?.ise_assessment || null;
+                        currentEmotionState = iseResult?.strategy_context?.emotion_state || null;
+                        if (!iseResult) {
+                            console.warn('当前轮 ISE 评测超时，先生成回复');
+                            this.updateCallStatus('评测稍慢，先生成回复...');
+                            isePromise.catch(error => {
+                                console.warn('超时后的 ISE 评测失败:', error);
+                            });
+                        }
+                    } catch (error) {
+                        console.warn('当前轮 ISE 评测失败，继续生成回复:', error);
+                    }
+                } else {
+                    console.warn('当前轮 ISE 跳过：没有可用音频快照');
+                }
+
+                this.updateCallStatus('正在生成回复...');
 
                 const response = await fetch('/chat/digital_human/video_response/', {
                     method: 'POST',
@@ -1037,28 +1169,20 @@
                     body: JSON.stringify({
                         message: message,
                         session_id: this.currentSessionId,
-                        conversation_id: this.currentConversationId
+                        conversation_id: this.currentConversationId,
+                        message_id: turnData.message_id,
+                        ise_assessment: currentIseAssessment,
+                        emotion_state: currentEmotionState
                     })
                 });
 
                 const data = await response.json();
 
                 if (data.success) {
-                    // 如果返回了message_id，触发ISE评测
                     if (data.decision && data.decision.effect_signal) {
                         window.lastEffectSignal = data.decision.effect_signal;
                         window.lastStrategyDecision = data.decision;
                         console.log('Video decision signal:', window.lastEffectSignal);
-                    }
-
-                    if (data.message_id && message.trim()) {
-                        // 异步触发ISE评测（不阻塞对话）
-                        this.iseClient.evaluateSpeechAsync(
-                            message,
-                            this.currentConversationId,
-                            data.message_id,
-                            iseAudioSnapshot
-                        );
                     }
 
                     await this.playDigitalHumanResponse(data.response, data.audio_url, data.audio_duration);
@@ -1072,6 +1196,7 @@
                 console.error('发送语音消息失败:', error);
                 this.showToast('发送失败: ' + error.message, 'error');
                 this.update3DBeautyState('listening', '倾听中...');
+                this.resumeVoiceRecognition(1500);
             }
         }
 
@@ -1153,6 +1278,7 @@
 
         async playDigitalHumanResponse(text, audioUrl, audioDuration = 5) {
             this.isSpeaking = true;
+            this.pauseVoiceRecognition();
 
             console.log('🔊 播放数字人回复:', { text, audioUrl, audioDuration });
 
@@ -1218,6 +1344,7 @@
                 this.isSpeaking = false;
                 this.update3DBeautyState('listening', '等待下一次对话');
                 this.updateCallStatus('请继续说话...');
+                this.resumeVoiceRecognition(1200);
                 
                 // ========== 新增：语音播放完延迟隐藏字幕 ==========
                 if (window.subtitleManager) {
@@ -1469,6 +1596,11 @@
 
         async endCall() {
             try {
+                this.shouldAutoRestartRecognition = false;
+                if (this.recognitionRestartTimer) {
+                    clearTimeout(this.recognitionRestartTimer);
+                    this.recognitionRestartTimer = null;
+                }
                 // 停止情感抓帧（优先停止请求）
                 try { this.stopEmotionCapture(); } catch (e) {}
                 if (this.iseClient) {
@@ -1928,6 +2060,7 @@
                     // 保存决策信号供后续使用
                     if (data.decision && data.decision.effect_signal) {
                         window.lastEffectSignal = data.decision.effect_signal;
+                        window.lastStrategyDecision = data.decision;
                         console.log('📩 收到后端决策信号:', window.lastEffectSignal);
                     } else {
                         console.log('⚠️ 未收到决策信号或信号为空');
