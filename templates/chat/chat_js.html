@@ -356,6 +356,374 @@
     }
 
     // ==================== 数字人视频通话核心类 - 删除权限检查 ====================
+    IseClient = class IseClient {
+        constructor() {
+            this.ws = null;
+            this.isConnected = false;
+            this.audioStream = null;
+            this.audioContext = null;
+            this.sourceNode = null;
+            this.processor = null;
+            this.pcmChunks = [];
+            this.bufferedBytes = 0;
+            this.maxBufferedBytes = 16000 * 2 * 15;
+        }
+
+        async getAuthToken(text = '') {
+            try {
+                const response = await fetch('/chat/api/ise-auth-token/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCsrfToken()
+                    },
+                    body: JSON.stringify({ text: text })
+                });
+                const data = await response.json();
+                if (data.success) return data;
+                throw new Error(data.error || 'ISE auth failed');
+            } catch (error) {
+                console.error('ISE auth failed:', error);
+                return null;
+            }
+        }
+
+        getCsrfToken() {
+            const cookies = document.cookie.split(';');
+            for (let cookie of cookies) {
+                const [name, value] = cookie.trim().split('=');
+                if (name === 'csrftoken') return value;
+            }
+            return '';
+        }
+
+        async startRecording() {
+            if (this.processor && this.audioContext) return;
+
+            if (!this.audioStream) {
+                this.audioStream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        sampleRate: 16000,
+                        channelCount: 1,
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    }
+                });
+            }
+
+            this.audioContext = new (window.AudioContext || window.webkitAudioContext)({
+                sampleRate: 16000
+            });
+            this.sourceNode = this.audioContext.createMediaStreamSource(this.audioStream);
+            this.processor = this.audioContext.createScriptProcessor(4096, 1, 1);
+
+            this.processor.onaudioprocess = (event) => {
+                const inputData = event.inputBuffer.getChannelData(0);
+                const pcmData = new Int16Array(inputData.length);
+                for (let i = 0; i < inputData.length; i++) {
+                    const sample = Math.max(-1, Math.min(1, inputData[i]));
+                    pcmData[i] = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
+                }
+
+                const bytes = new Uint8Array(pcmData.buffer.slice(0));
+                this.pcmChunks.push(bytes);
+                this.bufferedBytes += bytes.byteLength;
+                while (this.bufferedBytes > this.maxBufferedBytes && this.pcmChunks.length > 1) {
+                    const removed = this.pcmChunks.shift();
+                    this.bufferedBytes -= removed.byteLength;
+                }
+
+                const output = event.outputBuffer.getChannelData(0);
+                output.fill(0);
+            };
+
+            this.sourceNode.connect(this.processor);
+            this.processor.connect(this.audioContext.destination);
+            console.log('ISE PCM capture started');
+        }
+
+        snapshotAudio(maxBytes = 16000 * 2 * 10) {
+            if (!this.pcmChunks.length) return null;
+
+            const selected = [];
+            let total = 0;
+            for (let i = this.pcmChunks.length - 1; i >= 0 && total < maxBytes; i--) {
+                selected.unshift(this.pcmChunks[i]);
+                total += this.pcmChunks[i].byteLength;
+            }
+
+            const merged = new Uint8Array(total);
+            let offset = 0;
+            for (const chunk of selected) {
+                merged.set(chunk, offset);
+                offset += chunk.byteLength;
+            }
+            return merged;
+        }
+
+        stopRecording() {
+            try {
+                if (this.processor) {
+                    this.processor.disconnect();
+                    this.processor = null;
+                }
+                if (this.sourceNode) {
+                    this.sourceNode.disconnect();
+                    this.sourceNode = null;
+                }
+                if (this.audioContext) {
+                    this.audioContext.close();
+                    this.audioContext = null;
+                }
+                if (this.audioStream) {
+                    this.audioStream.getTracks().forEach(track => track.stop());
+                    this.audioStream = null;
+                }
+                this.clearBuffer();
+            } catch (error) {
+                console.error('ISE capture stop failed:', error);
+            }
+        }
+
+        clearBuffer() {
+            this.pcmChunks = [];
+            this.bufferedBytes = 0;
+        }
+
+        bytesToBase64(bytes) {
+            let binary = '';
+            const chunkSize = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunkSize) {
+                const chunk = bytes.subarray(i, i + chunkSize);
+                binary += String.fromCharCode.apply(null, chunk);
+            }
+            return btoa(binary);
+        }
+
+        decodeBase64Utf8(base64Text) {
+            const binary = atob(base64Text);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return new TextDecoder('utf-8').decode(bytes);
+        }
+
+        delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        async evaluateSpeechAsync(audioText, conversationId, messageId, pcmSnapshot = null) {
+            setTimeout(async () => {
+                try {
+                    await this.evaluateSpeech(audioText, conversationId, messageId, pcmSnapshot);
+                } catch (error) {
+                    console.error('ISE evaluation failed:', error);
+                }
+            }, 100);
+        }
+
+        async evaluateSpeech(text, conversationId, messageId, pcmSnapshot = null) {
+            if (!text || !text.trim()) return;
+
+            const pcmData = pcmSnapshot || this.snapshotAudio();
+            if (!pcmData || !pcmData.byteLength) {
+                console.warn('ISE skipped: no PCM audio snapshot');
+                return;
+            }
+
+            const evaluationContext = {
+                conversationId: conversationId,
+                messageId: messageId,
+                text: text
+            };
+
+            const authInfo = await this.getAuthToken(text);
+            if (!authInfo) return;
+
+            console.log('ISE debug: auth ready', {
+                text,
+                conversationId,
+                messageId,
+                pcmBytes: pcmData.byteLength,
+                authUrlHost: (() => {
+                    try { return new URL(authInfo.auth_url).host; } catch (e) { return 'invalid-url'; }
+                })()
+            });
+
+            await new Promise((resolve, reject) => {
+                const ws = new WebSocket(authInfo.auth_url);
+                this.ws = ws;
+                let finished = false;
+                let stage = 'connect';
+
+                const finish = (error) => {
+                    if (finished) return;
+                    finished = true;
+                    this.isConnected = false;
+                    if (ws.readyState === WebSocket.OPEN) {
+                        ws.close();
+                    }
+                    if (this.ws === ws) {
+                        this.ws = null;
+                    }
+                    error ? reject(error) : resolve();
+                };
+
+                const sendJson = (nextStage, payload) => {
+                    stage = nextStage;
+                    if (ws.readyState !== WebSocket.OPEN) {
+                        console.warn('ISE debug: send skipped, socket not open', {
+                            stage,
+                            readyState: ws.readyState,
+                            payload
+                        });
+                        finish(new Error(`ISE socket closed before ${stage}`));
+                        return false;
+                    }
+                    ws.send(JSON.stringify(payload));
+                    return true;
+                };
+
+                ws.onopen = async () => {
+                    try {
+                        this.isConnected = true;
+                        console.log('ISE debug: ws opened', {
+                            readyState: ws.readyState,
+                            pcmBytes: pcmData.byteLength
+                        });
+                        const params = authInfo.params || {};
+                        const business = {
+                            sub: 'ise',
+                            ent: 'cn_vip',
+                            category: 'read_sentence',
+                            cmd: 'ssb',
+                            tte: 'utf-8',
+                            aue: 'raw',
+                            auf: 'audio/L16;rate=16000',
+                            text: '\uFEFF' + text
+                        };
+
+                        if (!sendJson('send_ssb', {
+                            common: params.common || { app_id: authInfo.app_id },
+                            business: business,
+                            data: { status: 0, data: '' }
+                        })) return;
+
+                        const frameSize = 1280;
+                        let frameIndex = 0;
+                        for (let offset = 0; offset < pcmData.byteLength; offset += frameSize) {
+                            if (finished) return;
+                            const frame = pcmData.subarray(offset, Math.min(offset + frameSize, pcmData.byteLength));
+                            if (!sendJson('send_audio_frame', {
+                                business: {
+                                    cmd: 'auw',
+                                    aus: frameIndex === 0 ? 1 : 2,
+                                    aue: 'raw'
+                                },
+                                data: {
+                                    status: 1,
+                                    data: this.bytesToBase64(frame),
+                                    data_type: 1,
+                                    encoding: 'raw'
+                                }
+                            })) return;
+                            frameIndex++;
+                            await this.delay(40);
+                        }
+
+                        console.log('ISE debug: audio frames sent', { frameIndex });
+                        if (!sendJson('send_audio_end', {
+                            business: {
+                                cmd: 'auw',
+                                aus: 4,
+                                aue: 'raw'
+                            },
+                            data: {
+                                status: 2,
+                                data: '',
+                                data_type: 1,
+                                encoding: 'raw'
+                            }
+                        })) return;
+                    } catch (error) {
+                        finish(error);
+                    }
+                };
+
+                ws.onmessage = (event) => {
+                    try {
+                        console.log('ISE debug: ws message raw', event.data);
+                        const result = JSON.parse(event.data);
+                        if (result.code && result.code !== 0) {
+                            console.warn('ISE debug: service error', result);
+                            finish(new Error(result.message || `ISE error code ${result.code}`));
+                            return;
+                        }
+
+                        const data = result.data || {};
+                        if (data.status === 2) {
+                            const encodedResult = data.data || data.result;
+                            if (encodedResult) {
+                                const xmlResult = this.decodeBase64Utf8(encodedResult);
+                                this.handleIseResult(xmlResult, evaluationContext);
+                            } else {
+                                console.warn('ISE final message has no XML payload:', result);
+                            }
+                            finish();
+                        }
+                    } catch (error) {
+                        finish(error);
+                    }
+                };
+
+                ws.onerror = (error) => {
+                    console.error('ISE debug: ws error', { stage, readyState: ws.readyState, error });
+                    finish(new Error('ISE WebSocket error'));
+                };
+
+                ws.onclose = (event) => {
+                    console.warn('ISE debug: ws closed', {
+                        stage,
+                        code: event.code,
+                        reason: event.reason,
+                        wasClean: event.wasClean,
+                        readyState: ws.readyState
+                    });
+                    if (!finished) finish();
+                };
+            });
+        }
+
+        async handleIseResult(xmlResult, evaluationContext) {
+            try {
+                const response = await fetch('/chat/api/save-ise-result/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCsrfToken()
+                    },
+                    body: JSON.stringify({
+                        conversation_id: evaluationContext.conversationId,
+                        message_id: evaluationContext.messageId,
+                        ise_result_xml: xmlResult,
+                        audio_text: evaluationContext.text
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    console.log('ISE result saved:', data.scores, 'message_id:', data.saved_message_id);
+                } else {
+                    console.warn('ISE result save failed:', data.error);
+                }
+            } catch (error) {
+                console.error('ISE result save failed:', error);
+            }
+        }
+    };
+
     class DigitalHumanVideoCall {
         constructor() {
             this.client = null;
@@ -617,7 +985,11 @@
                         
                         // 发送消息（不等待ISE评测）
                         // ISE评测会在sendVoiceMessageToDigitalHuman中异步触发
-                        this.sendVoiceMessageToDigitalHuman(finalTranscript);
+                        const iseAudioSnapshot = this.iseClient ? this.iseClient.snapshotAudio() : null;
+                        if (this.iseClient) {
+                            this.iseClient.clearBuffer();
+                        }
+                        this.sendVoiceMessageToDigitalHuman(finalTranscript, iseAudioSnapshot);
                     }
                 };
 
@@ -649,7 +1021,7 @@
             }
         }
 
-        async sendVoiceMessageToDigitalHuman(message) {
+        async sendVoiceMessageToDigitalHuman(message, iseAudioSnapshot = null) {
             // 删除移动端音频解锁检查
             if (!message.trim()) return;
 
@@ -673,12 +1045,19 @@
 
                 if (data.success) {
                     // 如果返回了message_id，触发ISE评测
+                    if (data.decision && data.decision.effect_signal) {
+                        window.lastEffectSignal = data.decision.effect_signal;
+                        window.lastStrategyDecision = data.decision;
+                        console.log('Video decision signal:', window.lastEffectSignal);
+                    }
+
                     if (data.message_id && message.trim()) {
                         // 异步触发ISE评测（不阻塞对话）
                         this.iseClient.evaluateSpeechAsync(
                             message,
                             this.currentConversationId,
-                            data.message_id
+                            data.message_id,
+                            iseAudioSnapshot
                         );
                     }
 
@@ -1092,6 +1471,9 @@
             try {
                 // 停止情感抓帧（优先停止请求）
                 try { this.stopEmotionCapture(); } catch (e) {}
+                if (this.iseClient) {
+                    try { this.iseClient.stopRecording(); } catch (e) {}
+                }
                 if (this.recognition) {
                     this.recognition.stop();
                 }
