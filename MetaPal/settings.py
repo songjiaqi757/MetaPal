@@ -142,10 +142,9 @@ CORS_ALLOW_CREDENTIALS = True
 ZHIPU_API_KEY = "ef7afb499634472e95848f76ed706ce4.KDcQbkINvZuWkUj6"
 
 # Deepseek API Key
-DEEPSEEK_API_KEY = os.environ.get(
-    "DEEPSEEK_API_KEY",
-    "sk-3763c990472343749048edbe8cece233",
-)
+DEEPSEEK_API_KEY = "sk-3763c990472343749048edbe8cece233"
+DEEPSEEK_BASE_URL = "https://api.deepseek.com"
+DEEPSEEK_MODEL = "deepseek-chat"
 
 # 讯飞ISE语音评测配置
 XUNFEI_ISE_APP_ID = os.environ.get("XUNFEI_ISE_APP_ID", "365937d9")
