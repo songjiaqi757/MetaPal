@@ -204,34 +204,3 @@ python emotion-recognition\collect_expression_samples.py --labels v2 --seconds 6
 ```text
 emotion-recognition/samples/expression_samples.jsonl
 ```
-
-该目录不要提交到 Git。
-
-第二版本建议采样标签：
-
-```text
-calm
-pleased
-confused
-aha
-discouraged
-distracted
-```
-
-如果需要回到第一版本八类通用情绪采样，可以使用：
-
-```powershell
-python emotion-recognition\collect_expression_samples.py --labels v1 --seconds 6 --interval 0.5
-```
-
-## Files Not To Commit
-
-以下内容是本地运行/模型/采样数据，不要提交：
-
-```text
-emotion-recognition/model/
-emotion-recognition/mediapipe/*.task
-emotion-recognition/samples/
-media/emotion_state/
-db.sqlite3
-```
