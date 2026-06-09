@@ -25,6 +25,7 @@ from .services.llm_service import create_chat_completion
 from .services.interaction_service import InteractionService
 from .services.ise_service import IseService
 from strategy_decider import decide_teaching_strategy
+from strategy_decider.intent_inference import infer_user_intent
 from .services.emotion_service import (
     EmotionServiceUnavailable,
     get_emotion_diagnostics,
@@ -322,6 +323,7 @@ def send_message(request):
             conversation=conversation,
             conversation_id=conversation.id,
             request_data=data,
+            message_text=message_content,
         )
         decision = decide_teaching_strategy(
             asr_data=strategy_context["ise_assessment"] or {},
@@ -336,6 +338,7 @@ def send_message(request):
             asr_data=strategy_context["ise_assessment"],
             user_emotion=strategy_context["user_emotion"],
             content_eval=strategy_context["content_eval"],
+            user_intent=strategy_context["user_intent"],
             decision=decision,
         )
         print(
@@ -528,6 +531,7 @@ def _build_strategy_context(
     conversation_id=None,
     request_data=None,
     ise_assessment=None,
+    message_text=None,
 ):
     request_data = request_data or {}
     conversation_id = conversation_id or getattr(conversation, "id", None)
@@ -559,13 +563,28 @@ def _build_strategy_context(
         else None
     )
     selected_ise = normalized_request_ise or normalized_saved_ise or latest_saved_ise
+    resolved_message_text = (
+        message_text
+        or request_data.get("message")
+        or request_data.get("audio_text")
+        or (selected_ise or {}).get("source_text")
+        or ""
+    )
+    user_intent = infer_user_intent(
+        text=resolved_message_text,
+        emotion_state=emotion_state,
+        ise_assessment=selected_ise,
+        content_eval=request_data.get("content_eval"),
+    )
 
     return {
+        "message_text": resolved_message_text,
         "user_emotion": user_emotion or "neutral",
         "emotion_state": emotion_state,
         "emotion_service": _emotion_status_payload(),
         "ise_assessment": selected_ise,
         "content_eval": request_data.get("content_eval"),
+        "user_intent": user_intent,
         "signal_sources": {
             "emotion": "request" if has_emotion_state_override or user_emotion_override else "latest_state",
             "ise": (
@@ -584,10 +603,12 @@ def _build_strategy_context(
 
 def _strategy_context_payload(strategy_context):
     return {
+        "message_text": strategy_context.get("message_text"),
         "emotion_state": strategy_context.get("emotion_state"),
         "emotion_service": strategy_context.get("emotion_service"),
         "ise_assessment": strategy_context.get("ise_assessment"),
         "content_eval": strategy_context.get("content_eval"),
+        "user_intent": strategy_context.get("user_intent"),
         "signal_sources": strategy_context.get("signal_sources"),
     }
 
@@ -623,7 +644,13 @@ def _has_ise_assessment(asr_data):
     )
 
 
-def _build_internal_decision_context(decision, asr_data, user_emotion, content_eval):
+def _build_internal_decision_context(
+    decision,
+    asr_data,
+    user_emotion,
+    content_eval,
+    user_intent=None,
+):
     has_ise = _has_ise_assessment(asr_data)
     pronunciation_boundary = (
         "Reliable ISE pronunciation assessment is available. Use it internally, but do not quote scores."
@@ -637,6 +664,7 @@ def _build_internal_decision_context(decision, asr_data, user_emotion, content_e
         f"decision.correction_level: {decision.correction_level}\n"
         f"decision.system_instruction: {decision.system_instruction}\n"
         f"user_emotion: {user_emotion}\n"
+        f"user_intent: {user_intent or {}}\n"
         f"content_eval: {content_eval or {}}\n"
         f"asr_data: {asr_data or {}}\n"
         f"pronunciation_boundary: {pronunciation_boundary}"
@@ -650,6 +678,7 @@ def get_enhanced_ai_response(
     asr_data=None,
     user_emotion="neutral",
     content_eval=None,
+    user_intent=None,
     decision=None,
     debug_trace=None,
 ):
@@ -668,6 +697,7 @@ def get_enhanced_ai_response(
                 "asr_data": asr_data,
                 "user_emotion": user_emotion,
                 "content_eval": content_eval,
+                "user_intent": user_intent,
             }
             debug_trace["decision"] = _decision_payload(decision)
 
@@ -676,6 +706,7 @@ def get_enhanced_ai_response(
             asr_data=asr_data,
             user_emotion=user_emotion,
             content_eval=content_eval,
+            user_intent=user_intent,
         )
 
         messages = [
@@ -964,6 +995,7 @@ def digital_human_video_response(request):
             conversation=conversation,
             conversation_id=conversation_id_int,
             request_data=data,
+            message_text=user_message,
         )
         if debug_trace is not None:
             debug_trace["strategy_context"] = _strategy_context_payload(strategy_context)
@@ -982,6 +1014,7 @@ def digital_human_video_response(request):
             asr_data=strategy_context["ise_assessment"],
             user_emotion=strategy_context["user_emotion"],
             content_eval=strategy_context["content_eval"],
+            user_intent=strategy_context["user_intent"],
             decision=decision,
             debug_trace=debug_trace,
         )
@@ -1522,6 +1555,7 @@ def save_ise_result(request):
                 conversation_id=conversation.id,
                 request_data=data,
                 ise_assessment=current_ise_assessment,
+                message_text=message.content,
             )
             decision = decide_teaching_strategy(
                 asr_data=strategy_context["ise_assessment"] or {},
@@ -1554,6 +1588,7 @@ def save_ise_result(request):
                 conversation=conversation,
                 conversation_id=conversation.id,
                 request_data=data,
+                message_text=message.content or audio_text,
             )
             decision = decide_teaching_strategy(
                 asr_data=strategy_context["ise_assessment"] or {},

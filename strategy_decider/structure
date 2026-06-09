@@ -1,0 +1,171 @@
+用户说话结束
+   │
+   ▼
+ASR 输出文本
+   │
+   ├── emotion_assessment
+   │      └── emotion:
+   │          joy / trust / fear / surprise / sadness / disgust / anger / anticipation
+   │
+   │          说明：
+   │          - 上游目前只需要提供以上 8 类情感标签。
+   │          - 如果上游字段缺失、为空或出现未知标签，决策模块内部会兜底为 neutral。
+   │          - neutral 只是决策模块内部保护性兜底，不要求上游新增该标签。
+   │
+   └── read_sentence_assessment
+          ├── accuracy_score
+          ├── fluency_score
+          ├── integrity_score
+          ├── phone_score
+          ├── tone_score
+          ├── emotion_score
+          ├── total_score
+          └── is_rejected
+
+          说明：
+          - 所有 score 统一按 0~100 处理。
+          - is_rejected 表示本轮是否被拒识。
+          - 拒识不直接等同于用户能力差，可能来自噪声、录音质量、网络或 ASR 问题。
+   │
+   ▼
+StrategyDecisionHandler
+   │
+   ├── 输入读取
+   │      ├── shared_states["emotion_assessment"]
+   │      └── shared_states["read_sentence_assessment"]
+   │
+   ├── 输入解析与兜底
+   │      ├── EmotionAssessment.from_raw()
+   │      │      ├── 读取 emotion / top_emotion
+   │      │      └── 未知情绪兜底为 neutral
+   │      │
+   │      └── ReadSentenceAssessment.from_raw()
+   │             ├── 安全转换 float
+   │             ├── 分数限制在 0~100
+   │             └── 安全转换 is_rejected
+   │
+   ├── SignalNormalizer
+   │      ├── 情感标签 →
+   │      │      ├── emotional_risk
+   │      │      ├── correction_readiness
+   │      │      ├── confidence_need
+   │      │      └── simplification_need
+   │      │
+   │      └── 句子评分 →
+   │             ├── pronunciation_priority
+   │             │      └── 由 phone_score / tone_score / emotion_score 计算
+   │             │
+   │             ├── content_priority
+   │             │      └── 由 accuracy_score / integrity_score / fluency_score 计算
+   │             │
+   │             ├── overall_performance
+   │             │      └── 由 total_score 计算
+   │             │
+   │             └── reject_risk
+   │                    └── 由 is_rejected 计算
+   │
+   └── PolicyEngine
+          ├── 情感风格 affect_style
+          │      ├── comfort
+          │      ├── encourage
+          │      ├── neutral
+          │      └── challenge_gently
+          │
+          ├── 语言复杂度 language_level
+          │      ├── original
+          │      ├── simplified
+          │      └── very_simple
+          │
+          ├── 是否纠错 should_correct
+          │
+          ├── 纠错目标 correction_target
+          │      ├── pronunciation
+          │      ├── content
+          │      ├── mixed
+          │      └── none
+          │
+          ├── 主次关注点
+          │      ├── primary_focus
+          │      │      ├── pronunciation
+          │      │      ├── content
+          │      │      ├── confidence
+          │      │      └── none
+          │      │
+          │      └── secondary_focus
+          │             ├── pronunciation
+          │             ├── content
+          │             ├── confidence
+          │             └── none
+          │
+          ├── 纠错时机 correction_timing
+          │      ├── immediate
+          │      ├── after_response
+          │      └── skip
+          │
+          ├── 纠错方式 correction_style
+          │      ├── explicit
+          │      ├── recast
+          │      ├── hint
+          │      ├── model_and_retry
+          │      └── encourage_and_retry
+          │
+          ├── 是否先鼓励 start_with_encouragement
+          ├── 是否邀请重试 invite_retry
+          ├── 是否需要示例 example_needed
+          ├── 回复目标 primary_message_goal
+          └── 决策理由 rationale
+   │
+   ▼
+写回 shared_states
+   │
+   ├── strategy_decision
+   │      └── StrategyDecision 对象，供 Python 内部模块继续使用
+   │
+   ├── strategy_decision_dict
+   │      └── StrategyDecision 的 dict 版本，方便日志、接口返回或 prompt 拼接
+   │
+   ├── strategy_prompt_hint
+   │      └── 给 ResponseGenerator / LLM 使用的自然语言策略提示
+   │
+   ├── normalized_signals
+   │      └── NormalizedSignals 对象，供 Python 内部模块继续使用
+   │
+   ├── normalized_signals_dict
+   │      └── NormalizedSignals 的 dict 版本，方便日志、接口返回或调试
+   │
+   └── strategy_error
+          └── 仅在输入解析、信号标准化或策略决策异常时写入
+   │
+   ▼
+ResponseGenerator / LLM
+   │
+   ├── 读取 strategy_prompt_hint
+   ├── 读取 strategy_decision / strategy_decision_dict
+   ├── 生成最终教学回复
+   └── 遵守约束：
+          ├── 本轮最多纠正一个主要问题
+          ├── mixed 场景也只突出 primary_focus
+          ├── 高情绪风险时先安抚 / 鼓励
+          ├── 不使用严厉、否定或考试批改式语气
+          └── 不把拒识直接当作用户能力差
+   │
+   ▼
+TTS
+   │
+   ▼
+数字人输出
+
+
+
+
+| 情感 | 若整体表现较好 | 若发音分较低 | 若内容分较低 | 若被拒识 |
+| -- | -- | -- | -- | -- |
+| 快乐 joy | 肯定后轻提醒；如果表现很好且纠错准备度高，可适度挑战 | 可直接指出一个主要发音问题，或示范后邀请重试 | 用自然重述给出更好表达，不展开过多解释 | 鼓励后重试，不视为能力差 |
+| 信任 trust | 可推进任务、提问、跟读或增加一点挑战 | 优先纠发音，适合示范 + 重试 | 可自然引导改进表达，必要时直接给更好说法 | 鼓励后重试，快速回到任务 |
+| 恐惧 fear | 少纠错，保持安全感；必要时先简化表达 | 不硬纠，优先示范 + 重试；避免 immediate 纠错 | 先简化，再给轻提示；不连续纠错 | 安抚 + 简单重试 |
+| 惊讶 surprise | 先确认是否理解，再继续推进 | 若困惑感强，先简化说明，再示范 | 先解释，再给提示或自然重述 | 简化说明 + 鼓励重试 |
+| 悲伤 sadness | 先鼓励，不急着改错；重点建立信心 | 温和示范，不直接批评 | 少量提示，避免连续纠错 | 鼓励 + 简单示范 + 重试 |
+| 厌恶 disgust | 少说教，短反馈，快速回到任务 | 简短指出或示范，不要过度展开 | 简短重述即可，不拉长反馈 | 缓和情绪后重试 |
+| 愤怒 anger | 先稳定关系，不主动推进纠错 | 只做最低限度反馈；更适合示范，不适合硬纠 | 只做最低限度提示，避免争辩 | 安抚 + 暂不硬纠，可邀请稍后再试 |
+| 期待 anticipation | 可主动推进下一步，适合挑战 | 很适合示范并邀请再试 | 可引导优化表达，给一个更自然说法 | 鼓励后快速重试 |
+| 中性 / 未知 neutral（内部兜底） | 正常推进对话；根据分数决定是否轻纠 | 若发音优先级高，则纠发音 | 若内容优先级高，则纠内容 | 鼓励后重试 |
