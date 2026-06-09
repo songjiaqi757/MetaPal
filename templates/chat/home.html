@@ -82,7 +82,11 @@
                             </div>
                         </div>
                         <div class="video-wrapper" id="digitalHumanVideoWrapper">
-                            <div class="video-label">💖 Live2D数字人</div>
+                            <div class="video-label" id="digitalHumanModeLabel">💖 Live2D数字人</div>
+                            <div class="digital-human-mode-switch" aria-label="数字人模式选择">
+                                <button type="button" class="digital-human-mode-btn active" data-digital-human-mode="live2d" onclick="setDigitalHumanMode('live2d')">Live2D</button>
+                                <button type="button" class="digital-human-mode-btn" data-digital-human-mode="emotion_assets" onclick="setDigitalHumanMode('emotion_assets')">自定义数字人</button>
+                            </div>
                             <div id="digital-human-video" class="video-element">
                                 <div class="video-placeholder">
                                     <div class="icon">💻</div>
@@ -90,6 +94,41 @@
                                 </div>
                                 <!-- ==================== 新增：鼓励特效容器 ==================== -->
                                 <div id="encouragement-effects" class="effects-container"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ==================== 新增：四层情感状态面板 ==================== -->
+                    <div class="emotion-status-panel">
+                        <div class="emotion-card perception">
+                            <h3>Perception Layer</h3>
+                            <div class="status-content">
+                                <p>情绪状态: <span id="perception-emotion">检测中...</span></p>
+                                <p>置信度: <span id="perception-confidence">0%</span></p>
+                            </div>
+                        </div>
+
+                        <div class="emotion-card understanding">
+                            <h3>Understanding Layer</h3>
+                            <div class="status-content">
+                                <p>用户意图: <span id="understanding-intent">分析中...</span></p>
+                                <p>关键词: <span id="understanding-keywords">无</span></p>
+                            </div>
+                        </div>
+
+                        <div class="emotion-card decision">
+                            <h3>Decision Layer</h3>
+                            <div class="status-content">
+                                <p>教学策略: <span id="decision-strategy">待定...</span></p>
+                                <p>纠错级别: <span id="decision-correction">无</span></p>
+                            </div>
+                        </div>
+
+                        <div class="emotion-card expression">
+                            <h3>Expression Layer</h3>
+                            <div class="status-content">
+                                <p>表达方式: <span id="expression-mode">准备中...</span></p>
+                                <p>数字人表情: <span id="expression-avatar">中性</span></p>
                             </div>
                         </div>
                     </div>

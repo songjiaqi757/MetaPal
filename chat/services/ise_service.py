@@ -136,7 +136,16 @@ class IseService:
                 xml_string = xml_string[1:]
 
             root = ET.fromstring(xml_string)
-            read_sentence = root.find('.//read_sentence')
+            read_sentence = root.find(".//rec_paper/read_sentence")
+            if read_sentence is None or read_sentence.get("total_score") is None:
+                read_sentence = next(
+                    (
+                        node
+                        for node in root.findall(".//read_sentence")
+                        if node.get("total_score") is not None
+                    ),
+                    None,
+                )
             
             if read_sentence is None:
                 logger.warning("ISE XML结果中未找到read_sentence节点")

@@ -292,7 +292,7 @@
         display: flex;
         gap: 15px;
         margin-bottom: 15px;
-        min-height: 250px;
+        min-height: 360px;
     }
 
     .video-wrapper {
@@ -302,7 +302,7 @@
         border-radius: 12px;
         overflow: hidden;
         border: 2px solid rgba(102, 126, 234, 0.3);
-        min-height: 200px;
+        min-height: 320px;
     }
 
     .video-element {
@@ -323,6 +323,82 @@
         border-radius: 8px;
         font-size: 12px;
         z-index: 10;
+    }
+
+    .digital-human-mode-switch {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        gap: 6px;
+        z-index: 60;
+        background: rgba(0, 0, 0, 0.35);
+        padding: 4px;
+        border-radius: 8px;
+        backdrop-filter: blur(8px);
+    }
+
+    .digital-human-mode-btn {
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.12);
+        color: white;
+        cursor: pointer;
+        font-size: 12px;
+        line-height: 1;
+        padding: 6px 8px;
+        white-space: nowrap;
+    }
+
+    .digital-human-mode-btn.active {
+        background: rgba(255, 255, 255, 0.92);
+        color: #333;
+        font-weight: 600;
+    }
+
+    .prebuilt-avatar-stage {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        min-height: 320px;
+        overflow: hidden;
+        background: #0b0d12;
+    }
+
+    .prebuilt-expression-layer {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        opacity: 0;
+        pointer-events: none;
+        background: transparent;
+        transition: opacity 160ms ease;
+    }
+
+    #prebuiltExpressionVideo {
+        opacity: 1;
+    }
+
+    .prebuilt-avatar-status {
+        position: absolute;
+        left: 50%;
+        bottom: 16px;
+        transform: translateX(-50%);
+        z-index: 40;
+        max-width: calc(100% - 32px);
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.55);
+        color: white;
+        font-size: 11px;
+        font-weight: 500;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        backdrop-filter: blur(8px);
     }
 
     .video-placeholder {
@@ -426,7 +502,7 @@
         color: #666;
         font-weight: 500;
     }
-    
+
     .chat-messages {
         flex: 1;
         border: 1px solid rgba(233, 236, 239, 0.8);
@@ -1305,6 +1381,22 @@
         background: transparent !important;
     }
 
+    .call-active .prebuilt-avatar-stage {
+        min-height: 420px !important;
+    }
+
+    .call-active .prebuilt-expression-layer {
+        object-fit: contain !important;
+    }
+
+    .call-active .prebuilt-avatar-status {
+        bottom: 8px !important;
+        max-width: min(260px, calc(100% - 32px)) !important;
+        padding: 4px 9px !important;
+        font-size: 10px !important;
+        background: rgba(0, 0, 0, 0.38) !important;
+    }
+
     /* 优化数字人表情动画 */
     @keyframes beauty-float {
         0%, 100% { 
@@ -1451,8 +1543,23 @@
 
     /* 通话激活状态下的字幕位置调整 */
     .call-active .subtitles-overlay {
-        top: 15px;
-        background: rgba(0, 0, 0, 0.85);
+        top: auto;
+        bottom: 82px;
+        width: min(78%, 560px);
+        padding: 7px 12px;
+        background: rgba(0, 0, 0, 0.62);
+        border-radius: 9px;
+    }
+
+    .call-active .chinese-line {
+        font-size: 14px;
+        margin-bottom: 3px;
+        line-height: 1.25;
+    }
+
+    .call-active .english-line {
+        font-size: 12px;
+        line-height: 1.2;
     }
 
     /* 暗色模式适配 */
@@ -1573,4 +1680,157 @@
     .call-active .clap-effect { font-size: 3em; }
     .call-active .check-effect { font-size: 3.5em; }
     /* ==================== 鼓励特效样式 END ==================== */
+
+    /* ==================== 四层情感状态面板样式 START ==================== */
+    .emotion-status-panel {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-top: 20px;
+        padding: 15px;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        backdrop-filter: blur(10px);
+    }
+
+    .emotion-card {
+        border-radius: 12px;
+        padding: 15px;
+        background: rgba(255, 255, 255, 0.8);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .emotion-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
+    }
+
+    .emotion-card h3 {
+        margin: 0 0 10px 0;
+        font-size: 14px;
+        font-weight: 600;
+        padding-bottom: 8px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .emotion-card .status-content {
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .emotion-card .status-content p {
+        margin: 5px 0;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .emotion-card .status-content span {
+        font-weight: 500;
+    }
+
+    /* 感知层 - 绿色主题 */
+    .emotion-card.perception {
+        border-left: 4px solid #4CAF50;
+    }
+
+    .emotion-card.perception h3 {
+        color: #2E7D32;
+    }
+
+    /* 理解层 - 蓝色主题 */
+    .emotion-card.understanding {
+        border-left: 4px solid #2196F3;
+    }
+
+    .emotion-card.understanding h3 {
+        color: #1565C0;
+    }
+
+    /* 决策层 - 橙色主题 */
+    .emotion-card.decision {
+        border-left: 4px solid #FF9800;
+    }
+
+    .emotion-card.decision h3 {
+        color: #E65100;
+    }
+
+    /* 表达层 - 紫色主题 */
+    .emotion-card.expression {
+        border-left: 4px solid #9C27B0;
+    }
+
+    .emotion-card.expression h3 {
+        color: #6A1B9A;
+    }
+
+    /* 状态指示器 */
+    .status-indicator {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 5px;
+        animation: pulse 2s infinite;
+    }
+
+    .status-active {
+        background-color: #4CAF50;
+    }
+
+    .status-inactive {
+        background-color: #9E9E9E;
+    }
+
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7);
+        }
+        70% {
+            box-shadow: 0 0 0 10px rgba(76, 175, 80, 0);
+        }
+        100% {
+            box-shadow: 0 0 0 0 rgba(76, 175, 80, 0);
+        }
+    }
+
+    /* 手机端适配 */
+    @media (max-width: 768px) {
+        .emotion-status-panel {
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 15px;
+            padding: 10px;
+        }
+
+        .emotion-card {
+            padding: 12px;
+        }
+
+        .emotion-card h3 {
+            font-size: 13px;
+        }
+
+        .emotion-card .status-content {
+            font-size: 12px;
+        }
+    }
+
+    /* 通话激活状态下的面板调整 */
+    .call-active .emotion-status-panel {
+        background: rgba(255, 255, 255, 0.85);
+        border-radius: 12px;
+        margin-top: 10px;
+    }
+
+    .call-active .emotion-card {
+        background: rgba(255, 255, 255, 0.75);
+    }
+    /* ==================== 四层情感状态面板样式 END ==================== */
 </style>

@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "asset_base_path": "../../data/emotions/",
+  "clip_duration_seconds": 2,
+  "playback": {
+    "selection": "round_robin",
+    "avoid_immediate_repeat": true,
+    "after_speaking_state": "idle",
+    "fallback_strategy": "Guide",
+    "fallback_state": "idle",
+    "crossfade_ms": 160,
+    "transition_lead_ms": 240,
+    "first_frame_seek_seconds": 0.03,
+    "frame_present_timeout_ms": 260,
+    "canvas_fallback_enabled": true,
+    "preload_timeout_ms": 3000
+  },
+  "strategy_map": {
+    "Encourage": [
+      "赞同-1.mp4",
+      "得意-1.mp4"
+    ],
+    "Correct": [
+      "思考-1.mp4",
+      "平静-1.mp4"
+    ],
+    "Guide": [
+      "思考-1.mp4",
+      "期待-1.mp4"
+    ],
+    "Comfort": [
+      "平静-1.mp4",
+      "失落-1.mp4"
+    ],
+    "Redirect": [
+      "疑惑-1.mp4",
+      "思考-1.mp4"
+    ],
+    "Refine": [
+      "思考-1.mp4",
+      "赞同-1.mp4"
+    ],
+    "Challenge": [
+      "得意-1.mp4",
+      "期待-1.mp4"
+    ]
+  },
+  "state_map": {
+    "idle": [
+      "常态（不说话）-1.mp4"
+    ],
+    "listening": [
+      "转头（不说话）-1.mp4"
+    ],
+    "waiting": [
+      "常态（不说话）-1.mp4",
+      "转头（不说话）-1.mp4"
+    ],
+    "thinking": [
+      "转头（不说话）-1.mp4"
+    ]
+  },
+  "state_behavior": {
+    "idle": {
+      "loop": true
+    },
+    "listening": {
+      "loop": false,
+      "next_state": "idle"
+    },
+    "waiting": {
+      "loop": true
+    },
+    "thinking": {
+      "loop": true
+    }
+  }
+}

@@ -115,14 +115,7 @@ MetaPal/
 │   ├── 📄 models.py                  # 数据模型(用户、对话、消息)
 │   ├── 📄 tests.py
 │   ├── 📄 views.py                   # 视图函数
-│   ├── 📄 urls.py                    # 应用URL路由
-│   └── 📁 services/                  # 服务层
-│       ├── 📄 __init__.py
-│       ├── 📄 voice_service.py       # 语音服务
-│       ├── 📄 digital_human.py       # 数字人服务
-│       ├── 📄 subtitles_service.py   # 中英文字幕服务
-│       ├── 📄 trtc_bridge.py         # TTS驱动Live2D逻辑中枢
-│       └── 📄 llm_service.py         # 大模型重构prompt：情感+ASR评级→TTS/字幕/交互逻辑
+│   └── 📄 urls.py                    # 应用URL路由
 ├── 📁 templates/                     # 模板文件
 │   └── 📁 chat/
 │       ├── 📄 home.html              # 主聊天页面
@@ -134,7 +127,57 @@ MetaPal/
 │   └── 📁 images/
 └── 📁 media/                         # 媒体文件
     └── 📁 audio/                     # 生成的语音文件
+
+
+
+
+
+
+## 核心服务架构（情感共情引擎）
+
+MetaPal的情感共情引擎架构如下：
+
+├── 📁 chat/services/                 # 核心服务层
+│   ├── 📄 __init__.py                # 服务模块初始化
+│   ├── 📄 voice_service.py           # 🎵 语音服务层：情感自适应语音TTS文本转语音            表达-----王诗雨
+│   │   ├── 支持Edge TTS和gTTS双引擎
+│   │   ├── 提供音频缓存机制
+│   │   └── 处理音频时长计算
+│   ├── 📄 ise_service.py             # 🎤 语音评测服务：讯飞ISE集成、XML解析                理解-----吴子卓
+│   │   ├── 生成认证token
+│   │   ├── 解析语音评测结果
+│   │   └── 提供发音评分数据
+│   ├── 📄 emotion_service.py         # 😊 情感识别服务：表情识别、情绪分析                   感知-----陈婧
+│   │   ├── 基于OpenCV的面部检测
+│   │   ├── 简单情绪分类算法
+│   │   └── 情绪历史平滑处理
+│   ├── 📁 ../../strategy_decider/   # 🧠 决策逻辑层：教学策略生成、情感反馈                  决策-----宋佳琦
+│   │   ├── 归一化 ISE 与情绪信号
+│   │   ├── 生成纠错目标、纠错级别和前端特效信号
+│   │   └── 生成给 LLM 使用的教学策略提示
+│   ├── 📄 interaction_service.py     # 🎭 交互服务：决策前端特效控制、UI反馈                 决策-----宋佳琦
+│   │   ├── 支持鲜花、鼓掌、对号等特效
+│   │   ├── 提供前端交互配置
+│   │   └── 信号验证与处理
+│   ├── 📄 llm_service.py            # 🤖 LLM服务层：大模型适配、对话生成                    理解-----吴子卓
+│   │   ├── Deepseek和智谱AI双适配
+│   │   ├── 统一的聊天完成接口
+│   │   └── 模型自动切换与回退
+│   ├── 📄 digital_human.py          # 🎭 数字人服务：共情表达表情控制、视频流生成             表达-----王诗雨
+│   │   ├── 表情状态管理
+│   │   ├── 说话动画控制
+│   │   └── 视频流生成与处理
+│   └── 📄 trtc_bridge.py            # 🔗 TRTC桥接：视频通话、房间管理                       感知-----陈婧
+│       ├── TRTC用户签名生成
+│       ├── 视频房间创建
+│       └── 数字人流集成
+
+
+
 ```
+
+
+
 
 ---
 
@@ -167,10 +210,10 @@ python manage.py migrate
 python manage.py createsuperuser
 
 # 6. 运行开发服务器
-python manage.py runserver  
+python manage.py runserver  ---情感模块优化 团队成员使用
 
 
-# 7.华师大校园网部署
+# 7.华师大校园网部署    ---校园师生使用 邵辉负责
 python manage.py runserver_plus 0.0.0.0:8000 --cert-file cert.pem --key-file key.pem
 nohup python manage.py runserver_plus 0.0.0.0:8000 --cert-file cert.pem --key-file key.pem > server.log 2>&1 &
 ```
@@ -204,7 +247,7 @@ git push origin your-feature-branch  #✅ 方案一：SSH 方式（一劳永逸�
 - **导师王龑**：长期学术思想传承 + 国家级项目授权 + 实验室代言
 - **华东师范大学**：实验室环境 + 留学生实验场景
 - **复旦AI科技**：情感计算与多模态技术赋能
-- **团队全体开发者**：陈婧、吴子卓、宋佳琦、王诗雨
+- **团队全体开发者**：陈婧、吴子卓、宋佳琦、王诗雨、杨金辉
 - **参与原型测试的留学生**
 
 ---
