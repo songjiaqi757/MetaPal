@@ -1468,12 +1468,13 @@
     /* ==================== 双语字幕样式 START ==================== */
     .subtitles-overlay {
         position: absolute;
-        top: 20px;
+        top: 20px !important;
+        bottom: auto !important;
         left: 50%;
         transform: translateX(-50%);
         width: 90%;
         max-width: 800px;
-        z-index: 100;
+        z-index: 9999 !important;
         background: rgba(0, 0, 0, 0.75);
         color: white;
         padding: 12px 20px;
@@ -1484,6 +1485,7 @@
         border: 1px solid rgba(255, 255, 255, 0.2);
         box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
         animation: fadeIn 0.3s ease;
+        pointer-events: none;
     }
 
     .subtitles-overlay.visible {
@@ -1506,6 +1508,15 @@
         color: #e0e0e0;
     }
 
+    /* 强制单行显示：中文版一行，英文一行，超出用省略号 */
+    .chinese-line, .english-line {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+    }
+
     /* 字幕淡入动画 */
     @keyframes subtitleFadeIn {
         from {
@@ -1525,7 +1536,8 @@
     /* 手机端适配 */
     @media (max-width: 768px) {
         .subtitles-overlay {
-            top: 10px;
+            top: 10px !important;
+            bottom: auto !important;
             width: 95%;
             padding: 10px 15px;
             border-radius: 10px;
@@ -1543,8 +1555,9 @@
 
     /* 通话激活状态下的字幕位置调整 */
     .call-active .subtitles-overlay {
-        top: auto;
-        bottom: 82px;
+        /* 保持置顶，即使通话激活也不下移 */
+        top: 15px !important;
+        bottom: auto !important;
         width: min(78%, 560px);
         padding: 7px 12px;
         background: rgba(0, 0, 0, 0.62);
