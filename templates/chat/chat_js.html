@@ -3460,7 +3460,7 @@
 
             console.log('🚀 初始化情感状态管理器');
 
-            // 模拟初始数据
+            // 初始化为空态，后续由后端真实数据覆盖
             this.updatePerception('neutral', 0);
             this.updateUnderstanding('unknown', []);
             this.updateDecision('neutral', 'None');
@@ -3515,15 +3515,15 @@
         /**
          * 更新理解层状态
          */
-        updateUnderstanding(intent, keywords) {
-            this.emotionStates.understanding = { intent, keywords };
+        updateUnderstanding(intent, keywords, label = null) {
+            this.emotionStates.understanding = { intent, keywords, label };
 
             // 更新UI
             const intentElement = document.getElementById('understanding-intent');
             const keywordsElement = document.getElementById('understanding-keywords');
 
             if (intentElement) {
-                intentElement.textContent = this.formatIntent(intent);
+                intentElement.textContent = label || this.formatIntent(intent);
             }
 
             if (keywordsElement) {
@@ -3578,6 +3578,16 @@
                 this.updatePerception(emotion, confidence);
             }
 
+            const strategyContext = data && data.strategy_context;
+            const userIntent = strategyContext && strategyContext.user_intent;
+            if (userIntent) {
+                this.updateUnderstanding(
+                    userIntent.intent || 'unknown',
+                    Array.isArray(userIntent.keywords) ? userIntent.keywords : [],
+                    userIntent.intent_label || null
+                );
+            }
+
             const decision = data && data.decision;
             if (decision) {
                 this.updateDecision(
@@ -3588,49 +3598,6 @@
                     decision.ui_effect || 'normal',
                     decision.avatar_action || 'neutral'
                 );
-            }
-        }
-
-        /**
-         * 模拟状态变化（用于演示）
-         */
-        simulateStateChange() {
-            // 随机选择一个层级进行更新
-            const layers = ['perception', 'understanding', 'decision', 'expression'];
-            const randomLayer = layers[Math.floor(Math.random() * layers.length)];
-
-            switch (randomLayer) {
-                case 'perception':
-                    const emotions = ['happy', 'sad', 'neutral', 'surprised', 'angry'];
-                    const randomEmotion = emotions[Math.floor(Math.random() * emotions.length)];
-                    const randomConfidence = 0.5 + Math.random() * 0.5;
-                    this.updatePerception(randomEmotion, randomConfidence);
-                    break;
-
-                case 'understanding':
-                    const intents = ['question', 'statement', 'request', 'greeting', 'unknown'];
-                    const randomIntent = intents[Math.floor(Math.random() * intents.length)];
-                    const keywords = ['学习', '中文', '发音', '语法', '文化'];
-                    const randomKeywords = Array.from({length: Math.floor(Math.random() * 3) + 1}, 
-                        () => keywords[Math.floor(Math.random() * keywords.length)]);
-                    this.updateUnderstanding(randomIntent, randomKeywords);
-                    break;
-
-                case 'decision':
-                    const strategies = ['Comfort', 'Encourage', 'Guide', 'Redirect', 'Refine', 'Challenge', 'Correct'];
-                    const randomStrategy = strategies[Math.floor(Math.random() * strategies.length)];
-                    const corrections = ['None', 'Soft', 'Standard', 'Hard'];
-                    const randomCorrection = corrections[Math.floor(Math.random() * corrections.length)];
-                    this.updateDecision(randomStrategy, randomCorrection);
-                    break;
-
-                case 'expression':
-                    const modes = ['normal', 'celebrate', 'focus', 'healing', 'warm-glow'];
-                    const randomMode = modes[Math.floor(Math.random() * modes.length)];
-                    const avatars = ['neutral', 'happy', 'sad', 'surprised', 'speaking'];
-                    const randomAvatar = avatars[Math.floor(Math.random() * avatars.length)];
-                    this.updateExpression(randomMode, randomAvatar);
-                    break;
             }
         }
 
@@ -3655,6 +3622,14 @@
          */
         formatIntent(intent) {
             const intentMap = {
+                'answer_task': '📝 回答任务',
+                'read_sentence': '🗣️ 朗读练习',
+                'ask_question': '❓ 主动提问',
+                'request_help': '🙏 请求帮助',
+                'retry_practice': '🔁 再次练习',
+                'casual_chat': '💬 自由表达',
+                'off_topic': '🧭 偏离主题',
+                'silence_or_noise': '🎙️ 语音不稳定',
                 'question': '❓ 询问',
                 'statement': '💬 陈述',
                 'request': '🙏 请求',
