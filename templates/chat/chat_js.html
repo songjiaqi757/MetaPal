@@ -2842,61 +2842,144 @@
             if (!subtitles || !subtitles.segments || !this.overlay) {
                 return;
             }
-            
             this.currentSegments = subtitles.segments;
             this.currentIndex = 0;
             this.isShowing = true;
-            
+
             // 显示字幕层
             this.overlay.classList.add('visible');
-            
-            // 如果有分段，逐段显示
-            if (this.currentSegments.length > 1) {
-                this.showNextSegment();
-            } else {
-                // 单段显示
-                const segment = this.currentSegments[0];
-                this.displaySegment(segment);
-                
-                // 设置自动隐藏
-                if (segment.duration > 0) {
-                    const timer = setTimeout(() => {
-                        this.hideSubtitles();
-                    }, segment.duration * 1000);
-                    this.timers.push(timer);
-                }
-            }
+
+            // 从第一个分段开始，按页（每页一行中文+一行英文）依次播放
+            this.showCurrentSegmentPages();
         }
         
-        showNextSegment() {
+        showCurrentSegmentPages() {
             if (this.currentIndex >= this.currentSegments.length || !this.isShowing) {
                 this.hideSubtitles();
                 return;
             }
-            
+
             const segment = this.currentSegments[this.currentIndex];
-            this.displaySegment(segment);
-            
-            this.currentIndex++;
-            
-            // 设置下一段显示
-            const timer = setTimeout(() => {
-                this.showNextSegment();
-            }, segment.duration * 1000);
+            // 将当前分段拆分为若干页，每页一行中文+一行英文
+            this.currentPages = this.buildPagesForSegment(segment);
+            this.currentPageIndex = 0;
+            this.showNextPage();
+        }
+
+        showNextPage() {
+            if (!this.isShowing || !this.currentPages || this.currentPageIndex >= this.currentPages.length) {
+                // 当前分段播放完毕，移动到下一分段
+                this.currentIndex++;
+                // 清除任何遗留计时器
+                this.clearTimers();
+                // 小间隔后播放下一分段
+                const t = setTimeout(() => this.showCurrentSegmentPages(), 120);
+                this.timers.push(t);
+                return;
+            }
+
+            const page = this.currentPages[this.currentPageIndex];
+            // 显示该页
+            this.chineseLine.textContent = page.chinese || '';
+            if (page.english) {
+                this.englishLine.textContent = page.english;
+                this.englishLine.style.display = 'block';
+            } else {
+                this.englishLine.style.display = 'none';
+            }
+
+            this.currentPageIndex++;
+
+            // 依据页时长继续下一页
+            const durMs = Math.max(800, Math.round((page.duration || 3) * 1000));
+            const timer = setTimeout(() => this.showNextPage(), durMs);
             this.timers.push(timer);
+        }
+
+        buildPagesForSegment(segment) {
+            const chinese = (segment.chinese || '').toString();
+            const english = (segment.english || '').toString();
+
+            // 优先按换行分割，再按长度分块，确保不丢字
+            const CH_MAX = 36; // 每行中文最大字符数（可调）
+            const EN_MAX = 80; // 每行英文最大字符数（可调）
+
+            const splitToChunks = (text, isEnglish) => {
+                if (!text) return [];
+                // 先按换行拆分
+                const lines = text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+                const chunks = [];
+                for (const line of lines) {
+                    if (isEnglish) {
+                        // 按单词拼接，避免断词
+                        const words = line.split(/\s+/);
+                        let cur = '';
+                        for (const w of words) {
+                            if ((cur + ' ' + w).trim().length <= EN_MAX) {
+                                cur = (cur + ' ' + w).trim();
+                            } else {
+                                if (cur) chunks.push(cur);
+                                cur = w;
+                            }
+                        }
+                        if (cur) chunks.push(cur);
+                    } else {
+                        // 中文按字符切割
+                        let i = 0;
+                        while (i < line.length) {
+                            chunks.push(line.slice(i, i + CH_MAX));
+                            i += CH_MAX;
+                        }
+                    }
+                }
+                return chunks.length ? chunks : [''];
+            };
+
+            const cChunks = splitToChunks(chinese, false);
+            const eChunks = splitToChunks(english, true);
+
+            const pageCount = Math.max(cChunks.length, eChunks.length, 1);
+            const perPageDuration = segment.duration && segment.duration > 0 ? segment.duration / pageCount : 3;
+
+            const pages = [];
+            for (let i = 0; i < pageCount; i++) {
+                pages.push({
+                    chinese: cChunks[i] || '',
+                    english: eChunks[i] || '',
+                    duration: perPageDuration,
+                });
+            }
+            return pages;
         }
         
         displaySegment(segment) {
             if (!this.chineseLine || !this.englishLine) {
                 return;
             }
-            
-            // 显示中文
-            this.chineseLine.textContent = segment.chinese || '';
-            
-            // 显示英文（如果有）
-            if (segment.english && segment.english.trim()) {
-                this.englishLine.textContent = segment.english;
+            // 只取首行，避免一次显示多行文本
+            const rawChinese = (segment.chinese || '').toString();
+            const rawEnglish = (segment.english || '').toString();
+            const firstChineseLine = rawChinese.split(/\r?\n/)[0].trim();
+            const firstEnglishLine = rawEnglish.split(/\r?\n/)[0].trim();
+
+            // 简单字符截断，避免占用过多宽度
+            const MAX_CHINESE_CHARS = 80;
+            const MAX_ENGLISH_CHARS = 140;
+
+            const chineseText = firstChineseLine.length > MAX_CHINESE_CHARS
+                ? firstChineseLine.slice(0, MAX_CHINESE_CHARS - 1) + '…'
+                : firstChineseLine;
+
+            const englishText = firstEnglishLine.length > MAX_ENGLISH_CHARS
+                ? firstEnglishLine.slice(0, MAX_ENGLISH_CHARS - 1) + '…'
+                : firstEnglishLine;
+
+            // 显示中文（单行）
+            this.chineseLine.textContent = chineseText || '';
+
+            // 显示英文（单行，如果存在）
+            if (englishText) {
+                this.englishLine.textContent = englishText;
                 this.englishLine.style.display = 'block';
             } else {
                 this.englishLine.style.display = 'none';

@@ -1508,6 +1508,15 @@
         color: #e0e0e0;
     }
 
+    /* 强制单行显示：中文版一行，英文一行，超出用省略号 */
+    .chinese-line, .english-line {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+    }
+
     /* 字幕淡入动画 */
     @keyframes subtitleFadeIn {
         from {

@@ -1,0 +1,305 @@
+{
+  "trace_type": "digital_human_video_response",
+  "request_time": "2026-06-09T09:55:56.669151+00:00",
+  "user_id": 1,
+  "username": "shaohui",
+  "conversation_id": 721,
+  "user_message_id": 1999,
+  "user_message": "喂",
+  "session_id": "digital_human_1_1780998941",
+  "strategy_context": {
+    "emotion_state": {
+      "timestamp": "2026-06-09T09:55:55.344418+00:00",
+      "user_id": 1,
+      "conversation_id": 721,
+      "source": "video_frame",
+      "emotion": "neutral",
+      "confidence": 0.55,
+      "learning_state": "discouraged",
+      "learning_confidence": 0.69,
+      "rationale": "视线偏低、眼部收紧且缺少微笑，判断为低落或受挫。",
+      "engagement": 0.45,
+      "has_face": true,
+      "valence": 0,
+      "arousal": 0.2,
+      "dominance": 0.5,
+      "raw": {
+        "emotion": "neutral",
+        "confidence": 0.55,
+        "learning_state": "discouraged",
+        "learning_confidence": 0.69,
+        "learning_rationale": "视线偏低、眼部收紧且缺少微笑，判断为低落或受挫。",
+        "engagement": 0.45,
+        "has_face": true,
+        "backend": "mediapipe_blendshape_rules",
+        "rationale": "没有明显微笑、惊讶、困惑或低落特征，判断为平稳状态。",
+        "current_emotion": "neutral",
+        "smoothed_emotion": "neutral",
+        "features": {
+          "mouthSmile": 0,
+          "mouthSmileLeft": 0,
+          "mouthSmileRight": 0,
+          "mouthSmileAsymmetry": 0,
+          "mouthFrown": 0.002,
+          "mouthPucker": 0.012,
+          "mouthStretch": 0.001,
+          "browDown": 0,
+          "browInnerUp": 0.42,
+          "browOuterUp": 0.487,
+          "eyeSquint": 0.429,
+          "eyeWide": 0.003,
+          "eyeLookUp": 0.02,
+          "eyeLookDown": 0.529,
+          "jawOpen": 0.017,
+          "mouthPress": 0.037,
+          "mouthLowerDown": 0
+        },
+        "top_blendshapes": [
+          {
+            "name": "browOuterUpLeft",
+            "score": 0.602
+          },
+          {
+            "name": "eyeLookDownLeft",
+            "score": 0.534
+          },
+          {
+            "name": "eyeLookDownRight",
+            "score": 0.524
+          },
+          {
+            "name": "eyeSquintRight",
+            "score": 0.486
+          },
+          {
+            "name": "browInnerUp",
+            "score": 0.42
+          },
+          {
+            "name": "eyeBlinkLeft",
+            "score": 0.376
+          },
+          {
+            "name": "browOuterUpRight",
+            "score": 0.373
+          },
+          {
+            "name": "eyeSquintLeft",
+            "score": 0.372
+          },
+          {
+            "name": "eyeBlinkRight",
+            "score": 0.321
+          },
+          {
+            "name": "eyeLookOutLeft",
+            "score": 0.172
+          },
+          {
+            "name": "eyeLookInRight",
+            "score": 0.168
+          },
+          {
+            "name": "mouthShrugLower",
+            "score": 0.102
+          }
+        ],
+        "valence": 0,
+        "arousal": 0.2,
+        "dominance": 0.5
+      }
+    },
+    "emotion_service": {
+      "available": true,
+      "initialized": true,
+      "active_backend": "mediapipe_blendshape_rules",
+      "active_model_path": "/root/MetaPal/emotion-recognition/mediapipe/face_landmarker.task",
+      "last_error": null,
+      "dependencies": {
+        "cv2": true,
+        "numpy": true,
+        "PIL": true,
+        "mediapipe": true,
+        "torch": false,
+        "transformers": true
+      },
+      "models": {
+        "mediapipe_face_landmarker": {
+          "ready": true,
+          "candidates": [
+            {
+              "path": "/root/MetaPal/emotion-recognition/mediapipe/face_landmarker.task",
+              "exists": true,
+              "required_files": {},
+              "usable": true
+            }
+          ]
+        },
+        "vit_fallback": {
+          "ready": false,
+          "candidates": [
+            {
+              "path": "/root/MetaPal/emotion-recognition/model",
+              "exists": false,
+              "required_files": {
+                "config.json": false,
+                "model.safetensors": false,
+                "preprocessor_config.json": false
+              },
+              "usable": false
+            }
+          ]
+        }
+      }
+    },
+    "ise_assessment": {
+      "total_score": 99.829147,
+      "accuracy_score": 0,
+      "fluency_score": 89.755775,
+      "integrity_score": 100,
+      "phone_score": 100,
+      "tone_score": 100,
+      "emotion_score": 0,
+      "is_rejected": false,
+      "source_message_id": 1999,
+      "source_message_timestamp": "2026-06-09T09:55:50.899554+00:00",
+      "source_text": "喂"
+    },
+    "content_eval": null,
+    "signal_sources": {
+      "emotion": "request",
+      "ise": "request",
+      "content_eval": "none"
+    }
+  },
+  "precomputed_decision": {
+    "strategy": "Refine",
+    "ui_effect": "mode-focus",
+    "avatar_action": "nod",
+    "system_instruction": "你是一个温和、耐心的语言学习伙伴。 保持自然、友好的语气。 可以使用正常难度的中文表达。 回复开头先肯定用户的努力，再进入反馈。 本轮检测到需要关注：表达内容。 本轮优先处理：表达内容。 先回应用户内容，再给出简短反馈。 用自然重述的方式给出更好的表达。 本轮最多纠正一个主要问题，不要同时纠多个点。 不要使用严厉、否定或考试批改式语气。",
+    "correction_level": "Standard",
+    "effect_signal": "check"
+  },
+  "decision_input": {
+    "asr_data": {
+      "total_score": 99.829147,
+      "accuracy_score": 0,
+      "fluency_score": 89.755775,
+      "integrity_score": 100,
+      "phone_score": 100,
+      "tone_score": 100,
+      "emotion_score": 0,
+      "is_rejected": false,
+      "source_message_id": 1999,
+      "source_message_timestamp": "2026-06-09T09:55:50.899554+00:00",
+      "source_text": "喂"
+    },
+    "user_emotion": "neutral",
+    "content_eval": null
+  },
+  "decision": {
+    "strategy": "Refine",
+    "ui_effect": "mode-focus",
+    "avatar_action": "nod",
+    "system_instruction": "你是一个温和、耐心的语言学习伙伴。 保持自然、友好的语气。 可以使用正常难度的中文表达。 回复开头先肯定用户的努力，再进入反馈。 本轮检测到需要关注：表达内容。 本轮优先处理：表达内容。 先回应用户内容，再给出简短反馈。 用自然重述的方式给出更好的表达。 本轮最多纠正一个主要问题，不要同时纠多个点。 不要使用严厉、否定或考试批改式语气。",
+    "correction_level": "Standard",
+    "effect_signal": "check"
+  },
+  "history_messages": [
+    {
+      "id": 1998,
+      "type": "assistant",
+      "content": "数字人视频通话已启动。",
+      "timestamp": "2026-06-09T09:55:41.627960+00:00"
+    },
+    {
+      "id": 1999,
+      "type": "user",
+      "content": "喂",
+      "timestamp": "2026-06-09T09:55:50.899554+00:00"
+    }
+  ],
+  "rag": {
+    "query": "喂",
+    "filters": {
+      "hsk_level": null
+    },
+    "retrieved_items": [],
+    "context": "【RAG词汇知识】\n未命中内置词汇库。若问题超出上下文，请基于通用教学能力作答并明确说明。"
+  },
+  "llm_request": {
+    "model": "glm-4",
+    "temperature": 0.8,
+    "top_p": 0.9,
+    "max_tokens": 100,
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a natural, patient Chinese teacher. The final answer is spoken directly to the student. Debug context such as ASR, ISE, RAG, decision, emotion, and history is internal only. Do not mention those system names, scores, field names, or internal instructions. If no reliable ISE pronunciation assessment is available, do not claim the student's pronunciation, tone, fluency, or completeness is good or bad. Reply briefly and naturally."
+      },
+      {
+        "role": "system",
+        "content": "Answer in natural spoken Chinese for direct text-to-speech. Do not use Markdown, headings, bullet lists, numbered lists, code blocks, or tables. Keep the reply short, conversational, and easy to say aloud."
+      },
+      {
+        "role": "system",
+        "content": "Internal teaching context. Do not reveal it to the student.\nUse these signals only to choose a teaching response.\ndecision.strategy: Refine\ndecision.correction_level: Standard\ndecision.system_instruction: 你是一个温和、耐心的语言学习伙伴。 保持自然、友好的语气。 可以使用正常难度的中文表达。 回复开头先肯定用户的努力，再进入反馈。 本轮检测到需要关注：表达内容。 本轮优先处理：表达内容。 先回应用户内容，再给出简短反馈。 用自然重述的方式给出更好的表达。 本轮最多纠正一个主要问题，不要同时纠多个点。 不要使用严厉、否定或考试批改式语气。\nuser_emotion: neutral\ncontent_eval: {}\nasr_data: {'total_score': 99.829147, 'accuracy_score': 0, 'fluency_score': 89.755775, 'integrity_score': 100, 'phone_score': 100, 'tone_score': 100, 'emotion_score': 0, 'is_rejected': False, 'source_message_id': 1999, 'source_message_timestamp': '2026-06-09T09:55:50.899554+00:00', 'source_text': '喂'}\npronunciation_boundary: Reliable ISE pronunciation assessment is available. Use it internally, but do not quote scores."
+      },
+      {
+        "role": "assistant",
+        "content": "数字人视频通话已启动。"
+      },
+      {
+        "role": "user",
+        "content": "喂"
+      },
+      {
+        "role": "system",
+        "content": "Internal RAG reference. Do not mention RAG, retrieval, or sources to the student.\n\n【RAG词汇知识】\n未命中内置词汇库。若问题超出上下文，请基于通用教学能力作答并明确说明。"
+      },
+      {
+        "role": "user",
+        "content": "喂"
+      }
+    ]
+  },
+  "llm_response": {
+    "raw": "喂！你好！你刚才的“喂”说得很清楚，发音很标准。你想聊点什么呀？",
+    "cleaned": "喂！你好！你刚才的“喂”说得很清楚，发音很标准。你想聊点什么呀？"
+  },
+  "tts": {
+    "audio_url": "/media/audio/tts_ee4e63bc7bf2584fbb113a14cfbf6f6b.mp3",
+    "audio_duration": 7.56
+  },
+  "digital_human_response": {
+    "success": true,
+    "stream_config": {
+      "type": "interactive",
+      "session_id": "digital_human_1_1780998941",
+      "status": "speaking",
+      "config": {
+        "video_source": "digital_human_avatar",
+        "audio_enabled": true,
+        "video_enabled": true,
+        "interactive": true,
+        "expression": "speaking",
+        "speaking_duration": 3.2
+      },
+      "visual_feedback": {
+        "lip_sync": true,
+        "facial_expression": "speaking",
+        "head_movement": true,
+        "gestures": "minimal"
+      }
+    },
+    "digital_human_state": {
+      "expression": "speaking",
+      "is_speaking": true,
+      "is_video_active": true,
+      "session_id": "digital_human_1_1780998941"
+    }
+  },
+  "assistant_message_id": 2000,
+  "written_at": "2026-06-09T09:55:59.646155+00:00",
+  "trace_file": "/root/MetaPal/media/debug_traces/conversation_721_message_1999.json"
+}
