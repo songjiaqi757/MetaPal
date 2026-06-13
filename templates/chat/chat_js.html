@@ -843,6 +843,44 @@
             }
         }
 
+            async startVoiceCall() {
+                try {
+                    this.updateCallStatus('正在启动语音通话（无情感识别）...');
+
+                    const response = await fetch('/chat/digital_human/start_video_call/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': this.getCsrfToken()
+                        }
+                    });
+
+                    const data = await response.json();
+                    if (data.success) {
+                        this.currentSessionId = data.room_id;
+                        this.currentConversationId = data.conversation_id;
+
+                        // 请求音频权限（startRealCamera 会根据 window.currentCallMode 请求音频）
+                        await this.startRealCamera();
+
+                        await this.initializeCurrentDigitalHumanMode();
+
+                        this.startVoiceRecognition();
+
+                        this.isInCall = true;
+                        this.updateCallUI(true);
+                        this.updateCallStatus('数智学伴已就绪（语音模式）');
+                        this.showToast('语音通话已启动', 'success');
+                    } else {
+                        throw new Error(data.error || '启动失败');
+                    }
+                } catch (error) {
+                    console.error('启动语音通话失败:', error);
+                    this.updateCallStatus('连接失败');
+                    this.showToast('启动失败: ' + error.message, 'error');
+                }
+            }
+
         async startRealCamera() {
             try {
                 const isVoiceCall = window.currentCallMode === 'voice';
@@ -2058,7 +2096,13 @@
             console.log('🛑 已停止表情识别');
         }
 
-    digitalHumanCall.startVideoCall();
+        // 隐藏前端展示的感知/理解/决策/表达层
+        document.querySelectorAll('.emotion-card, .prebuilt-expression-layer').forEach(el => {
+            try { el.style.display = 'none'; } catch (e) {}
+        });
+
+        // 启动语音通话（音频驱动的数字人，无情感链路）
+        digitalHumanCall.startVoiceCall();
     }
 
     function startDigitalHumanVideoCall() {

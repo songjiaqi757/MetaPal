@@ -516,6 +516,16 @@ def _normalize_ise_assessment(raw):
 
 
 def _get_latest_emotion_for_strategy(user_id, conversation_id=None):
+    # 如果会话为语音通话（无摄像头），则忽略情感信号，返回中性
+    try:
+        if conversation_id is not None:
+            conv = Conversation.objects.filter(id=conversation_id).first()
+            if conv is not None and getattr(conv, "conversation_type", "") == "voice_call":
+                return "neutral", None
+    except Exception:
+        # 任意异常时回退到正常情感读取流程
+        pass
+
     emotion_state = get_latest_emotion_state(
         user_id=user_id,
         conversation_id=conversation_id,
@@ -537,6 +547,38 @@ def _build_strategy_context(
 ):
     request_data = request_data or {}
     conversation_id = conversation_id or getattr(conversation, "id", None)
+
+    # 如果是语音通话，明确禁用情感相关信号
+    try:
+        if conversation is not None and getattr(conversation, "conversation_type", "") == "voice_call":
+            resolved_message_text = (
+                message_text
+                or request_data.get("message")
+                or request_data.get("audio_text")
+                or ""
+            )
+            user_intent = infer_user_intent(
+                text=resolved_message_text,
+                emotion_state=None,
+                ise_assessment=ise_assessment,
+                content_eval=request_data.get("content_eval"),
+            )
+            return {
+                "message_text": resolved_message_text,
+                "user_emotion": "neutral",
+                "emotion_state": None,
+                "emotion_service": {},
+                "ise_assessment": ise_assessment,
+                "content_eval": request_data.get("content_eval"),
+                "user_intent": user_intent,
+                "signal_sources": {
+                    "emotion": "none",
+                    "ise": "none",
+                    "content_eval": "request" if request_data.get("content_eval") else "none",
+                },
+            }
+    except Exception:
+        pass
 
     emotion_state_override = request_data.get("emotion_state")
     has_emotion_state_override = isinstance(emotion_state_override, dict)
@@ -1146,9 +1188,23 @@ def analyze_frame(request):
                 conversation_id = None
 
         if not image_b64:
-            return JsonResponse(
-                {"success": False, "error": "image不能为空"}, status=400
-            )
+            return JsonResponse({"success": False, "error": "image不能为空"}, status=400)
+
+        # 如果该会话为语音通话（没有摄像头），禁止情感分析
+        try:
+            if conversation_id is not None:
+                conv = Conversation.objects.filter(id=conversation_id).first()
+                if conv is not None and getattr(conv, "conversation_type", "") == "voice_call":
+                    return JsonResponse(
+                        {
+                            "success": False,
+                            "error": "disabled_in_voice_call",
+                            "message": "情感分析在语音通话模式下被禁用",
+                        },
+                        status=400,
+                    )
+        except Exception:
+            pass
 
         # 支持 data URL 前缀
         if isinstance(image_b64, str) and image_b64.startswith("data:"):
@@ -1268,6 +1324,22 @@ def latest_emotion_state(request):
             )
     else:
         conversation_id = None
+
+    # 对于语音通话，不返回情感状态（前端不应展示）
+    try:
+        if conversation_id is not None:
+            conv = Conversation.objects.filter(id=conversation_id).first()
+            if conv is not None and getattr(conv, "conversation_type", "") == "voice_call":
+                return JsonResponse(
+                    {
+                        "success": True,
+                        "emotion_state": None,
+                        "emotion_service": {},
+                        "snapshot_path": None,
+                    }
+                )
+    except Exception:
+        pass
 
     state = get_latest_emotion_state(
         user_id=request.user.id,
