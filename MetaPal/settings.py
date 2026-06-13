@@ -6,6 +6,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = "django-insecure-MetaPal-project-2024-mac-version"
 
 DEBUG = True
+# 是否允许写入调试追踪 JSON 文件（media/debug_traces/*.json）
+# 默认关闭，设置为 True 可在需要时启用。避免在开发环境下无意生成大量文件。
+ENABLE_DEBUG_TRACES = False
 
 # ================== 🔹 正式部署环境 - 固定允许的主机 ==================
 ALLOWED_HOSTS = [

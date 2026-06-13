@@ -88,7 +88,9 @@ def _json_safe(value):
 
 
 def _debug_trace_enabled():
-    return bool(getattr(settings, "DEBUG", False))
+    # 控制是否写入调试 trace 文件。默认由设置 `ENABLE_DEBUG_TRACES` 控制，
+    # 避免仅依赖 DEBUG 模式导致在开发时自动生成大量 JSON 文件。
+    return bool(getattr(settings, "ENABLE_DEBUG_TRACES", False))
 
 
 def _write_debug_trace(trace):

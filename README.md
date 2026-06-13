@@ -215,7 +215,9 @@ python manage.py runserver  ---情感模块优化 团队成员使用
 
 # 7.华师大校园网部署    ---校园师生使用 邵辉负责
 python manage.py runserver_plus 0.0.0.0:8000 --cert-file cert.pem --key-file key.pem
-nohup python manage.py runserver_plus 0.0.0.0:8000 --cert-file cert.pem --key-file key.pem > server.log 2>&1 &
+# 如果不想生成 `server.log` 文件，请不要将输出重定向到该文件。示例：
+# 使用 /dev/null 丢弃输出，或根据需要重定向到其他位置：
+# nohup python manage.py runserver_plus 0.0.0.0:8000 --cert-file cert.pem --key-file key.pem > /dev/null 2>&1 &
 ```
 
 ---
