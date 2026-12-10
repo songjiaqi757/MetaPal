@@ -13,6 +13,12 @@ function setupVideoElement(video) {
   video.muted = true;
   video.playsInline = true;
   video.preload = "auto";
+  video.controls = false;
+  video.removeAttribute("controls");
+  video.removeAttribute("controlsList");
+  video.removeAttribute("disablepictureinpicture");
+  video.setAttribute("playsinline", "");
+  video.setAttribute("webkit-playsinline", "");
 }
 
 export class ExpressionPlayer {
@@ -59,6 +65,18 @@ export class ExpressionPlayer {
     );
     this.canvasFallbackEnabled =
       canvasFallbackEnabled ?? this.mapping.playback?.canvas_fallback_enabled ?? true;
+    this.canvasChromaKeyEnabled =
+      this.mapping.playback?.canvas_chroma_key_enabled ?? true;
+    this.canvasChromaKeyThreshold = Math.max(
+      0,
+      numberOr(this.mapping.playback?.canvas_chroma_key_threshold, 24)
+    );
+    this.canvasChromaKeyFeather = Math.max(
+      1,
+      numberOr(this.mapping.playback?.canvas_chroma_key_feather, 24)
+    );
+    this.canvasRenderFrame = null;
+    this.canvasRenderVideo = null;
     this.playToken = 0;
     this.currentPlan = null;
     this.dispatchTarget = videoElement;
@@ -140,7 +158,7 @@ export class ExpressionPlayer {
       this.fallbackCanvas.style.opacity = "0";
       this.fallbackCanvas.style.transition = "opacity 80ms ease";
       this.fallbackCanvas.style.pointerEvents = "none";
-      this.fallbackCanvas.style.zIndex = "0";
+      this.fallbackCanvas.style.zIndex = "2";
     }
 
     this.videos.forEach((video, index) => {
@@ -150,7 +168,11 @@ export class ExpressionPlayer {
       video.style.width = "100%";
       video.style.height = "100%";
       video.style.objectFit = "contain";
-      video.style.opacity = index === this.activeIndex ? "1" : "0";
+      video.style.opacity = this.canvasChromaKeyEnabled
+        ? "0"
+        : index === this.activeIndex
+          ? "1"
+          : "0";
       video.style.transition = `opacity ${this.crossfadeMs}ms ease`;
       video.style.pointerEvents = "none";
       video.style.background = "transparent";
@@ -170,6 +192,7 @@ export class ExpressionPlayer {
 
   stop() {
     this.playToken += 1;
+    this.stopCanvasRender();
     for (const video of this.videos) {
       video.pause();
       video.loop = false;
@@ -374,10 +397,11 @@ export class ExpressionPlayer {
 
     this.captureFallbackFrame(previousVideo);
     await nextVideo.play();
+    this.startCanvasRender(nextVideo);
     await this.waitForPresentedFrame(nextVideo, token);
     if (token !== this.playToken) return nextVideo;
 
-    nextVideo.style.opacity = "1";
+    nextVideo.style.opacity = this.canvasChromaKeyEnabled ? "0" : "1";
     previousVideo.style.opacity = "0";
     this.activeIndex = nextIndex;
 
@@ -391,7 +415,9 @@ export class ExpressionPlayer {
       if (this.videos[this.activeIndex] === video) return;
       video.pause();
       video.loop = false;
-      this.hideFallbackCanvas();
+      if (!this.canvasChromaKeyEnabled) {
+        this.hideFallbackCanvas();
+      }
     }, this.crossfadeMs);
   }
 
@@ -443,6 +469,77 @@ export class ExpressionPlayer {
         this.fallbackCanvas.style.opacity = "0";
       }
     }, delay);
+  }
+
+  startCanvasRender(video) {
+    if (!this.fallbackCanvas || !this.canvasChromaKeyEnabled) return;
+    this.stopCanvasRender();
+    this.canvasRenderVideo = video;
+    this.fallbackCanvas.style.opacity = "1";
+
+    const render = () => {
+      if (this.canvasRenderVideo !== video || video.paused || video.ended) {
+        this.canvasRenderFrame = null;
+        return;
+      }
+      this.renderVideoFrame(video);
+      this.canvasRenderFrame = requestAnimationFrame(render);
+    };
+    render();
+  }
+
+  stopCanvasRender() {
+    if (this.canvasRenderFrame !== null) {
+      cancelAnimationFrame(this.canvasRenderFrame);
+      this.canvasRenderFrame = null;
+    }
+    this.canvasRenderVideo = null;
+  }
+
+  renderVideoFrame(video) {
+    const canvas = this.fallbackCanvas;
+    if (!canvas || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+
+    const parent = canvas.parentElement;
+    const rect = parent?.getBoundingClientRect();
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    const width = Math.max(1, Math.round((rect?.width || video.clientWidth || video.videoWidth) * pixelRatio));
+    const height = Math.max(1, Math.round((rect?.height || video.clientHeight || video.videoHeight) * pixelRatio));
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!context || !video.videoWidth || !video.videoHeight) return;
+
+    const videoAspect = video.videoWidth / video.videoHeight;
+    const canvasAspect = width / height;
+    let drawWidth = width;
+    let drawHeight = height;
+    let drawX = 0;
+    let drawY = 0;
+    if (videoAspect > canvasAspect) {
+      drawHeight = width / videoAspect;
+      drawY = (height - drawHeight) / 2;
+    } else {
+      drawWidth = height * videoAspect;
+      drawX = (width - drawWidth) / 2;
+    }
+
+    context.clearRect(0, 0, width, height);
+    context.drawImage(video, drawX, drawY, drawWidth, drawHeight);
+    const image = context.getImageData(0, 0, width, height);
+    const pixels = image.data;
+    const threshold = this.canvasChromaKeyThreshold;
+    const feather = this.canvasChromaKeyFeather;
+    for (let index = 0; index < pixels.length; index += 4) {
+      const brightness = Math.max(pixels[index], pixels[index + 1], pixels[index + 2]);
+      if (brightness <= threshold) {
+        pixels[index + 3] = 0;
+      } else if (brightness < threshold + feather) {
+        pixels[index + 3] = Math.round(((brightness - threshold) / feather) * 255);
+      }
+    }
+    context.putImageData(image, 0, 0);
   }
 
   async prepareVideo(video, url, loop, token) {

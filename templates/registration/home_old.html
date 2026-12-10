@@ -1767,8 +1767,10 @@
                     const videoElement = document.createElement('video');
                     videoElement.id = 'local-video';
                     videoElement.autoplay = true;
-                    videoElement.playsinline = true;
                     videoElement.muted = true;
+                    videoElement.controls = false;
+                    videoElement.setAttribute('playsinline', '');
+                    videoElement.setAttribute('webkit-playsinline', '');
                     videoElement.style.width = '100%';
                     videoElement.style.height = '100%';
                     videoElement.style.objectFit = 'cover';

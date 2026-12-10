@@ -313,6 +313,33 @@
         justify-content: center;
     }
 
+    .digital-human-poster {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .video-call-section video {
+        pointer-events: none;
+    }
+
+    #videoCallSection:not(.call-active) .digital-human-poster {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        object-fit: cover;
+        pointer-events: none;
+    }
+
+    #videoCallSection:not(.call-active) .digital-human-mode-switch,
+    #videoCallSection:not(.call-active) .call-controls {
+        z-index: 301;
+    }
+
     .video-label {
         position: absolute;
         top: 10px;
@@ -362,7 +389,7 @@
         height: 100%;
         min-height: 320px;
         overflow: hidden;
-        background: #0b0d12;
+        background: transparent;
     }
 
     .prebuilt-expression-layer {
@@ -1378,7 +1405,10 @@
     }
 
     .call-active #digital-human-video {
-        background: transparent !important;
+        background-image: url("/emotion_assets/data/background.png") !important;
+        background-position: center !important;
+        background-repeat: no-repeat !important;
+        background-size: cover !important;
     }
 
     .call-active .prebuilt-avatar-stage {
@@ -1846,4 +1876,786 @@
         background: rgba(255, 255, 255, 0.75);
     }
     /* ==================== 四层情感状态面板样式 END ==================== */
+
+    /* ==================== 数字人 + 摄像头响应式布局 START ==================== */
+    /* 桌面 / 平板横屏：左数字人，右摄像头 */
+    .video-call-section {
+        padding: 16px !important;
+    }
+
+    .video-container {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 14px !important;
+        height: clamp(280px, 46vh, 520px) !important;
+        min-height: 0 !important;
+        flex-direction: row !important;
+        margin-bottom: 14px !important;
+    }
+
+    .video-container > #digitalHumanVideoWrapper,
+    .video-container > #localVideoWrapper {
+        display: block !important;
+        position: relative !important;
+        inset: auto !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        flex: none !important;
+        border-radius: 16px !important;
+        border: 1px solid rgba(102, 126, 234, 0.25) !important;
+        overflow: hidden !important;
+        background: #0b0d12 !important;
+    }
+
+    #digital-human-video {
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+    }
+
+    .prebuilt-avatar-stage {
+        min-height: 0 !important;
+        height: 100% !important;
+    }
+
+    .video-container > #localVideoWrapper video,
+    .video-container > #localVideoWrapper #local-video,
+    #local-video {
+        position: static !important;
+        inset: auto !important;
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        object-fit: cover !important;
+        transform: none !important;
+    }
+
+    .video-container .video-label {
+        z-index: 60 !important;
+    }
+
+    .call-controls {
+        gap: 10px !important;
+    }
+
+    .call-btn {
+        min-width: 0 !important;
+        padding: 12px 24px !important;
+        border-radius: 999px !important;
+    }
+
+    /* 手机竖屏 / 平板竖屏：数字人 35%，摄像头 65%，全屏展示 */
+    @media (orientation: portrait) and (max-width: 1024px) {
+        html,
+        body {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        body {
+            padding: 0 !important;
+            overflow: hidden !important;
+            background: #0b0d12 !important;
+        }
+
+        .floating-elements,
+        .header,
+        .sidebar,
+        .emotion-status-panel,
+        .call-status,
+        .chat-messages,
+        .quick-actions,
+        .input-area {
+            display: none !important;
+        }
+
+        .container {
+            width: 100% !important;
+            max-width: none !important;
+            height: 100vh !important;
+            height: 100dvh !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .main-content {
+            display: block !important;
+            width: 100% !important;
+            height: 100vh !important;
+            height: 100dvh !important;
+            min-height: 100vh !important;
+            min-height: 100dvh !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            backdrop-filter: none !important;
+        }
+
+        .chat-interface {
+            display: block !important;
+            width: 100% !important;
+            height: 100vh !important;
+            height: 100dvh !important;
+            flex: none !important;
+        }
+
+        .video-call-section {
+            position: relative !important;
+            display: block !important;
+            height: 100vh !important;
+            height: 100dvh !important;
+            min-height: 100vh !important;
+            min-height: 100dvh !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            border-radius: 0 !important;
+            background: #0b0d12 !important;
+            box-shadow: none !important;
+        }
+
+        .video-container {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 0 !important;
+            height: 100% !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .video-container > #digitalHumanVideoWrapper {
+            flex: 0 0 35% !important;
+            height: 35% !important;
+            min-height: 0 !important;
+            max-height: 35% !important;
+            width: 100% !important;
+            margin: 0 !important;
+            border: none !important;
+            border-radius: 0 !important;
+            background: #0b0d12 !important;
+        }
+
+        .video-container > #digitalHumanVideoWrapper::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.95), transparent);
+            z-index: 70;
+            pointer-events: none;
+        }
+
+        .video-container > #localVideoWrapper {
+            flex: 1 1 65% !important;
+            height: 65% !important;
+            min-height: 0 !important;
+            max-height: 65% !important;
+            width: 100% !important;
+            margin: 0 !important;
+            border: none !important;
+            border-radius: 0 !important;
+            background: #000 !important;
+        }
+
+        #digital-human-video {
+            width: 100% !important;
+            height: 100% !important;
+            min-height: 0 !important;
+            border-radius: 0 !important;
+        }
+
+        .prebuilt-avatar-stage {
+            min-height: 0 !important;
+            height: 100% !important;
+        }
+
+        .video-container > #localVideoWrapper video,
+        .video-container > #localVideoWrapper #local-video,
+        #local-video {
+            position: static !important;
+            inset: auto !important;
+            width: 100% !important;
+            height: 100% !important;
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            object-fit: cover !important;
+            transform: none !important;
+        }
+
+        .video-label {
+            top: 12px !important;
+            left: 12px !important;
+            padding: 3px 8px !important;
+            font-size: 11px !important;
+            background: rgba(0, 0, 0, 0.45) !important;
+            backdrop-filter: blur(8px);
+            z-index: 80 !important;
+        }
+
+        .digital-human-mode-switch {
+            top: 12px !important;
+            right: 12px !important;
+            transform: scale(0.84);
+            transform-origin: top right;
+            z-index: 80 !important;
+        }
+
+        .video-placeholder {
+            color: rgba(255, 255, 255, 0.78) !important;
+            font-size: 13px !important;
+        }
+
+        .call-controls {
+            position: absolute !important;
+            left: 50% !important;
+            bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+            z-index: 120 !important;
+            display: flex !important;
+            justify-content: center !important;
+            width: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            transform: translateX(-50%) !important;
+            background: transparent !important;
+        }
+
+        .call-btn {
+            min-width: 0 !important;
+            padding: 11px 20px !important;
+            font-size: 13px !important;
+            border-radius: 999px !important;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+        }
+
+        .video-call-btn {
+            background: rgba(40, 167, 69, 0.92) !important;
+            color: #fff !important;
+        }
+
+        .end-call-btn {
+            background: rgba(220, 53, 69, 0.92) !important;
+            color: #fff !important;
+        }
+
+        /* 通话激活时同样保持 35% / 65% 分屏，覆盖旧的“数字人全屏”样式 */
+        body .call-active.video-call-section {
+            height: 100vh !important;
+            height: 100dvh !important;
+            min-height: 100vh !important;
+            min-height: 100dvh !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            border-radius: 0 !important;
+            background: #0b0d12 !important;
+            box-shadow: none !important;
+        }
+
+        body .call-active .video-container {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 0 !important;
+            height: 100% !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        body .call-active #digitalHumanVideoWrapper {
+            position: relative !important;
+            flex: 0 0 35% !important;
+            width: 100% !important;
+            height: 35% !important;
+            min-height: 0 !important;
+            max-height: 35% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            border-radius: 0 !important;
+            background: #0b0d12 !important;
+            order: 0 !important;
+        }
+
+        body .call-active #localVideoWrapper {
+            position: relative !important;
+            inset: auto !important;
+            flex: 1 1 65% !important;
+            width: 100% !important;
+            height: 65% !important;
+            min-height: 0 !important;
+            max-height: 65% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            border-radius: 0 !important;
+            background: #000 !important;
+            overflow: hidden !important;
+        }
+
+        body .call-active #local-video {
+            position: static !important;
+            inset: auto !important;
+            width: 100% !important;
+            height: 100% !important;
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            object-fit: cover !important;
+        }
+
+        body .call-active .prebuilt-avatar-stage {
+            min-height: 0 !important;
+            height: 100% !important;
+        }
+
+        body .call-active .call-controls {
+            position: absolute !important;
+            left: 50% !important;
+            bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+            z-index: 120 !important;
+            width: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            transform: translateX(-50%) !important;
+            background: transparent !important;
+        }
+
+        body .call-active .call-btn {
+            min-width: 0 !important;
+            padding: 11px 20px !important;
+            font-size: 13px !important;
+            border-radius: 999px !important;
+            background: rgba(220, 53, 69, 0.92) !important;
+            color: #fff !important;
+        }
+
+        body .call-active .video-label {
+            top: 12px !important;
+            left: 12px !important;
+            padding: 3px 8px !important;
+            font-size: 11px !important;
+            background: rgba(0, 0, 0, 0.45) !important;
+        }
+    }
+    /* ==================== 数字人 + 摄像头响应式布局 END ==================== */
+
+    /* ==================== 全端全屏无背景布局 START ==================== */
+    html,
+    body {
+        width: 100% !important;
+        height: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        background: #000 !important;
+    }
+
+    body {
+        animation: none !important;
+    }
+
+    .container {
+        width: 100% !important;
+        max-width: none !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .main-content {
+        display: block !important;
+        width: 100% !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+    }
+
+    .chat-interface {
+        display: block !important;
+        width: 100% !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        min-height: 0 !important;
+        flex: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+    }
+
+    .header,
+    .sidebar,
+    .emotion-status-panel,
+    .call-status,
+    .chat-messages,
+    .quick-actions,
+    .input-area,
+    .floating-elements {
+        display: none !important;
+    }
+
+    .video-call-section {
+        position: relative !important;
+        display: block !important;
+        width: 100% !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+        background-image: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
+
+    .video-container {
+        display: grid !important;
+        grid-template-columns: 35% 65% !important;
+        gap: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* 覆盖前面卡片式的深色底、边框和圆角，保证真正无背景铺满 */
+    body .video-container > #digitalHumanVideoWrapper,
+    body .video-container > #localVideoWrapper {
+        background: transparent !important;
+        background-image: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .video-wrapper,
+    #digitalHumanVideoWrapper,
+    #localVideoWrapper {
+        position: relative !important;
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        flex: none !important;
+        background: transparent !important;
+        background-image: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+    }
+
+    #digital-human-video {
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        background: transparent !important;
+        background-image: none !important;
+        border-radius: 0 !important;
+    }
+
+    .prebuilt-avatar-stage,
+    body .call-active .prebuilt-avatar-stage {
+        background: transparent !important;
+        min-height: 0 !important;
+        height: 100% !important;
+    }
+
+    body .call-active #digital-human-video {
+        background: transparent !important;
+        background-image: none !important;
+    }
+
+    body .call-active #localVideoWrapper {
+        background: transparent !important;
+        background-image: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+    }
+
+    body .call-active #localVideoWrapper #local-video {
+        object-fit: cover !important;
+        object-position: center center !important;
+        transform: scaleX(-1) !important;
+    }
+
+    #live2d-canvas {
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        transform: none !important;
+    }
+
+    body.call-active #live2d-canvas,
+    body .call-active #live2d-canvas,
+    body #digitalHumanVideoWrapper.call-active #live2d-canvas {
+        transform: none !important;
+    }
+
+    .video-container > #localVideoWrapper video,
+    .video-container > #localVideoWrapper #local-video,
+    #local-video {
+        position: static !important;
+        inset: auto !important;
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        object-fit: cover !important;
+        object-position: center center !important;
+        transform: none !important;
+    }
+
+    body .call-active .prebuilt-expression-layer,
+    #prebuiltExpressionVideo,
+    #prebuiltExpressionVideoBuffer {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain !important;
+        object-position: center bottom !important;
+    }
+
+    .call-controls {
+        position: absolute !important;
+        left: 50% !important;
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+        z-index: 300 !important;
+        display: flex !important;
+        justify-content: center !important;
+        gap: 10px !important;
+        width: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        transform: translateX(-50%) !important;
+        background: transparent !important;
+    }
+
+    .call-btn {
+        min-width: 0 !important;
+        padding: 11px 20px !important;
+        font-size: 13px !important;
+        border-radius: 999px !important;
+        backdrop-filter: blur(12px);
+    }
+
+    .video-call-btn {
+        background: rgba(40, 167, 69, 0.92) !important;
+        border-color: transparent !important;
+        color: #fff !important;
+    }
+
+    .end-call-btn {
+        background: rgba(220, 53, 69, 0.92) !important;
+        border-color: transparent !important;
+        color: #fff !important;
+    }
+
+    /* 手机竖屏：数字人占上方 35%，摄像头占下方 65% */
+    @media (orientation: portrait) and (max-width: 1024px) {
+        body .video-container {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 0 !important;
+        }
+
+        #digitalHumanVideoWrapper {
+            flex: 0 0 35% !important;
+            height: 35% !important;
+            max-height: 35% !important;
+        }
+
+        #localVideoWrapper {
+            flex: 1 1 65% !important;
+            height: 65% !important;
+            max-height: 65% !important;
+        }
+
+        body .call-active.video-call-section {
+            height: 100vh !important;
+            height: 100dvh !important;
+            min-height: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            background: transparent !important;
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+
+        body .call-active .video-container {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 0 !important;
+            height: 100% !important;
+            min-height: 0 !important;
+            max-height: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        body .call-active #digitalHumanVideoWrapper {
+            position: relative !important;
+            order: 0 !important;
+            flex: 0 0 35% !important;
+            width: 100% !important;
+            height: 35% !important;
+            min-height: 0 !important;
+            max-height: 35% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+        }
+
+        body .call-active #localVideoWrapper {
+            position: relative !important;
+            inset: auto !important;
+            flex: 1 1 65% !important;
+            width: 100% !important;
+            height: 65% !important;
+            min-height: 0 !important;
+            max-height: 65% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            overflow: hidden !important;
+        }
+
+        body .call-active #local-video {
+            position: static !important;
+            inset: auto !important;
+            width: 100% !important;
+            height: 100% !important;
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            object-fit: cover !important;
+            object-position: center center !important;
+        }
+
+        .video-label,
+        .video-placeholder,
+        .prebuilt-avatar-status {
+            display: none !important;
+        }
+
+        /* 手机端保留 Live2D / 自定义数字人切换 */
+        .digital-human-mode-switch {
+            display: flex !important;
+            top: 10px !important;
+            right: 10px !important;
+            gap: 4px;
+            padding: 4px !important;
+            transform: none !important;
+            transform-origin: top right;
+            z-index: 120 !important;
+        }
+
+        .digital-human-mode-btn {
+            min-height: 32px;
+            padding: 7px 10px !important;
+            font-size: 12px !important;
+        }
+    }
+
+    body .call-active #digital-human-video {
+        background-image: url("/emotion_assets/data/background.png") !important;
+        background-position: center !important;
+        background-repeat: no-repeat !important;
+        background-size: cover !important;
+    }
+
+    /* ==================== 全端全屏无背景布局 END ==================== */
+    /* The videos only supply frames to the transparent canvas. Keep native
+       mobile video surfaces out of view; the canvas remains in the stage. */
+    body .call-active #prebuiltExpressionVideo,
+    body .call-active #prebuiltExpressionVideoBuffer {
+        position: absolute !important;
+        inset: auto !important;
+        left: -10000px !important;
+        top: 0 !important;
+        width: 2px !important;
+        height: 2px !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+    }
+    /* Keep dialogue captions at the boundary between both video panels. */
+    .video-call-section .subtitles-overlay {
+        top: 50% !important;
+        bottom: auto !important;
+        left: 35% !important;
+        width: min(88%, 560px) !important;
+        max-height: 28%;
+        overflow-y: auto;
+        box-sizing: border-box;
+        transform: translate(-50%, -50%) !important;
+        animation: none !important;
+        padding: 8px 14px !important;
+        background: rgba(15, 18, 25, 0.88) !important;
+        border-radius: 10px;
+    }
+    .video-call-section .chinese-line,
+    .video-call-section .english-line {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        overflow-wrap: anywhere;
+        line-height: 1.4;
+    }
+    @media (orientation: portrait) and (max-width: 1024px) {
+        .video-call-section .subtitles-overlay {
+            top: 35% !important;
+            left: 50% !important;
+            width: min(90%, 560px) !important;
+        }
+    }
 </style>

@@ -1,10 +1,11 @@
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import path, include, re_path
 from django.conf import settings
 from django.conf.urls.static import static
 from django.views.generic import RedirectView
 from django.contrib.auth import views as auth_views
 from chat import views as chat_views
+from MetaPal import media as media_views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -28,10 +29,16 @@ urlpatterns = [
     path("", RedirectView.as_view(url="/chat/")),
 ]
 
+# Range-capable views: Safari/iOS needs 206 responses for audio/video.
+# The views themselves only serve files while DEBUG is enabled.
+urlpatterns += [
+    re_path(r"^media/(?P<path>.*)$", media_views.serve_media, name="serve-media"),
+    re_path(
+        r"^emotion_assets/(?P<path>.*)$",
+        media_views.serve_emotion_assets,
+        name="serve-emotion-assets",
+    ),
+]
+
 if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
-    urlpatterns += static(
-        "/emotion_assets/",
-        document_root=settings.BASE_DIR / "emotion_assets",
-    )

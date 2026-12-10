@@ -896,9 +896,13 @@ def get_enhanced_ai_response(
 
 @csrf_exempt
 @require_http_methods(["POST"])
-@login_required
 def start_digital_human_video_call(request):
     """启动数字人视频通话"""
+    if not request.user.is_authenticated:
+        return JsonResponse(
+            {"success": False, "error": "登录会话已失效，请刷新聊天页后重试"},
+            status=401,
+        )
     try:
         room_config = digital_human.create_video_room(request.user.id)
         welcome_message = "您好！我是您的数智学伴，很高兴为您服务。"
@@ -1310,9 +1314,13 @@ def analyze_frame(request):
 
 @csrf_exempt
 @require_http_methods(["GET"])
-@login_required
 def latest_emotion_state(request):
     """Return the latest standardized emotion output for downstream modules."""
+    if not request.user.is_authenticated:
+        return JsonResponse(
+            {"success": False, "error": "登录会话已失效，请重新打开聊天页"},
+            status=401,
+        )
     conversation_id = request.GET.get("conversation_id")
     if conversation_id:
         try:

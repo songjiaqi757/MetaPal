@@ -1,0 +1,3723 @@
+<script>
+    // ==================== 手机音频解锁 - 删除权限检查代码 ====================
+
+    function isMobileDevice() {
+        return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    }
+
+    function disableNativeVideoControls(video) {
+        video.controls = false;
+        video.removeAttribute('controls');
+        video.removeAttribute('controlsList');
+        video.removeAttribute('disablepictureinpicture');
+        video.setAttribute('playsinline', '');
+        video.setAttribute('webkit-playsinline', '');
+    }
+
+    function disableAllNativeVideoControls(root = document) {
+        root.querySelectorAll('video').forEach(disableNativeVideoControls);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        disableAllNativeVideoControls();
+        new MutationObserver(() => disableAllNativeVideoControls()).observe(document.body, {
+            childList: true,
+            subtree: true
+        });
+    });
+
+    let mobileAudioContext = null;
+
+    function unlockAudioForMobile() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return Promise.resolve(false);
+
+        try {
+            if (!mobileAudioContext) {
+                mobileAudioContext = new AudioContextClass();
+            }
+
+            const context = mobileAudioContext;
+            const resumePromise = context.resume();
+            const buffer = context.createBuffer(1, 1, 22050);
+            const source = context.createBufferSource();
+            const gain = context.createGain();
+            gain.gain.value = 0;
+            source.buffer = buffer;
+            source.connect(gain);
+            gain.connect(context.destination);
+            source.start(0);
+            return resumePromise.then(() => true).catch(() => false);
+        } catch (error) {
+            console.warn('移动端音频解锁失败:', error);
+            return Promise.resolve(false);
+        }
+    }
+
+    // 简化音频播放函数，删除移动端特殊处理
+    function playAudioWithMobileSupport(audioUrl) {
+        return new Promise((resolve, reject) => {
+            const audio = new Audio();
+            audio.src = audioUrl;
+            audio.preload = 'auto';
+            audio.crossOrigin = 'anonymous';
+            
+            audio.onplay = () => {
+                console.log('🔊 音频开始播放');
+                resolve(true);
+            };
+            
+            audio.onerror = (error) => {
+                console.error('❌ 音频播放错误:', error);
+                reject(error);
+            };
+            
+            audio.onended = () => {
+                console.log('🏁 音频播放结束');
+                resolve(true);
+            };
+            
+            audio.play().catch(error => {
+                console.error('❌ 播放失败:', error);
+                reject(error);
+            });
+        });
+    }
+
+    const DIGITAL_HUMAN_MODE_KEY = 'metapalDigitalHumanMode';
+    window.digitalHumanMode = localStorage.getItem(DIGITAL_HUMAN_MODE_KEY) || 'emotion_assets';
+
+    function getDigitalHumanMode() {
+        return window.digitalHumanMode || 'emotion_assets';
+    }
+
+    function updateDigitalHumanModeUI(mode = getDigitalHumanMode()) {
+        document.querySelectorAll('[data-digital-human-mode]').forEach(button => {
+            button.classList.toggle('active', button.dataset.digitalHumanMode === mode);
+        });
+
+        const label = document.getElementById('digitalHumanModeLabel');
+        if (label) {
+            label.textContent = mode === 'emotion_assets' ? '🎬 自定义数字人' : '💖 Live2D数字人';
+        }
+    }
+
+    function setDigitalHumanMode(mode) {
+        if (!['live2d', 'emotion_assets'].includes(mode)) return;
+        window.digitalHumanMode = mode;
+        localStorage.setItem(DIGITAL_HUMAN_MODE_KEY, mode);
+        updateDigitalHumanModeUI(mode);
+
+        if (window.digitalHumanCall && typeof window.digitalHumanCall.switchDigitalHumanMode === 'function') {
+            window.digitalHumanCall.switchDigitalHumanMode(mode);
+        }
+    }
+
+    window.setDigitalHumanMode = setDigitalHumanMode;
+    document.addEventListener('DOMContentLoaded', () => updateDigitalHumanModeUI());
+
+    // ==================== 讯飞ISE语音评测客户端 ====================
+    class IseClient {
+        constructor() {
+            this.ws = null;
+            this.isConnected = false;
+            this.audioChunks = [];
+            this.mediaRecorder = null;
+            this.audioStream = null;
+            this.currentMessageId = null;
+            this.currentConversationId = null;
+            this.evaluatingText = '';
+        }
+
+        /**
+         * 获取ISE认证token
+         */
+        async getAuthToken(text = '') {
+            try {
+                const response = await fetch('/chat/api/ise-auth-token/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCsrfToken()
+                    },
+                    body: JSON.stringify({ text: text })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    return data;
+                } else {
+                    throw new Error(data.error || '获取认证token失败');
+                }
+            } catch (error) {
+                console.error('获取ISE认证token失败:', error);
+                return null;
+            }
+        }
+
+        /**
+         * 获取CSRF Token
+         */
+        getCsrfToken() {
+            const cookies = document.cookie.split(';');
+            for (let cookie of cookies) {
+                const [name, value] = cookie.trim().split('=');
+                if (name === 'csrftoken') {
+                    return value;
+                }
+            }
+            return '';
+        }
+
+        /**
+         * 开始录制音频（PCM格式，16kHz, 16bit, 单声道）
+         * 注意：这个方法只是准备录制，实际录制在evaluateSpeech中开始
+         */
+        async startRecording() {
+            try {
+                // 获取音频流（如果还没有）
+                if (!this.audioStream) {
+                    this.audioStream = await navigator.mediaDevices.getUserMedia({
+                        audio: {
+                            sampleRate: 16000,
+                            channelCount: 1,
+                            echoCancellation: true,
+                            noiseSuppression: true
+                        }
+                    });
+                }
+                console.log('✅ ISE音频流已准备');
+            } catch (error) {
+                console.error('❌ ISE音频流获取失败:', error);
+            }
+        }
+
+        /**
+         * 开始实时录制并上传音频（在WebSocket连接后调用）
+         */
+        startRealTimeRecording() {
+            if (!this.audioStream) {
+                console.warn('⚠️ 音频流未准备，无法开始实时录制');
+                return;
+            }
+
+            try {
+                // 使用AudioContext转换为PCM
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)({
+                    sampleRate: 16000
+                });
+                const source = audioContext.createMediaStreamSource(this.audioStream);
+                const processor = audioContext.createScriptProcessor(4096, 1, 1);
+
+                this.audioChunks = [];
+                let chunkCount = 0;
+
+                processor.onaudioprocess = (e) => {
+                    if (this.isConnected && this.ws && this.ws.readyState === WebSocket.OPEN) {
+                        const inputData = e.inputBuffer.getChannelData(0);
+                        // 转换为16bit PCM
+                        const pcmData = new Int16Array(inputData.length);
+                        for (let i = 0; i < inputData.length; i++) {
+                            const s = Math.max(-1, Math.min(1, inputData[i]));
+                            pcmData[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+                        }
+                        // Base64编码并发送
+                        const base64Audio = btoa(String.fromCharCode(...new Uint8Array(pcmData.buffer)));
+                        chunkCount++;
+                        const isLast = false; // 由外部控制何时结束
+                        this.sendAudioChunk(base64Audio, isLast);
+                    }
+                };
+
+                source.connect(processor);
+                processor.connect(audioContext.destination);
+
+                this.processor = processor;
+                this.audioContext = audioContext;
+                this.chunkCount = chunkCount;
+
+                console.log('✅ ISE实时音频录制和上传已开始');
+            } catch (error) {
+                console.error('❌ ISE实时录制启动失败:', error);
+            }
+        }
+
+        /**
+         * 停止录制音频
+         */
+        stopRecording() {
+            try {
+                if (this.processor) {
+                    this.processor.disconnect();
+                    this.processor = null;
+                }
+                if (this.audioContext) {
+                    this.audioContext.close();
+                    this.audioContext = null;
+                }
+                // 注意：不停止audioStream，因为可能还在用于语音识别
+                // 只在完全不需要时才停止
+                this.audioChunks = [];
+                this.chunkCount = 0;
+                console.log('✅ ISE音频录制已停止');
+            } catch (error) {
+                console.error('❌ ISE音频录制停止失败:', error);
+            }
+        }
+
+        /**
+         * 发送音频数据块
+         */
+        sendAudioChunk(audioData, isLast = false) {
+            if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
+                return;
+            }
+
+            const aus = isLast ? 4 : (this.audioChunks.length === 0 ? 1 : 2);
+            const status = isLast ? 2 : 1;
+
+            const message = {
+                data: {
+                    status: status,
+                    format: 'audio/L16;rate=16000',
+                    encoding: 'raw',
+                    audio: audioData
+                }
+            };
+
+            this.ws.send(JSON.stringify(message));
+        }
+
+        /**
+         * 异步评测语音（不阻塞主流程）
+         */
+        async evaluateSpeechAsync(audioText, conversationId, messageId) {
+            // 在后台异步进行，不阻塞
+            setTimeout(async () => {
+                try {
+                    await this.evaluateSpeech(audioText, conversationId, messageId);
+                } catch (error) {
+                    console.error('ISE评测失败（不影响对话）:', error);
+                }
+            }, 100);
+        }
+
+        /**
+         * 评测语音
+         */
+        async evaluateSpeech(text, conversationId, messageId) {
+            if (!text || !text.trim()) {
+                return;
+            }
+
+            this.currentConversationId = conversationId;
+            this.currentMessageId = messageId;
+            this.evaluatingText = text;
+
+            try {
+                // 获取认证token
+                const authInfo = await this.getAuthToken(text);
+                if (!authInfo) {
+                    console.warn('⚠️ ISE认证失败，跳过评测');
+                    return;
+                }
+
+                // 连接WebSocket
+                const wsUrl = authInfo.auth_url;
+                this.ws = new WebSocket(wsUrl);
+
+                this.ws.onopen = () => {
+                    console.log('✅ ISE WebSocket连接成功');
+                    this.isConnected = true;
+
+                    // 发送评测参数
+                    const params = authInfo.params;
+                    params.data.text = '\uFEFF' + text; // 添加BOM标记
+                    this.ws.send(JSON.stringify({
+                        common: params.common,
+                        business: params.business,
+                        data: {
+                            status: 0,
+                            text: params.data.text
+                        }
+                    }));
+
+                    // 开始实时录制并上传音频
+                    this.startRealTimeRecording();
+                };
+
+                this.ws.onmessage = (event) => {
+                    try {
+                        const result = JSON.parse(event.data);
+                        const status = result.data?.status;
+
+                        if (status === 2) {
+                            // 评测完成，发送最后一帧音频（空数据表示结束）
+                            if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+                                this.sendAudioChunk('', true); // 发送结束标记
+                            }
+                            
+                            this.isConnected = false;
+                            this.stopRecording();
+
+                            // 解析结果
+                            const resultData = result.data?.result;
+                            if (resultData) {
+                                // Base64解码XML结果
+                                try {
+                                    const xmlResult = atob(resultData);
+                                    this.handleIseResult(xmlResult, text);
+                                } catch (e) {
+                                    console.error('解析ISE结果失败:', e);
+                                }
+                            }
+
+                            // 关闭连接
+                            if (this.ws) {
+                                this.ws.close();
+                                this.ws = null;
+                            }
+                        }
+                    } catch (error) {
+                        console.error('处理ISE消息失败:', error);
+                    }
+                };
+
+                this.ws.onerror = (error) => {
+                    console.error('ISE WebSocket错误:', error);
+                    this.isConnected = false;
+                    this.stopRecording();
+                };
+
+                this.ws.onclose = () => {
+                    console.log('ISE WebSocket连接已关闭');
+                    this.isConnected = false;
+                    this.stopRecording();
+                };
+
+            } catch (error) {
+                console.error('ISE评测启动失败:', error);
+                this.stopRecording();
+            }
+        }
+
+        /**
+         * 处理ISE评测结果
+         */
+        async handleIseResult(xmlResult, audioText) {
+            try {
+                // 发送结果到后端保存
+                const response = await fetch('/chat/api/save-ise-result/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCsrfToken()
+                    },
+                    body: JSON.stringify({
+                        conversation_id: this.currentConversationId,
+                        message_id: this.currentMessageId,
+                        ise_result_xml: xmlResult,
+                        audio_text: audioText
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    console.log('✅ ISE评测结果已保存:', data.scores);
+                    if (data.decision) {
+                        window.lastStrategyDecision = data.decision;
+                        window.lastEffectSignal = data.decision.effect_signal || 'none';
+                        try { emotionStatusManager.updateFromBackend(data); } catch (e) {}
+                        console.log('✅ ISE后决策已更新:', data.decision);
+                    }
+                    // 可以在这里显示评测分数（可选，不影响实时对话）
+                } else {
+                    console.warn('⚠️ ISE评测结果保存失败:', data.error);
+                }
+            } catch (error) {
+                console.error('保存ISE评测结果失败:', error);
+            }
+        }
+    }
+
+    // ==================== 数字人视频通话核心类 - 删除权限检查 ====================
+    IseClient = class IseClient {
+        constructor() {
+            this.ws = null;
+            this.isConnected = false;
+            this.audioStream = null;
+            this.audioContext = null;
+            this.sourceNode = null;
+            this.processor = null;
+            this.pcmChunks = [];
+            this.bufferedBytes = 0;
+            this.maxBufferedBytes = 16000 * 2 * 15;
+        }
+
+        async getAuthToken(text = '') {
+            try {
+                const response = await fetch('/chat/api/ise-auth-token/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCsrfToken()
+                    },
+                    body: JSON.stringify({ text: text })
+                });
+                const data = await response.json();
+                if (data.success) return data;
+                throw new Error(data.error || 'ISE auth failed');
+            } catch (error) {
+                console.error('ISE auth failed:', error);
+                return null;
+            }
+        }
+
+        getCsrfToken() {
+            const cookies = document.cookie.split(';');
+            for (let cookie of cookies) {
+                const [name, value] = cookie.trim().split('=');
+                if (name === 'csrftoken') return value;
+            }
+            return '';
+        }
+
+        async startRecording() {
+            if (this.processor && this.audioContext) return;
+
+            if (!this.audioStream) {
+                this.audioStream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        sampleRate: 16000,
+                        channelCount: 1,
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    }
+                });
+            }
+
+            this.audioContext = new (window.AudioContext || window.webkitAudioContext)({
+                sampleRate: 16000
+            });
+            this.sourceNode = this.audioContext.createMediaStreamSource(this.audioStream);
+            this.processor = this.audioContext.createScriptProcessor(4096, 1, 1);
+
+            this.processor.onaudioprocess = (event) => {
+                const inputData = event.inputBuffer.getChannelData(0);
+                const pcmData = new Int16Array(inputData.length);
+                for (let i = 0; i < inputData.length; i++) {
+                    const sample = Math.max(-1, Math.min(1, inputData[i]));
+                    pcmData[i] = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
+                }
+
+                const bytes = new Uint8Array(pcmData.buffer.slice(0));
+                this.pcmChunks.push(bytes);
+                this.bufferedBytes += bytes.byteLength;
+                while (this.bufferedBytes > this.maxBufferedBytes && this.pcmChunks.length > 1) {
+                    const removed = this.pcmChunks.shift();
+                    this.bufferedBytes -= removed.byteLength;
+                }
+
+                const output = event.outputBuffer.getChannelData(0);
+                output.fill(0);
+            };
+
+            this.sourceNode.connect(this.processor);
+            this.processor.connect(this.audioContext.destination);
+            console.log('ISE PCM capture started');
+        }
+
+        snapshotAudio(maxBytes = 16000 * 2 * 5) {
+            if (!this.pcmChunks.length) return null;
+
+            const selected = [];
+            let total = 0;
+            for (let i = this.pcmChunks.length - 1; i >= 0 && total < maxBytes; i--) {
+                selected.unshift(this.pcmChunks[i]);
+                total += this.pcmChunks[i].byteLength;
+            }
+
+            const merged = new Uint8Array(total);
+            let offset = 0;
+            for (const chunk of selected) {
+                merged.set(chunk, offset);
+                offset += chunk.byteLength;
+            }
+            return merged;
+        }
+
+        stopRecording() {
+            try {
+                if (this.processor) {
+                    this.processor.disconnect();
+                    this.processor = null;
+                }
+                if (this.sourceNode) {
+                    this.sourceNode.disconnect();
+                    this.sourceNode = null;
+                }
+                if (this.audioContext) {
+                    this.audioContext.close();
+                    this.audioContext = null;
+                }
+                if (this.audioStream) {
+                    this.audioStream.getTracks().forEach(track => track.stop());
+                    this.audioStream = null;
+                }
+                this.clearBuffer();
+            } catch (error) {
+                console.error('ISE capture stop failed:', error);
+            }
+        }
+
+        clearBuffer() {
+            this.pcmChunks = [];
+            this.bufferedBytes = 0;
+        }
+
+        bytesToBase64(bytes) {
+            let binary = '';
+            const chunkSize = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunkSize) {
+                const chunk = bytes.subarray(i, i + chunkSize);
+                binary += String.fromCharCode.apply(null, chunk);
+            }
+            return btoa(binary);
+        }
+
+        decodeBase64Utf8(base64Text) {
+            const binary = atob(base64Text);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return new TextDecoder('utf-8').decode(bytes);
+        }
+
+        delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        async evaluateSpeechAsync(audioText, conversationId, messageId, pcmSnapshot = null) {
+            setTimeout(async () => {
+                try {
+                    await this.evaluateSpeech(audioText, conversationId, messageId, pcmSnapshot);
+                } catch (error) {
+                    console.error('ISE evaluation failed:', error);
+                }
+            }, 100);
+        }
+
+        async evaluateSpeech(text, conversationId, messageId, pcmSnapshot = null) {
+            if (!text || !text.trim()) return;
+
+            const pcmData = pcmSnapshot || this.snapshotAudio();
+            if (!pcmData || !pcmData.byteLength) {
+                console.warn('ISE skipped: no PCM audio snapshot');
+                return;
+            }
+
+            const evaluationContext = {
+                conversationId: conversationId,
+                messageId: messageId,
+                text: text
+            };
+
+            const authInfo = await this.getAuthToken(text);
+            if (!authInfo) return;
+
+            console.log('ISE debug: auth ready', {
+                text,
+                conversationId,
+                messageId,
+                pcmBytes: pcmData.byteLength,
+                authUrlHost: (() => {
+                    try { return new URL(authInfo.auth_url).host; } catch (e) { return 'invalid-url'; }
+                })()
+            });
+
+            return await new Promise((resolve, reject) => {
+                const ws = new WebSocket(authInfo.auth_url);
+                this.ws = ws;
+                let finished = false;
+                let stage = 'connect';
+                let savedIseResult = null;
+
+                const finish = (error) => {
+                    if (finished) return;
+                    finished = true;
+                    this.isConnected = false;
+                    if (ws.readyState === WebSocket.OPEN) {
+                        ws.close();
+                    }
+                    if (this.ws === ws) {
+                        this.ws = null;
+                    }
+                    error ? reject(error) : resolve(savedIseResult);
+                };
+
+                const sendJson = (nextStage, payload) => {
+                    stage = nextStage;
+                    if (ws.readyState !== WebSocket.OPEN) {
+                        console.warn('ISE debug: send skipped, socket not open', {
+                            stage,
+                            readyState: ws.readyState,
+                            payload
+                        });
+                        finish(new Error(`ISE socket closed before ${stage}`));
+                        return false;
+                    }
+                    ws.send(JSON.stringify(payload));
+                    return true;
+                };
+
+                ws.onopen = async () => {
+                    try {
+                        this.isConnected = true;
+                        console.log('ISE debug: ws opened', {
+                            readyState: ws.readyState,
+                            pcmBytes: pcmData.byteLength
+                        });
+                        const params = authInfo.params || {};
+                        const business = {
+                            sub: 'ise',
+                            ent: 'cn_vip',
+                            category: 'read_sentence',
+                            cmd: 'ssb',
+                            tte: 'utf-8',
+                            aue: 'raw',
+                            auf: 'audio/L16;rate=16000',
+                            text: '\uFEFF' + text
+                        };
+
+                        if (!sendJson('send_ssb', {
+                            common: params.common || { app_id: authInfo.app_id },
+                            business: business,
+                            data: { status: 0, data: '' }
+                        })) return;
+
+                        const frameSize = 1280;
+                        let frameIndex = 0;
+                        for (let offset = 0; offset < pcmData.byteLength; offset += frameSize) {
+                            if (finished) return;
+                            const frame = pcmData.subarray(offset, Math.min(offset + frameSize, pcmData.byteLength));
+                            if (!sendJson('send_audio_frame', {
+                                business: {
+                                    cmd: 'auw',
+                                    aus: frameIndex === 0 ? 1 : 2,
+                                    aue: 'raw'
+                                },
+                                data: {
+                                    status: 1,
+                                    data: this.bytesToBase64(frame),
+                                    data_type: 1,
+                                    encoding: 'raw'
+                                }
+                            })) return;
+                            frameIndex++;
+                            await this.delay(40);
+                        }
+
+                        console.log('ISE debug: audio frames sent', { frameIndex });
+                        if (!sendJson('send_audio_end', {
+                            business: {
+                                cmd: 'auw',
+                                aus: 4,
+                                aue: 'raw'
+                            },
+                            data: {
+                                status: 2,
+                                data: '',
+                                data_type: 1,
+                                encoding: 'raw'
+                            }
+                        })) return;
+                    } catch (error) {
+                        finish(error);
+                    }
+                };
+
+                ws.onmessage = async (event) => {
+                    try {
+                        console.log('ISE debug: ws message raw', event.data);
+                        const result = JSON.parse(event.data);
+                        if (result.code && result.code !== 0) {
+                            console.warn('ISE debug: service error', result);
+                            finish(new Error(result.message || `ISE error code ${result.code}`));
+                            return;
+                        }
+
+                        const data = result.data || {};
+                        if (data.status === 2) {
+                            const encodedResult = data.data || data.result;
+                            if (encodedResult) {
+                                const xmlResult = this.decodeBase64Utf8(encodedResult);
+                                savedIseResult = await this.handleIseResult(xmlResult, evaluationContext);
+                            } else {
+                                console.warn('ISE final message has no XML payload:', result);
+                            }
+                            finish();
+                        }
+                    } catch (error) {
+                        finish(error);
+                    }
+                };
+
+                ws.onerror = (error) => {
+                    console.error('ISE debug: ws error', { stage, readyState: ws.readyState, error });
+                    finish(new Error('ISE WebSocket error'));
+                };
+
+                ws.onclose = (event) => {
+                    console.warn('ISE debug: ws closed', {
+                        stage,
+                        code: event.code,
+                        reason: event.reason,
+                        wasClean: event.wasClean,
+                        readyState: ws.readyState
+                    });
+                    if (!finished) finish();
+                };
+            });
+        }
+
+        async handleIseResult(xmlResult, evaluationContext) {
+            try {
+                const response = await fetch('/chat/api/save-ise-result/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCsrfToken()
+                    },
+                    body: JSON.stringify({
+                        conversation_id: evaluationContext.conversationId,
+                        message_id: evaluationContext.messageId,
+                        ise_result_xml: xmlResult,
+                        audio_text: evaluationContext.text
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    console.log('ISE result saved:', data.scores, 'message_id:', data.saved_message_id);
+                    if (data.decision) {
+                        window.lastStrategyDecision = data.decision;
+                        window.lastEffectSignal = data.decision.effect_signal || 'none';
+                        try { emotionStatusManager.updateFromBackend(data); } catch (e) {}
+                        console.log('ISE-updated decision:', data.decision);
+                    }
+                    return data;
+                } else {
+                    console.warn('ISE result save failed:', data.error);
+                }
+            } catch (error) {
+                console.error('ISE result save failed:', error);
+            }
+            return null;
+        }
+    };
+
+    class DigitalHumanVideoCall {
+        constructor() {
+            this.client = null;
+            this.localStream = null;
+            this.remoteStream = null;
+            this.isInCall = false;
+            this.currentSessionId = null;
+            this.currentConversationId = null;
+            this.recognition = null;
+            this.isListening = false;
+            this.shouldAutoRestartRecognition = false;
+            this.recognitionRestartTimer = null;
+            this.recognitionStartInProgress = false;
+            this.lastRecognitionStartAt = 0;
+            this.recognitionRestartDelayMs = 1000;
+            this.maxRecognitionRestartDelayMs = 5000;
+            this.digitalHumanApp = null;
+            this.digitalHumanModel = null;
+            this.isDigitalHumanReady = false;
+            this.isSpeaking = false;
+            this.emotionAvatarController = null;
+            this.emotionAvatarControllerModule = null;
+            this.isTurnInProgress = false;
+            // 新增：ISE客户端
+            this.iseClient = new IseClient();
+            // Emotion capture state
+            this.localVideoElement = null;
+            this.emotionCaptureIntervalId = null;
+            this.emotionRequestInFlight = false;
+            this.emotionCaptureIntervalSec = 2;
+        }
+
+        async startVideoCall() {
+            try {
+                // 必须在用户点击“视频通话”的手势上下文中解锁音频。
+                unlockAudioForMobile();
+                this.updateCallStatus('正在启动2D数字人视频通话...');
+                
+                const response = await fetch('/chat/digital_human/start_video_call/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCsrfToken()
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    this.currentSessionId = data.room_id;
+                    this.currentConversationId = data.conversation_id;
+                    
+                    // 删除移动端权限检查，直接启动摄像头
+                    await this.startRealCamera();
+                    
+                    await this.initializeCurrentDigitalHumanMode();
+                    
+                    this.startVoiceRecognition();
+                    
+                    this.isInCall = true;
+                    this.updateCallUI(true);
+                    this.updateCallStatus('数智学伴已就绪，请说话...');
+                    this.showToast('数智学伴已启动', 'success');
+                    
+                } else {
+                    throw new Error(data.error || '启动失败');
+                }
+            } catch (error) {
+                console.error('启动数字人视频通话失败:', error);
+                this.updateCallStatus('连接失败');
+                this.showToast('启动失败: ' + error.message, 'error');
+            }
+        }
+
+        async startRealCamera() {
+            try {
+                const isMobile = isMobileDevice();
+                
+                // 视频通话固定请求摄像头 + 麦克风
+                const constraints = {
+                    video: {
+                        width: isMobile ? { ideal: 480 } : { ideal: 640 },
+                        height: isMobile ? { ideal: 640 } : { ideal: 480 },
+                        frameRate: isMobile ? { ideal: 15 } : { ideal: 30 },
+                        facingMode: "user"
+                    },
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    }
+                };
+                
+                // 直接请求，让浏览器处理权限提示
+                const stream = await navigator.mediaDevices.getUserMedia(constraints);
+                
+                const localVideoWrapper = document.getElementById('localVideoWrapper');
+                
+                document.querySelectorAll('.video-placeholder').forEach(el => {
+                    el.style.display = 'none';
+                });
+                
+                const videoElement = document.createElement('video');
+                videoElement.id = 'local-video';
+                videoElement.autoplay = true;
+                videoElement.muted = true;
+                disableNativeVideoControls(videoElement);
+                videoElement.style.width = '100%';
+                videoElement.style.height = '100%';
+                videoElement.style.objectFit = 'cover';
+                videoElement.style.borderRadius = '0';
+                videoElement.style.display = 'block';
+                
+                localVideoWrapper.innerHTML = '';
+                localVideoWrapper.appendChild(videoElement);
+                localVideoWrapper.classList.add('call-active');
+                
+                videoElement.srcObject = stream;
+                await videoElement.play();
+                
+                this.localStream = stream;
+                // 保存本地 video 元素引用，供通话生命周期使用
+                this.localVideoElement = videoElement;
+                // 语音对话不启用摄像头情绪分析，避免持续请求情感服务。
+                console.log('🎥 视频通话模式：本地摄像头已就绪');
+                
+            } catch (error) {
+                console.error('摄像头/麦克风访问失败:', error);
+                this.showToast('设备访问失败: ' + error.message, 'error');
+                this.fallbackToSimulatedCamera();
+            }
+        }
+
+        initialize3DBeauty() {
+            console.log('初始化2D数字人...');
+            
+            const container = document.getElementById('digital-human-video');
+            const wrapper = document.getElementById('digitalHumanVideoWrapper');
+            
+            container.innerHTML = '';
+            container.style.background = 'transparent';
+            container.style.borderRadius = '0';
+            container.style.display = 'flex';
+            container.style.alignItems = 'center';
+            container.style.justifyContent = 'center';
+            container.style.position = 'relative';
+            container.style.overflow = 'hidden';
+            
+            container.innerHTML = `
+                <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;">
+                    <div id="beautyAvatar" style="font-size:4em;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 10px 20px rgba(0,0,0,0.2));">👩💖</div>
+                    
+                    <div id="beautyStatus" style="margin-top:20px;background:rgba(255,255,255,0.95);padding:12px 20px;border-radius:25px;font-size:14px;color:#e91e63;font-weight:600;box-shadow:0 5px 15px rgba(0,0,0,0.1);">
+                        <span style="color:#4CAF50;">●</span> <span id="statusText">3D智能助手在线</span>
+                    </div>
+                    
+                    <div style="margin-top:15px;background:rgba(233,30,99,0.1);padding:8px 16px;border-radius:20px;font-size:12px;color:#e91e63;border:1px solid rgba(233,30,99,0.3);">
+                        🎤 直接对我说句话吧
+                    </div>
+                    
+                    <div id="voiceWave" style="margin-top:20px;display:none;">
+                        <div style="display:flex;align-items:center;gap:4px;">
+                            <div style="width:5px;height:10px;background:#e91e63;border-radius:3px;animation:wave 1s infinite;"></div>
+                            <div style="width:5px;height:15px;background:#e91e63;border-radius:3px;animation:wave 1s infinite 0.1s;"></div>
+                            <div style="width:5px;height:20px;background:#e91e63;border-radius:3px;animation:wave 1s infinite 0.2s;"></div>
+                            <div style="width:5px;height:15px;background:#e91e63;border-radius:3px;animation:wave 1s infinite 0.3s;"></div>
+                            <div style="width:5px;height:10px;background:#e91e63;border-radius:3px;animation:wave 1s infinite 0.4s;"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            wrapper.classList.add('call-active');
+            window.digitalHumanModel = model;
+            
+            console.log('✅ 数字人模型已保存到全局变量');
+            console.log('2D数字人界面初始化完成');
+        }
+
+        startVoiceRecognition() {
+            // 直接获取SpeechRecognition，不检查是否存在
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            
+            try {
+                // 直接创建实例，如果不存在会抛出错误
+                this.recognition = new SpeechRecognition();
+                
+                this.recognition.continuous = true;
+                this.recognition.interimResults = true;
+                this.recognition.lang = 'zh-CN';
+                this.recognition.maxAlternatives = 1;
+
+                this.recognition.onstart = () => {
+                    console.log('语音识别开始');
+                    this.isListening = true;
+                    this.recognitionStartInProgress = false;
+                    this.lastRecognitionStartAt = Date.now();
+                    this.recognitionRestartDelayMs = 1000;
+                    this.update3DBeautyState('listening', '倾听中...');
+                    // 开始录制音频用于ISE评测（异步，不阻塞）
+                    if (this.iseClient) {
+                        this.iseClient.startRecording().catch(err => {
+                            console.warn('ISE音频录制启动失败（不影响识别）:', err);
+                        });
+                    }
+                };
+
+                this.recognition.onresult = (event) => {
+                    if (this.isSpeaking) return;
+                    let finalTranscript = '';
+                    let interimTranscript = '';
+
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        const transcript = event.results[i][0].transcript;
+                        if (event.results[i].isFinal) {
+                            finalTranscript += transcript;
+                        } else {
+                            interimTranscript += transcript;
+                        }
+                    }
+
+                    if (interimTranscript) {
+                        this.updateCallStatus(`识别中: ${interimTranscript}`);
+                    }
+
+                    if (finalTranscript) {
+                        console.log('识别到语音:', finalTranscript);
+                        this.updateCallStatus(`您说: ${finalTranscript}`);
+                        this.update3DBeautyState('thinking', `思考: ${finalTranscript}`);
+                        this.pauseVoiceRecognition();
+                        
+                        // 发送消息（不等待ISE评测）
+                        // ISE评测会在sendVoiceMessageToDigitalHuman中异步触发
+                        const iseAudioSnapshot = this.iseClient ? this.iseClient.snapshotAudio() : null;
+                        if (this.iseClient) {
+                            this.iseClient.clearBuffer();
+                        }
+                        this.sendVoiceMessageToDigitalHuman(finalTranscript, iseAudioSnapshot);
+                    }
+                };
+
+                this.recognition.onerror = (event) => {
+                    console.error('语音识别错误:', event.error);
+                    this.isListening = false;
+                    this.recognitionStartInProgress = false;
+                    if (event.error === 'aborted' || event.error === 'network') {
+                        this.recognitionRestartDelayMs = Math.min(
+                            this.recognitionRestartDelayMs * 1.8,
+                            this.maxRecognitionRestartDelayMs
+                        );
+                    }
+                    this.update3DBeautyState('listening', '倾听中...');
+                };
+
+                this.recognition.onend = () => {
+                    console.log('语音识别结束');
+                    this.isListening = false;
+                    this.recognitionStartInProgress = false;
+                    if (this.shouldAutoRestartRecognition && this.isInCall && !this.isSpeaking) {
+                        this.scheduleVoiceRecognitionRestart();
+                    }
+                };
+
+                // 直接启动，不检查
+                this.shouldAutoRestartRecognition = true;
+                this.startRecognitionSafely();
+                this.update3DBeautyState('listening', '语音识别已启动');
+                
+            } catch (error) {
+                // 如果出错，让浏览器处理
+                console.error('语音识别启动失败:', error);
+                this.updateCallStatus('语音识别启动失败');
+                this.update3DBeautyState('listening', '语音识别未就绪');
+            }
+        }
+
+        startRecognitionSafely() {
+            if (!this.recognition || !this.isInCall && !this.shouldAutoRestartRecognition) return;
+            if (this.isSpeaking || this.isListening || this.recognitionStartInProgress) return;
+
+            try {
+                this.recognitionStartInProgress = true;
+                this.recognition.start();
+            } catch (error) {
+                this.recognitionStartInProgress = false;
+                console.warn('语音识别重启失败:', error);
+                this.scheduleVoiceRecognitionRestart(this.recognitionRestartDelayMs);
+            }
+        }
+
+        scheduleVoiceRecognitionRestart(delayMs = null) {
+            if (!this.shouldAutoRestartRecognition || !this.isInCall || this.isSpeaking) return;
+            if (this.recognitionRestartTimer) {
+                clearTimeout(this.recognitionRestartTimer);
+            }
+
+            const elapsed = Date.now() - this.lastRecognitionStartAt;
+            const baseDelay = delayMs ?? this.recognitionRestartDelayMs;
+            const delay = elapsed < 800 ? Math.max(baseDelay, 1500) : baseDelay;
+            this.recognitionRestartTimer = setTimeout(() => {
+                this.recognitionRestartTimer = null;
+                this.startRecognitionSafely();
+                if (!this.isSpeaking) {
+                    this.update3DBeautyState('listening', '倾听中...');
+                }
+            }, delay);
+        }
+
+        pauseVoiceRecognition() {
+            this.shouldAutoRestartRecognition = false;
+            if (this.recognitionRestartTimer) {
+                clearTimeout(this.recognitionRestartTimer);
+                this.recognitionRestartTimer = null;
+            }
+            if (this.recognition) {
+                try { this.recognition.stop(); } catch (e) {}
+            }
+            this.isListening = false;
+            this.recognitionStartInProgress = false;
+        }
+
+        resumeVoiceRecognition(delayMs = 1200) {
+            if (!this.recognition || !this.isInCall) return;
+            this.shouldAutoRestartRecognition = true;
+            this.scheduleVoiceRecognitionRestart(delayMs);
+        }
+
+        async sendMessageToDigitalHuman(message) {
+            return this.sendVoiceMessageToDigitalHuman(message, null);
+        }
+
+        async sendVoiceMessageToDigitalHuman(message, iseAudioSnapshot = null) {
+            // 删除移动端音频解锁检查
+            if (!message.trim()) return false;
+            if (this.isTurnInProgress) {
+                this.showToast('上一轮回复还在处理中，请稍等一下', 'info');
+                return false;
+            }
+
+            try {
+                this.isTurnInProgress = true;
+                if (this.getDigitalHumanMode() === 'emotion_assets') {
+                    this.updateEmotionAssetsState('thinking', '思考中...');
+                }
+                this.update3DBeautyState('thinking', '思考中...');
+                this.updateCallStatus(iseAudioSnapshot ? '正在评测发音...' : '正在生成回复...');
+
+                const turnResponse = await fetch('/chat/digital_human/prepare_user_turn/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCsrfToken()
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        conversation_id: this.currentConversationId
+                    })
+                });
+                const turnData = await turnResponse.json();
+                if (!turnData.success) {
+                    throw new Error(turnData.error || '创建语音轮次失败');
+                }
+
+                let currentIseAssessment = null;
+                let currentEmotionState = null;
+                if (this.iseClient && iseAudioSnapshot) {
+                    this.iseClient.evaluateSpeechAsync(
+                            message,
+                            this.currentConversationId,
+                            turnData.message_id,
+                            iseAudioSnapshot
+                        );
+                    console.log('当前轮 ISE 已转为后台评测，不阻塞回复生成');
+                } else {
+                    console.warn('当前轮 ISE 跳过：没有可用音频快照');
+                }
+
+                this.updateCallStatus('正在生成回复...');
+
+                const response = await fetch('/chat/digital_human/video_response/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCsrfToken()
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        session_id: this.currentSessionId,
+                        conversation_id: this.currentConversationId,
+                        message_id: turnData.message_id,
+                        ise_assessment: currentIseAssessment,
+                        emotion_state: currentEmotionState
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    if (data.decision && data.decision.effect_signal) {
+                        window.lastEffectSignal = data.decision.effect_signal;
+                        window.lastStrategyDecision = data.decision;
+                        console.log('Video decision signal:', window.lastEffectSignal);
+                    }
+
+                    const strategy = data.decision?.strategy || 'Guide';
+                    window.lastDigitalHumanStrategy = strategy;
+                    await this.playDigitalHumanResponse(data.response, data.audio_url, data.audio_duration, strategy);
+
+                    this.showToast('MetaPal已回复', 'success');
+                    return true;
+                } else {
+                    throw new Error(data.error || '回复失败');
+                }
+
+            } catch (error) {
+                console.error('发送语音消息失败:', error);
+                this.showToast('发送失败: ' + error.message, 'error');
+                this.update3DBeautyState('listening', '倾听中...');
+                if (this.getDigitalHumanMode() === 'emotion_assets') {
+                    this.updateEmotionAssetsState('listening', '等待下一轮');
+                }
+                this.resumeVoiceRecognition(1500);
+                return false;
+            } finally {
+                this.isTurnInProgress = false;
+            }
+        }
+
+        getDigitalHumanMode() {
+            return getDigitalHumanMode();
+        }
+
+        async initializeCurrentDigitalHumanMode() {
+            if (this.getDigitalHumanMode() === 'emotion_assets') {
+                return this.initializeEmotionAssetsAvatar();
+            }
+            this.initialize3DBeauty();
+            return true;
+        }
+
+        async switchDigitalHumanMode(mode) {
+            updateDigitalHumanModeUI(mode);
+
+            if (!this.isInCall) return;
+
+            if (mode === 'emotion_assets' && window.live2dManager) {
+                window.live2dManager.cleanup();
+            }
+            if (mode === 'live2d') {
+                this.destroyEmotionAssetsController();
+            }
+
+            await this.initializeCurrentDigitalHumanMode();
+
+            if (mode === 'emotion_assets') {
+                this.updateEmotionAssetsState('listening', '等待下一轮');
+            } else {
+                this.update3DBeautyState('listening', '倾听中...');
+            }
+        }
+
+        async initializeEmotionAssetsAvatar() {
+            const container = document.getElementById('digital-human-video');
+            const wrapper = document.getElementById('digitalHumanVideoWrapper');
+            if (!container || !wrapper) return false;
+
+            this.destroyEmotionAssetsController();
+
+            container.innerHTML = `
+                <div class="prebuilt-avatar-stage">
+                    <video id="prebuiltExpressionVideo" class="prebuilt-expression-layer" muted playsinline webkit-playsinline></video>
+                    <video id="prebuiltExpressionVideoBuffer" class="prebuilt-expression-layer" muted playsinline webkit-playsinline></video>
+                    <div class="prebuilt-avatar-status" id="prebuiltStatusText">自定义数字人待机中</div>
+                </div>
+                <div id="encouragement-effects" class="effects-container"></div>
+            `;
+            container.style.background = 'transparent';
+            container.style.borderRadius = '15px';
+            container.style.display = 'block';
+            container.style.position = 'relative';
+            container.style.overflow = 'hidden';
+            container.style.backgroundImage = 'url("/emotion_assets/data/background.png")';
+            container.style.backgroundPosition = 'center';
+            container.style.backgroundRepeat = 'no-repeat';
+            container.style.backgroundSize = 'cover';
+
+            wrapper.classList.add('call-active');
+            await this.ensureEmotionAssetsController();
+            console.log('✅ 自定义数字人已初始化');
+            return true;
+        }
+
+        async ensureEmotionAssetsController() {
+            if (this.emotionAvatarController) return this.emotionAvatarController;
+
+            const video = document.getElementById('prebuiltExpressionVideo');
+            const bufferVideo = document.getElementById('prebuiltExpressionVideoBuffer');
+            if (!video || !bufferVideo) {
+                throw new Error('自定义数字人 video 容器未找到');
+            }
+
+            if (!this.emotionAvatarControllerModule) {
+                this.emotionAvatarControllerModule = await import('/emotion_assets/src/expression/emotion_avatar_controller.js');
+            }
+
+            this.emotionAvatarController = await this.emotionAvatarControllerModule.EmotionAvatarController.create({
+                videoElement: video,
+                bufferVideoElement: bufferVideo,
+                mappingUrl: '/emotion_assets/src/expression/expression_mapping.json',
+                initialState: 'idle',
+                defaultState: 'idle',
+                defaultStrategy: 'Guide',
+                logger: (name, detail) => {
+                    if (name === 'started') {
+                        console.log('🎬 自定义数字人片段:', detail.file);
+                    }
+                    if (name === 'controller:state') {
+                        console.log('🎬 自定义数字人状态:', detail.state);
+                    }
+                    if (name === 'controller:speak') {
+                        console.log('🎬 自定义数字人策略:', detail.strategy, detail.audioDuration);
+                    }
+                    if (name === 'error') {
+                        console.error('自定义数字人播放错误:', detail);
+                    }
+                }
+            });
+
+            return this.emotionAvatarController;
+        }
+
+        async playEmotionAssetsResponse(text, audioUrl, audioDuration = 5, strategy = 'Guide') {
+            const controller = await this.ensureEmotionAssetsController();
+
+            const duration = Number(audioDuration) > 0 ? Number(audioDuration) : 5;
+            const expressionPromise = controller.speak({
+                strategy,
+                audioDuration: duration
+            });
+            const audioPromise = this.playEmotionAssetsAudio(text, audioUrl);
+
+            await Promise.allSettled([expressionPromise, audioPromise]);
+        }
+
+        async playEmotionAssetsAudio(text, audioUrl) {
+            if (!audioUrl || audioUrl === 'browser_tts') {
+                return this.fallbackToBrowserTTS(text);
+            }
+
+            const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
+            return new Promise((resolve) => {
+                const audio = new Audio(fullAudioUrl);
+                audio.preload = 'auto';
+                audio.crossOrigin = 'anonymous';
+                audio.onended = () => resolve(true);
+                audio.onerror = (error) => {
+                    console.error('自定义数字人音频播放失败:', error);
+                    resolve(false);
+                };
+                audio.play().catch(error => {
+                    console.error('自定义数字人音频启动失败:', error);
+                    resolve(false);
+                });
+            });
+        }
+
+        updateEmotionAssetsState(state, message = '') {
+            const statusText = document.getElementById('prebuiltStatusText');
+            if (statusText) {
+                statusText.textContent = message || '自定义数字人运行中';
+            }
+
+            if (!this.emotionAvatarController || state === 'speaking') return;
+
+            const shouldReturnIdle = state === 'listening' && /等待|下一次|下次/.test(message);
+            const stateMap = {
+                listening: shouldReturnIdle ? 'idle' : 'listening',
+                waiting: 'waiting',
+                thinking: 'thinking',
+                tts_processing: 'thinking',
+                idle: 'idle'
+            };
+            const expressionState = stateMap[state] || 'idle';
+            this.emotionAvatarController.setState(expressionState).catch(error => {
+                console.error('自定义数字人状态播放失败:', error);
+            });
+        }
+
+        destroyEmotionAssetsController() {
+            if (this.emotionAvatarController) {
+                this.emotionAvatarController.stop();
+                this.emotionAvatarController = null;
+            }
+        }
+
+        playRegularAudio(audioUrl) {
+            return new Promise((resolve, reject) => {
+                const audio = new Audio(audioUrl);
+                audio.onended = () => resolve();
+                audio.onerror = () => reject();
+                audio.play().catch(reject);
+            });
+        }
+
+        async driveDigitalHumanAudio(audioUrl) {
+            try {
+                console.log('🎵 驱动数字人音频:', audioUrl);
+                
+                if (window.live2dManager && window.live2dManager.model) {
+                    const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
+                    console.log('🔊 通过Live2DManager驱动数字人:', fullAudioUrl);
+                    window.live2dManager.model.speak(fullAudioUrl, {
+                        volume: 1,
+                        expression: 8,
+                        resetExpression: true,
+                        crossOrigin: "anonymous"
+                    });
+                    return;
+                }
+                
+                if (window.digitalHumanModel) {
+                    const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
+                    console.log('🔊 通过全局模型驱动数字人:', fullAudioUrl);
+                    window.digitalHumanModel.speak(fullAudioUrl, {
+                        volume: 1,
+                        expression: 8,
+                        resetExpression: true,
+                        crossOrigin: "anonymous"
+                    });
+                    return;
+                }
+                
+                const digitalHumanContainer = document.getElementById('digital-human-video');
+                if (digitalHumanContainer) {
+                    const canvas = digitalHumanContainer.querySelector('canvas');
+                    if (canvas && canvas.__PIXI_APP && canvas.__PIXI_APP.stage) {
+                        const findModel = (displayObject) => {
+                            if (displayObject._model) {
+                                return displayObject;
+                            }
+                            if (displayObject.children) {
+                                for (let child of displayObject.children) {
+                                    const result = findModel(child);
+                                    if (result) return result;
+                                }
+                            }
+                            return null;
+                        };
+                        
+                        const model = findModel(canvas.__PIXI_APP.stage);
+                        if (model) {
+                            const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
+                            console.log('🔊 通过PIXI应用驱动数字人:', fullAudioUrl);
+                            model.speak(fullAudioUrl, {
+                                volume: 1,
+                                expression: 8,
+                                resetExpression: true,
+                                crossOrigin: "anonymous"
+                            });
+                            return;
+                        }
+                    }
+                }
+                
+                console.warn('❌ 未找到数字人模型实例');
+                
+            } catch (error) {
+                console.error('❌ 驱动数字人音频失败:', error);
+            }
+        }
+
+        async playDigitalHumanResponse(text, audioUrl, audioDuration = 5, strategy = null) {
+            this.isSpeaking = true;
+            this.pauseVoiceRecognition();
+
+            const expressionStrategy = strategy || window.lastDigitalHumanStrategy || 'Guide';
+            console.log('🔊 播放数字人回复:', { text, audioUrl, audioDuration, strategy: expressionStrategy });
+
+            this.updateCallStatus('MetaPal 正在回复...');
+            this.update3DBeautyState('speaking', '回复中...');
+
+            // ========== 新增：显示双语字幕 START ==========
+            if (window.subtitleManager && text && text.trim()) {
+                console.log('🎬 开始显示双语字幕...');
+                try {
+                    // 异步获取并显示字幕（不等待）
+                    window.subtitleManager.showSubtitlesForText(text, audioDuration)
+                        .then(success => {
+                            if (success) {
+                                console.log('✅ 双语字幕显示成功');
+                            } else {
+                                console.warn('⚠️ 双语字幕显示失败');
+                            }
+                        })
+                        .catch(error => {
+                            console.error('❌ 字幕显示异常:', error);
+                        });
+                } catch (error) {
+                    console.error('❌ 字幕处理出错:', error);
+                }
+            }
+            // ========== 新增：显示双语字幕 END ==========
+
+            try {
+                if (this.getDigitalHumanMode() === 'emotion_assets') {
+                    await this.playEmotionAssetsResponse(text, audioUrl, audioDuration, expressionStrategy);
+                    return;
+                }
+
+                if (audioUrl && audioUrl !== "browser_tts") {
+                    const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
+
+                    console.log('🎵 数字人播放音频:', fullAudioUrl);
+
+                    const model = this.findDigitalHumanModel();
+                    console.log('👤 找到模型:', model);
+
+                    if (model && typeof model.speak === 'function') {
+                        model.speak(fullAudioUrl, {
+                            volume: 1,
+                            expression: 8,
+                            resetExpression: true,
+                            crossOrigin: "anonymous"
+                        });
+                        console.log('✅ speak方法调用成功');
+
+                        await new Promise(resolve => setTimeout(resolve, audioDuration * 1000 + 1000));
+                        return;
+                    } else {
+                        console.warn('❌ 未找到数字人模型或speak方法');
+                    }
+                }
+
+                console.log('🔊 使用浏览器TTS备用方案');
+                await this.fallbackToBrowserTTS(text);
+
+            } catch (error) {
+                console.error('🎵 播放失败:', error);
+                
+                // 删除移动端音频解锁提示
+                await this.fallbackToBrowserTTS(text);
+            } finally {
+                this.isSpeaking = false;
+                if (this.getDigitalHumanMode() === 'emotion_assets') {
+                    this.updateEmotionAssetsState('idle', '等待下一次对话');
+                } else {
+                    this.update3DBeautyState('listening', '等待下一次对话');
+                }
+                this.updateCallStatus('请继续说话...');
+                this.resumeVoiceRecognition(1200);
+                
+                // ========== 新增：语音播放完延迟隐藏字幕 ==========
+                if (window.subtitleManager) {
+                    // 延迟隐藏，让用户看完字幕
+                    setTimeout(() => {
+                        window.subtitleManager.hideSubtitles();
+                    }, 2000); // 比语音晚2秒隐藏
+                }
+            }
+        }
+        
+        findDigitalHumanModel() {
+            try {
+                console.log('🔍 开始查找数字人模型...');
+                
+                if (window.live2dManager && window.live2dManager.model) {
+                    console.log('✅ 通过Live2DManager找到模型');
+                    return window.live2dManager.model;
+                }
+                
+                const container = document.getElementById('digital-human-video');
+                if (container) {
+                    const canvas = container.querySelector('canvas');
+                    if (canvas) {
+                        console.log('🎨 找到画布:', canvas);
+                        
+                        if (canvas.__PIXI_APP && canvas.__PIXI_APP.stage) {
+                            console.log('🖼️ 找到PIXI应用');
+                            
+                            const stack = [canvas.__PIXI_APP.stage];
+                            while (stack.length > 0) {
+                                const obj = stack.pop();
+                                
+                                if (obj && typeof obj.speak === 'function') {
+                                    console.log('✅ 找到有speak方法的模型');
+                                    return obj;
+                                }
+                                
+                                if (obj.children) {
+                                    for (let i = obj.children.length - 1; i >= 0; i--) {
+                                        stack.push(obj.children[i]);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                console.warn('❌ 未找到数字人模型');
+                return null;
+                
+            } catch (error) {
+                console.error('查找数字人模型失败:', error);
+                return null;
+            }
+        }
+        
+        async driveDigitalHumanWithAudio(audioUrl) {
+            try {
+                console.log('🎬 驱动数字人说话:', audioUrl);
+                
+                const container = document.getElementById('digital-human-video');
+                if (!container) {
+                    console.warn('数字人视频容器未找到');
+                    return;
+                }
+                
+                if (!this.isDigitalHumanReady) {
+                    await this.initializeDigitalHuman(container);
+                }
+                
+                if (this.digitalHumanModel && audioUrl && audioUrl !== "browser_tts") {
+                    const fullAudioUrl = audioUrl.startsWith('http') ? audioUrl : window.location.origin + audioUrl;
+                    
+                    console.log('🎵 数字人开始驱动口型:', fullAudioUrl);
+                    
+                    this.digitalHumanModel.speak(fullAudioUrl, {
+                        volume: 1,
+                        expression: 8,
+                        resetExpression: true,
+                        crossOrigin: "anonymous"
+                    });
+                    
+                    console.log('✅ 数字人口型驱动已启动');
+                }
+                
+            } catch (error) {
+                console.error('❌ 驱动数字人失败:', error);
+            }
+        }
+
+        async initializeDigitalHuman(container) {
+            try {
+                console.log('🔄 初始化视频通话数字人...');
+                
+                if (typeof PIXI === 'undefined' || typeof PIXI.live2d === 'undefined') {
+                    console.warn('PIXI或Live2D库未加载');
+                    return;
+                }
+                
+                const canvas = document.createElement('canvas');
+                canvas.id = 'video-call-live2d-canvas';
+                canvas.style.width = '100%';
+                canvas.style.height = '100%';
+                canvas.style.position = 'absolute';
+                canvas.style.top = '0';
+                canvas.style.left = '0';
+                canvas.style.zIndex = '10';
+                
+                container.innerHTML = '';
+                container.appendChild(canvas);
+                
+                this.digitalHumanApp = new PIXI.Application({
+                    view: canvas,
+                    width: container.clientWidth,
+                    height: container.clientHeight,
+                    transparent: true,
+                    backgroundAlpha: 0
+                });
+
+                const modelPath = "/static/digital_human/assets/kei_vowels_pro/kei_vowels_pro.model3.json";
+                this.digitalHumanModel = await PIXI.live2d.Live2DModel.from(modelPath);
+                this.digitalHumanApp.stage.addChild(this.digitalHumanModel);
+                
+                const scale = Math.min(
+                    container.clientWidth / this.digitalHumanModel.width * 0.7,
+                    container.clientHeight / this.digitalHumanModel.height * 0.7
+                );
+                this.digitalHumanModel.scale.set(scale);
+                this.digitalHumanModel.x = container.clientWidth / 2;
+                this.digitalHumanModel.y = container.clientHeight * 0.8;
+                
+                this.isDigitalHumanReady = true;
+                console.log('✅ 视频通话数字人初始化完成');
+                
+            } catch (error) {
+                console.error('❌ 视频通话数字人初始化失败:', error);
+                this.isDigitalHumanReady = false;
+            }
+        }
+
+        async playDigitalHumanResponseWithLipSync(text, audioUrl) {
+            if (audioUrl && audioUrl !== "browser_tts") {
+                await this.driveDigitalHumanWithAudio(audioUrl);
+            }
+            
+            return this.playDigitalHumanResponse(text, audioUrl);
+        }
+
+        fallbackToBrowserTTS(text) {
+            return new Promise((resolve) => {
+                if ('speechSynthesis' in window) {
+                    console.log('🔊 使用浏览器TTS');
+                    
+                    speechSynthesis.cancel();
+                    
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'zh-CN';
+                    utterance.rate = 0.9;
+                    utterance.pitch = 1.0;
+                    utterance.volume = 1.0;
+                    
+                    utterance.onstart = () => {
+                        console.log('✅ 浏览器TTS开始');
+                        this.update3DBeautyState('speaking', '说话中...');
+                    };
+                    
+                    utterance.onend = () => {
+                        console.log('🏁 浏览器TTS结束');
+                        this.update3DBeautyState('listening', '等待下一次对话');
+                        resolve(true);
+                    };
+                    
+                    utterance.onerror = (event) => {
+                        console.error('❌ 浏览器TTS错误:', event);
+                        this.update3DBeautyState('listening', '倾听中...');
+                        resolve(false);
+                    };
+                    
+                    speechSynthesis.speak(utterance);
+                    
+                    setTimeout(() => {
+                        if (speechSynthesis.speaking) {
+                            speechSynthesis.cancel();
+                            resolve(false);
+                        }
+                    }, 1000000);
+                    
+                } else {
+                    console.log('❌ 浏览器不支持TTS');
+                    this.update3DBeautyState('listening', '倾听中...');
+                    resolve(false);
+                }
+            });
+        }
+
+        update3DBeautyState(state, message = '') {
+            const avatar = document.getElementById('beautyAvatar');
+            const statusText = document.getElementById('statusText');
+            const wave = document.getElementById('voiceWave');
+            
+            if (!avatar || !statusText) return;
+            
+            switch(state) {
+                case 'listening':
+                    avatar.innerHTML = '👩💖';
+                    avatar.style.animation = 'float 3s ease-in-out infinite';
+                    statusText.innerHTML = message || '倾听中...';
+                    if (wave) wave.style.display = 'none';
+                    break;
+                    
+                case 'thinking':
+                    avatar.innerHTML = '👩💭';
+                    avatar.style.animation = 'none';
+                    statusText.innerHTML = message || '思考中...';
+                    if (wave) wave.style.display = 'none';
+                    break;
+                    
+                case 'speaking':
+                    avatar.innerHTML = '👩🎤';
+                    avatar.style.animation = 'talk 0.6s ease-in-out infinite';
+                    statusText.innerHTML = '🔊 ' + (message || '语音回复中...');
+                    if (wave) wave.style.display = 'block';
+                    break;
+                    
+                case 'tts_processing':
+                    avatar.innerHTML = '👩⚙️';
+                    avatar.style.animation = 'none';
+                    statusText.innerHTML = '⏳ ' + (message || '生成语音中...');
+                    if (wave) wave.style.display = 'none';
+                    break;
+            }
+        }
+
+        fallbackToSimulatedCamera() {
+            const localVideo = document.getElementById('local-video');
+            if (localVideo) {
+                localVideo.innerHTML = `
+                    <div style="text-align:center;color:white;padding:20px;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#2c3e50;border-radius:8px;">
+                        <div>
+                            <div style="font-size:2em;">📹</div>
+                            <div>摄像头模拟</div>
+                        </div>
+                    </div>
+                `;
+                localVideo.style.display = 'flex';
+            }
+        }
+
+        async endCall() {
+            try {
+                this.shouldAutoRestartRecognition = false;
+                if (this.recognitionRestartTimer) {
+                    clearTimeout(this.recognitionRestartTimer);
+                    this.recognitionRestartTimer = null;
+                }
+                // 停止情感抓帧（优先停止请求）
+                try { this.stopEmotionCapture(); } catch (e) {}
+                if (this.iseClient) {
+                    try { this.iseClient.stopRecording(); } catch (e) {}
+                }
+                if (this.recognition) {
+                    this.recognition.stop();
+                }
+                
+                if (this.localStream) {
+                    this.localStream.getTracks().forEach(track => track.stop());
+                    this.localStream = null;
+                }
+                
+                this.showToast('通话已结束', 'info');
+                // 标记为非通话状态并更新UI（会恢复语音按钮）
+                this.isInCall = false;
+                try { this.updateCallUI(false); } catch (e) {}
+
+                setTimeout(() => {
+                    window.location.reload();
+                }, 500);
+                
+            } catch (error) {
+                console.error('结束通话失败:', error);
+                window.location.reload();
+            }
+        }
+
+        updateCallUI(isInCall) {
+            const endCallBtn = document.getElementById('endCallBtn');
+            if (endCallBtn) {
+                endCallBtn.style.display = isInCall ? 'flex' : 'none';
+            }
+
+            const videoCallBtn = document.getElementById('videoCallBtn');
+            if (videoCallBtn) {
+                videoCallBtn.style.display = isInCall ? 'none' : 'flex';
+            }
+            
+            // 隐藏/显示页面侧边的语音输入按钮，防止通话时麦克风冲突
+            try {
+                const voiceBtn = document.getElementById('voiceBtn');
+                if (voiceBtn) {
+                    if (isInCall) {
+                        // 隐藏并在有录音时停止页面端ASR
+                        voiceBtn.style.display = 'none';
+                        if (window.chatInterface && window.chatInterface.isRecording) {
+                            try { window.chatInterface.stopRecording(); } catch (e) {}
+                        }
+                    } else {
+                        // 恢复显示
+                        voiceBtn.style.display = '';
+                    }
+                }
+            } catch (e) {
+                console.warn('更新语音按钮显示状态失败', e);
+            }
+
+            // 添加这行代码：切换call-active类
+            const videoCallSection = document.getElementById('videoCallSection');
+            if (videoCallSection) {
+                if (isInCall) {
+                    videoCallSection.classList.add('call-active');
+                } else {
+                    videoCallSection.classList.remove('call-active');
+                }
+
+                if (!isInCall) {
+                    this.showDigitalHumanPoster();
+                }
+            }
+            
+            // 如果需要，也可以给其他相关元素添加类
+            const digitalHumanWrapper = document.getElementById('digitalHumanVideoWrapper');
+            if (digitalHumanWrapper) {
+                if (isInCall) {
+                    digitalHumanWrapper.classList.add('call-active');
+                } else {
+                    digitalHumanWrapper.classList.remove('call-active');
+                }
+            }
+        }
+
+        showDigitalHumanPoster() {
+                const container = document.getElementById('digital-human-video');
+                if (!container) return;
+
+                this.destroyEmotionAssetsController();
+                container.innerHTML = `
+                    <img
+                        class="digital-human-poster"
+                        src="/emotion_assets/data/poster.png"
+                        alt="数字人待机画面"
+                    >
+                    <div id="encouragement-effects" class="effects-container"></div>
+                `;
+                container.style.backgroundImage = '';
+                container.style.backgroundPosition = '';
+                container.style.backgroundRepeat = '';
+                container.style.backgroundSize = '';
+            }
+
+        updateCallStatus(message) {
+            const statusElement = document.getElementById('callStatus');
+            if (statusElement) {
+                statusElement.textContent = message;
+            }
+        }
+
+        getCsrfToken() {
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+            return csrfToken ? csrfToken.value : '';
+        }
+
+        showToast(message, type = 'info', durationSeconds = 3) {
+            const toast = document.createElement('div');
+            toast.textContent = message;
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 12px 20px;
+                background: ${type === 'error' ? '#dc3545' : type === 'warning' ? '#ffc107' : type === 'success' ? '#28a745' : '#007bff'};
+                color: white;
+                border-radius: 8px;
+                z-index: 1000;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.parentNode.removeChild(toast);
+                }
+            }, durationSeconds * 1000 + 1000);
+        }
+
+        // ========== 情感抓帧方法 ==========
+        startEmotionCapture(intervalSec = 2) {
+            if (this.emotionCaptureIntervalId) return;
+            this.emotionCaptureIntervalSec = intervalSec || 2;
+            this.emotionRequestInFlight = false;
+            // 立即触发一次，然后按间隔触发
+            setTimeout(() => { try { this.captureAndSendFrame(); } catch (e) {} }, 200);
+            this.emotionCaptureIntervalId = setInterval(() => {
+                try { this.captureAndSendFrame(); } catch (e) { console.warn('capture error', e); }
+            }, this.emotionCaptureIntervalSec * 1000);
+        }
+
+        stopEmotionCapture() {
+            if (this.emotionCaptureIntervalId) {
+                clearInterval(this.emotionCaptureIntervalId);
+                this.emotionCaptureIntervalId = null;
+            }
+            this.emotionRequestInFlight = false;
+        }
+
+        async captureAndSendFrame() {
+            try {
+                if (!this.localVideoElement) return;
+                if (this.emotionRequestInFlight) return;
+                const video = this.localVideoElement;
+                if (video.readyState < 2) return;
+
+                const vW = video.videoWidth || 320;
+                const vH = video.videoHeight || 240;
+                const target = 224;
+                const tw = target;
+                const th = Math.max(64, Math.round(target * vH / vW));
+
+                const canvas = document.createElement('canvas');
+                canvas.width = tw;
+                canvas.height = th;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(video, 0, 0, tw, th);
+
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+
+                this.emotionRequestInFlight = true;
+
+                const payload = {
+                    image: dataUrl,
+                    asr_data: null,
+                    content_eval: null,
+                    conversation_id: this.currentConversationId
+                };
+
+                const resp = await fetch('/chat/api/emotion/analyze/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCsrfToken()
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await resp.json();
+                if (data && data.success) {
+                    console.log('Emotion analyze result:', data);
+                    try { emotionStatusManager.updateFromBackend(data); } catch (e) {}
+                    // 移除情感状态显示，避免干扰用户界面
+                    // try { this.updateCallStatus(`情感: ${data.emotion_result.emotion} (${data.emotion_result.confidence})`); } catch (e) {}
+                } else {
+                    console.warn('情感分析失败:', data);
+                }
+
+            } catch (e) {
+                console.error('captureAndSendFrame 错误:', e);
+            } finally {
+                this.emotionRequestInFlight = false;
+            }
+        }
+
+    }
+
+    const digitalHumanCall = new DigitalHumanVideoCall();
+    window.digitalHumanCall = digitalHumanCall;
+
+    function startVideoCall() {
+        digitalHumanCall.startVideoCall();
+    }
+
+    function endCall() {
+        digitalHumanCall.endCall();
+    }
+
+    function startDigitalHumanVideoCall() {
+        window.currentCallMode = 'video';
+        console.log('🎥 设置视频模式:', window.currentCallMode);
+        digitalHumanCall.startVideoCall();
+    }
+
+    function endDigitalHumanCall() {
+        digitalHumanCall.endCall();
+    }
+
+    class ChatInterface {
+        constructor() {
+            this.currentConversationId = {% if current_conversation %}{{ current_conversation.id }}{% elif conversations.first %}{{ conversations.first.id }}{% else %}null{% endif %};
+            this.isRecording = false;
+            this.isThinking = false;
+            this.lastAudioContent = '';
+            this.initializeElements();
+            this.attachEventListeners();
+            this.setupTextareaAutoResize();
+        }
+        
+        showToast(message, type = 'info', durationSeconds = 3) {
+            const toast = document.createElement('div');
+            toast.textContent = message;
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 12px 20px;
+                background: ${type === 'error' ? '#dc3545' : type === 'warning' ? '#ffc107' : type === 'success' ? '#28a745' : '#007bff'};
+                color: white;
+                border-radius: 8px;
+                z-index: 1000;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                font-family: inherit;
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.parentNode.removeChild(toast);
+                }
+            }, durationSeconds * 1000);
+        }
+
+        async deleteConversation(conversationId, buttonElement) {
+            try {
+                const originalHtml = buttonElement.innerHTML;
+                buttonElement.innerHTML = '⏳';
+                buttonElement.disabled = true;
+                
+                const response = await fetch('/chat/delete_conversation/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCsrfToken()
+                    },
+                    body: JSON.stringify({
+                        conversation_id: conversationId
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    this.showToast('对话删除成功', 'success');
+                    
+                    const conversationItem = buttonElement.closest('.conversation-item');
+                    if (conversationItem) {
+                        conversationItem.style.opacity = '0';
+                        conversationItem.style.transform = 'translateX(-100%)';
+                        setTimeout(() => {
+                            conversationItem.remove();
+                            
+                            if (this.currentConversationId == conversationId) {
+                                this.chatMessages.innerHTML = `
+                                    <div class="empty-state">
+                                        <div class="icon">🎯</div>
+                                        <p>请选择一个对话或开始新对话</p>
+                                    </div>
+                                `;
+                                this.currentConversationId = null;
+                            }
+                            
+                            const remainingItems = document.querySelectorAll('.conversation-item');
+                            if (remainingItems.length === 0) {
+                                this.conversationList.innerHTML = `
+                                    <div class="empty-state">
+                                        <div class="icon">💬</div>
+                                        <p>暂无对话记录</p>
+                                    </div>
+                                `;
+                            } 
+                        }, 300);
+                    }
+                } else {
+                    throw new Error(data.error || '删除失败');
+                }
+                
+            } catch (error) {
+                console.error('删除对话失败:', error);
+                this.showToast('删除失败: ' + error.message, 'error');
+                
+                buttonElement.innerHTML = '🗑️';
+                buttonElement.disabled = false;
+            }
+        }
+
+        loadConversation(conversationId, event) {
+            if (event) event.preventDefault();
+            
+            this.currentConversationId = conversationId;
+            
+            document.querySelectorAll('.conversation-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.id == conversationId) {
+                    item.classList.add('active');
+                }
+            });
+            
+            this.loadConversationMessages(conversationId);
+        }
+
+        async loadConversationMessages(conversationId) {
+            try {
+                this.showToast('加载对话中...', 'info');
+                
+                const response = await fetch(`/chat/get_conversation/${conversationId}/`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    this.chatMessages.innerHTML = '';
+                    
+                    data.messages.forEach(message => {
+                        const messageElement = this.addMessage(message.content, message.message_type, message.message_type === 'assistant');
+                        
+                        if (message.audio_url) {
+                            this.addAudioButtonToMessage(messageElement, message.audio_url, message.content);
+                        }
+                    });
+                    
+                    this.showToast('对话加载成功', 'success');
+                    console.log(`✅ 加载对话 ${conversationId}，共 ${data.messages.length} 条消息`);
+                } else {
+                    throw new Error(data.error || '加载失败');
+                }
+                
+            } catch (error) {
+                console.error('加载对话失败:', error);
+                this.showToast('加载失败: ' + error.message, 'error');
+            }
+        }
+
+        addMessage(content, type, showActions = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}-message`;
+            
+            const timestamp = new Date().toLocaleTimeString('zh-CN', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            
+            if (type === 'assistant' && showActions) {
+                messageDiv.innerHTML = `
+                    <div class="message-content">${content}</div>
+                    <div class="message-actions">
+                        <button class="play-audio-btn" onclick="chatInterface.playSpecificAudio('${this.escapeHtml(content)}')">
+                            🔊 播放
+                        </button>
+                        <button class="copy-btn" onclick="chatInterface.copyToClipboard('${this.escapeHtml(content)}')">
+                            📋 复制
+                        </button>
+                    </div>
+                    <div class="message-time">${timestamp}</div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="message-content">${content}</div>
+                    <div class="message-time">${timestamp}</div>
+                `;
+            }
+            
+            this.chatMessages.appendChild(messageDiv);
+            this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+            
+            return messageDiv;
+        }
+
+        async sendMessage() {
+            const message = this.messageInput.value.trim();
+            if (!message) {
+                this.showToast('请输入消息内容', 'warning');
+                return;
+            }
+
+            if (window.digitalHumanCall?.isInCall) {
+                this.sendBtn.disabled = true;
+                this.sendBtn.textContent = '发送中...';
+                try {
+                    const sent = await window.digitalHumanCall.sendMessageToDigitalHuman(message);
+                    if (sent) {
+                        this.messageInput.value = '';
+                        this.messageInput.style.height = 'auto';
+                    }
+                } finally {
+                    this.sendBtn.disabled = false;
+                    this.sendBtn.textContent = '发送';
+                }
+                return;
+            }
+            
+            this.sendBtn.disabled = true;
+            this.sendBtn.textContent = '发送中...';
+            
+            this.addMessage(message, 'user');
+            this.messageInput.value = '';
+            this.messageInput.style.height = 'auto';
+            
+            this.showThinkingState();
+            
+            try {
+                const response = await fetch('/chat/send_message/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCsrfToken()
+                    },
+                    body: JSON.stringify({
+                        conversation_id: this.currentConversationId,
+                        message: message,
+                        use_voice: true
+                    })
+                });
+                
+                const data = await response.json();
+                console.log('📦 收到后端响应:', data);
+                
+                this.hideThinkingState();
+                
+                if (data.success) {
+                    this.currentConversationId = data.conversation_id;
+                    
+                    // 保存决策信号供后续使用
+                    if (data.decision && data.decision.effect_signal) {
+                        window.lastEffectSignal = data.decision.effect_signal;
+                        window.lastStrategyDecision = data.decision;
+                        console.log('📩 收到后端决策信号:', window.lastEffectSignal);
+                    } else {
+                        console.log('⚠️ 未收到决策信号或信号为空');
+                    }
+                    
+                    const messageElement = this.addMessage(data.assistant_message, 'assistant', false);
+                    
+                    this.requestAudioForMessage(data.assistant_message, messageElement);
+                    
+                    this.updateConversationList(data.conversation_id, message);
+                    
+                    this.showToast('回复已收到', 'success');
+                } else {
+                    this.addMessage('抱歉，出现了错误：' + data.error, 'assistant');
+                    this.showToast('发送失败: ' + data.error, 'error');
+                }
+                
+            } catch (error) {
+                this.hideThinkingState();
+                this.addMessage('网络错误，请稍后重试', 'assistant');
+                this.showToast('网络错误，请检查连接', 'error');
+                console.error('发送消息失败:', error);
+            } finally {
+                this.sendBtn.disabled = false;
+                this.sendBtn.textContent = '发送';
+            }
+        }
+
+        async requestAudioForMessage(text, messageElement) {
+            try {
+                const response = await fetch('/chat/text_to_speech/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCsrfToken()
+                    },
+                    body: JSON.stringify({
+                        text: text
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success && data.audio_url) {
+                    this.addAudioButtonToMessage(messageElement, data.audio_url, text);
+                    this.showToast('语音已生成', 'info');
+                }
+            } catch (error) {
+                console.error('语音生成请求失败:', error);
+            }
+        }
+
+        addAudioButtonToMessage(messageElement, audioUrl, text) {
+            const actionsDiv = document.createElement('div');
+            actionsDiv.className = 'message-actions';
+            actionsDiv.innerHTML = `
+                <button class="play-audio-btn" onclick="chatInterface.playAudio('${audioUrl}')">
+                    🔊 播放
+                </button>
+                <button class="copy-btn" onclick="chatInterface.copyToClipboard('${this.escapeHtml(text)}')">
+                    📋 复制
+                </button>
+            `;
+            
+            const contentElement = messageElement.querySelector('.message-content');
+            if (contentElement) {
+                contentElement.parentNode.insertBefore(actionsDiv, contentElement.nextSibling);
+            }
+        }
+
+        initializeElements() {
+            this.messageInput = document.getElementById('messageInput');
+            this.voiceBtn = document.getElementById('voiceBtn');
+            this.sendBtn = document.getElementById('sendBtn');
+            this.chatMessages = document.getElementById('chatMessages');
+            this.newChatBtn = document.getElementById('newChatBtn');
+            this.conversationList = document.getElementById('conversationList');
+        }
+        
+        attachEventListeners() {
+            this.sendBtn.addEventListener('click', () => this.sendMessage());
+            this.messageInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    this.sendMessage();
+                }
+            });
+            
+            this.voiceBtn.addEventListener('click', () => this.toggleVoiceRecording());
+            this.newChatBtn.addEventListener('click', () => this.createNewChat());
+            
+            document.querySelectorAll('.conversation-item').forEach(item => {
+                if (!item.onclick) {
+                    item.addEventListener('click', () => this.loadConversation(item.dataset.id));
+                }
+            });
+        }
+        
+        setupTextareaAutoResize() {
+            this.messageInput.addEventListener('input', () => {
+                this.messageInput.style.height = 'auto';
+                this.messageInput.style.height = Math.min(this.messageInput.scrollHeight, 110) + 'px';
+            });
+        }
+        
+        showThinkingState() {
+            this.isThinking = true;
+            const typingIndicator = document.createElement('div');
+            typingIndicator.className = 'typing-indicator';
+            typingIndicator.id = 'typingIndicator';
+            typingIndicator.innerHTML = `
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <span style="margin-left: 10px; color: #6c757d;">数智学伴正在思考...</span>
+            `;
+            this.chatMessages.appendChild(typingIndicator);
+            this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+        }
+        
+        hideThinkingState() {
+            this.isThinking = false;
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+        
+        escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        async toggleVoiceRecording() {
+            if (this.isRecording) {
+                this.stopRecording();
+            } else {
+                await this.startRecording();
+            }
+        }
+        
+        async startRecording() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                this.showToast('您的浏览器不支持语音识别功能', 'warning');
+                return;
+            }
+            
+            try {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                this.recognition = new SpeechRecognition();
+                this.recognition.continuous = false;
+                this.recognition.interimResults = false;
+                this.recognition.lang = 'zh-CN';
+                
+                this.recognition.onstart = () => {
+                    this.isRecording = true;
+                    this.voiceBtn.classList.add('recording');
+                    this.voiceBtn.textContent = '⏹️';
+                    this.showToast('正在聆听...', 'info');
+                };
+                
+                this.recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    this.messageInput.value = transcript;
+                    this.showToast(`识别结果: ${transcript}`, 'success');
+                };
+                
+                this.recognition.onerror = (event) => {
+                    console.error('语音识别错误:', event.error);
+                    this.showToast('语音识别失败: ' + event.error, 'error');
+                };
+                
+                this.recognition.onend = () => {
+                    this.stopRecording();
+                };
+                
+                this.recognition.start();
+                
+            } catch (error) {
+                console.error('启动语音识别失败:', error);
+                this.showToast('启动语音识别失败', 'error');
+                this.stopRecording();
+            }
+        }
+        
+        stopRecording() {
+            this.isRecording = false;
+            this.voiceBtn.classList.remove('recording');
+            this.voiceBtn.textContent = '🎤';
+            
+            if (this.recognition) {
+                this.recognition.stop();
+            }
+        }
+        
+        playAudio(audioUrl) {
+            // 简化音频播放，删除移动端特殊处理
+            const audio = new Audio(audioUrl);
+            audio.play().then(() => {
+                this.showToast('正在播放语音...', 'info');
+            }).catch(error => {
+                console.error('播放失败:', error);
+                this.showToast('播放失败: ' + error.message, 'error');
+            });
+        }
+        
+        async playSpecificAudio(text) {
+            if (!text) return;
+            
+            try {
+                this.showToast('生成语音中...', 'info');
+                
+                const response = await fetch('/chat/text_to_speech/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCsrfToken()
+                    },
+                    body: JSON.stringify({
+                        text: text
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success && data.audio_url) {
+                    this.playAudio(data.audio_url);
+                } else {
+                    this.showToast('语音生成失败', 'error');
+                }
+            } catch (error) {
+                console.error('播放特定音频失败:', error);
+                this.showToast('语音生成失败', 'error');
+            }
+        }
+        
+        async playLastAudio() {
+            if (!this.lastAudioContent) {
+                this.showToast('没有可播放的内容', 'warning');
+                return;
+            }
+            await this.playSpecificAudio(this.lastAudioContent);
+        }
+        
+        copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                this.showToast('已复制到剪贴板', 'success');
+            }).catch(() => {
+                this.showToast('复制失败', 'error');
+            });
+        }
+        
+        async createNewChat() {
+            try {
+                this.showToast('创建新对话中...', 'info');
+                
+                const response = await fetch('/chat/new_chat/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCsrfToken()
+                    }
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    window.location.reload();
+                } else {
+                    this.showToast('创建失败: ' + data.error, 'error');
+                }
+            } catch (error) {
+                console.error('创建新对话失败:', error);
+                this.showToast('创建新对话失败', 'error');
+            }
+        }
+
+        loadConversation(conversationId) {
+            window.location.href = `/chat/${conversationId}/`;
+        }
+        
+        quickAction(text) {
+            this.messageInput.value = text;
+            this.sendMessage();
+        }
+        
+        updateConversationList(conversationId, message) {
+            document.querySelectorAll('.conversation-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.id == conversationId) {
+                    item.classList.add('active');
+                    
+                    const titleElement = item.querySelector('.conversation-title');
+                    if (titleElement && message) {
+                        const newTitle = message.length > 25 ? message.substring(0, 25) + '...' : message;
+                        titleElement.textContent = newTitle;
+                    }
+                }
+            });
+        }
+        
+        getCsrfToken() {
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+            return csrfToken ? csrfToken.value : '';
+        }
+    }
+
+    let chatInterface;
+    document.addEventListener('DOMContentLoaded', () => {
+        chatInterface = new ChatInterface();
+        window.chatInterface = chatInterface;  // 暴露到全局
+        
+        // ========== 新增：初始化双语字幕管理器 ==========
+        try {
+            window.subtitleManager = new SubtitleManager();
+            console.log('✅ 双语字幕管理器已全局初始化');
+        } catch (error) {
+            console.error('❌ 字幕管理器初始化失败:', error);
+        }
+        
+        // 初始化鼓励特效管理器
+        initEncouragementEffects();
+        initEffectTestButtons();
+    });
+
+    class Live2DManager {
+        constructor() {
+            this.app = null;
+            this.model = null;
+            this.isActive = false;
+
+            // 容器尺寸变化时重新铺满数字人
+            window.addEventListener('resize', () => {
+                if (this.app) {
+                    setTimeout(() => this.fitModelToContainer(), 120);
+                }
+            });
+        }
+
+        async initializeLive2D() {
+            try {
+                await this.loadScript('/static/digital_human/js/live2dcubismcore.min.js');
+                await this.loadScript('/static/digital_human/js/live2d.min.js');
+                await this.loadScript('/static/digital_human/js/pixi.min.js');
+                await this.loadScript('/static/digital_human/js/cubism4.min.js');
+                
+                this.app = new PIXI.Application({
+                    view: document.getElementById('live2d-canvas'),
+                    autoStart: true,
+                    transparent: true,
+                    resizeTo: document.getElementById('digital-human-video')
+                });
+
+                const modelPath = '/static/digital_human/assets/kei_vowels_pro/kei_vowels_pro.model3.json';
+                this.model = await PIXI.live2d.Live2DModel.from(modelPath);
+                this.app.stage.addChild(this.model);
+                
+                this.fitModelToContainer();
+                
+                console.log('Live2D 初始化成功');
+                return true;
+                
+            } catch (error) {
+                console.error('Live2D 初始化失败:', error);
+                return false;
+            }
+        }
+
+        async loadScript(src) {
+            return new Promise((resolve, reject) => {
+                if (document.querySelector(`script[src="${src}"]`)) {
+                    resolve();
+                    return;
+                }
+                
+                const script = document.createElement('script');
+                script.src = src;
+                script.onload = resolve;
+                script.onerror = reject;
+                document.head.appendChild(script);
+            });
+        }
+
+        fitModelToContainer() {
+            const container = document.getElementById('digital-human-video');
+            if (!container || !this.model) return;
+
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            if (!width || !height) return;
+
+            // 使用未缩放前的本地尺寸，避免窗口缩放后重复计算导致人物被裁切
+            const bounds = this.model.getLocalBounds();
+            const modelWidth = bounds.width;
+            const modelHeight = bounds.height;
+            if (!modelWidth || !modelHeight) return;
+
+            // 等比缩放并完整显示整个数字人，顶部留白、底部对齐
+            const scale = Math.min(width / modelWidth, height / modelHeight);
+            this.model.scale.set(scale);
+            this.model.x = (width - modelWidth * scale) / 2 - bounds.x * scale;
+            this.model.y = height - modelHeight * scale - bounds.y * scale;
+        }
+
+        speak() {
+            if (this.model) {
+                this.model.motion("Tap");
+            }
+        }
+
+        cleanup() {
+            if (this.app) {
+                this.app.destroy(true);
+                this.app = null;
+                this.model = null;
+            }
+        }
+    }
+
+    // ==================== 双语字幕管理器 START ====================
+    class SubtitleManager {
+        constructor() {
+            this.overlay = null;
+            this.chineseLine = null;
+            this.englishLine = null;
+            this.currentSegments = [];
+            this.currentIndex = 0;
+            this.timers = [];
+            this.isShowing = false;
+            
+            this.initOverlay();
+            console.log('✅ 双语字幕管理器初始化完成');
+        }
+        
+        initOverlay() {
+            // 检查是否已存在字幕层
+            if (document.getElementById('subtitlesOverlay')) {
+                this.overlay = document.getElementById('subtitlesOverlay');
+                this.chineseLine = document.getElementById('chineseLine');
+                this.englishLine = document.getElementById('englishLine');
+                return;
+            }
+            
+            // 创建字幕覆盖层
+            const overlay = document.createElement('div');
+            overlay.id = 'subtitlesOverlay';
+            overlay.className = 'subtitles-overlay';
+            overlay.innerHTML = `
+                <div class="chinese-line" id="chineseLine"></div>
+                <div class="english-line" id="englishLine"></div>
+            `;
+            
+            // 插入到视频区域
+            const videoSection = document.querySelector('.video-call-section');
+            if (videoSection) {
+                videoSection.style.position = 'relative';
+                videoSection.appendChild(overlay);
+                
+                this.overlay = overlay;
+                this.chineseLine = document.getElementById('chineseLine');
+                this.englishLine = document.getElementById('englishLine');
+            } else {
+                console.warn('⚠️ 未找到视频区域，字幕功能受限');
+            }
+        }
+        
+        async fetchSubtitles(chineseText, audioDuration = 0) {
+            try {
+                const response = await fetch('/chat/api/generate_subtitles/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCsrfToken()
+                    },
+                    body: JSON.stringify({
+                        text: chineseText,
+                        audio_duration: audioDuration
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success && data.subtitles) {
+                    console.log('🎬 字幕获取成功:', data.subtitles);
+                    return data.subtitles;
+                } else {
+                    console.warn('⚠️ 字幕获取失败:', data.error);
+                    // 返回降级字幕
+                    return this.createFallbackSubtitles(chineseText, audioDuration);
+                }
+            } catch (error) {
+                console.error('❌ 获取字幕失败:', error);
+                return this.createFallbackSubtitles(chineseText, audioDuration);
+            }
+        }
+        
+        createFallbackSubtitles(chineseText, audioDuration) {
+            // 降级方案：只显示中文
+            const duration = audioDuration > 0 ? audioDuration : Math.max(3, Math.min(8, chineseText.length / 10));
+            
+            return {
+                full_chinese: chineseText,
+                full_english: "",
+                segments: [{
+                    chinese: chineseText,
+                    english: "",
+                    start_time: 0,
+                    duration: duration
+                }],
+                total_duration: duration
+            };
+        }
+        
+        async showSubtitlesForText(chineseText, audioDuration = 0) {
+            if (!chineseText || !this.overlay) {
+                return false;
+            }
+            
+            // 清除现有定时器
+            this.clearTimers();
+            
+            // 获取字幕
+            const subtitles = await this.fetchSubtitles(chineseText, audioDuration);
+            
+            if (subtitles && subtitles.segments && subtitles.segments.length > 0) {
+                this.showSubtitles(subtitles);
+                return true;
+            }
+            
+            return false;
+        }
+        
+        showSubtitles(subtitles) {
+            if (!subtitles || !subtitles.segments || !this.overlay) {
+                return;
+            }
+            this.currentSegments = subtitles.segments;
+            this.currentIndex = 0;
+            this.isShowing = true;
+
+            // 显示字幕层
+            this.overlay.classList.add('visible');
+
+            // 从第一个分段开始，按页（每页一行中文+一行英文）依次播放
+            this.showCurrentSegmentPages();
+        }
+        
+        showCurrentSegmentPages() {
+            if (this.currentIndex >= this.currentSegments.length || !this.isShowing) {
+                this.hideSubtitles();
+                return;
+            }
+
+            const segment = this.currentSegments[this.currentIndex];
+            // 将当前分段拆分为若干页，每页一行中文+一行英文
+            this.currentPages = this.buildPagesForSegment(segment);
+            this.currentPageIndex = 0;
+            this.showNextPage();
+        }
+
+        showNextPage() {
+            if (!this.isShowing || !this.currentPages || this.currentPageIndex >= this.currentPages.length) {
+                // 当前分段播放完毕，移动到下一分段
+                this.currentIndex++;
+                // 清除任何遗留计时器
+                this.clearTimers();
+                // 小间隔后播放下一分段
+                const t = setTimeout(() => this.showCurrentSegmentPages(), 120);
+                this.timers.push(t);
+                return;
+            }
+
+            const page = this.currentPages[this.currentPageIndex];
+            // 显示该页
+            this.chineseLine.textContent = page.chinese || '';
+            if (page.english) {
+                this.englishLine.textContent = page.english;
+                this.englishLine.style.display = 'block';
+            } else {
+                this.englishLine.style.display = 'none';
+            }
+
+            this.currentPageIndex++;
+
+            // 依据页时长继续下一页
+            const durMs = Math.max(800, Math.round((page.duration || 3) * 1000));
+            const timer = setTimeout(() => this.showNextPage(), durMs);
+            this.timers.push(timer);
+        }
+
+        buildPagesForSegment(segment) {
+            const chinese = (segment.chinese || '').toString();
+            const english = (segment.english || '').toString();
+
+            // 优先按换行分割，再按长度分块，确保不丢字
+            const CH_MAX = 36; // 每行中文最大字符数（可调）
+            const EN_MAX = 80; // 每行英文最大字符数（可调）
+
+            const splitToChunks = (text, isEnglish) => {
+                if (!text) return [];
+                // 先按换行拆分
+                const lines = text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+                const chunks = [];
+                for (const line of lines) {
+                    if (isEnglish) {
+                        // 按单词拼接，避免断词
+                        const words = line.split(/\s+/);
+                        let cur = '';
+                        for (const w of words) {
+                            if ((cur + ' ' + w).trim().length <= EN_MAX) {
+                                cur = (cur + ' ' + w).trim();
+                            } else {
+                                if (cur) chunks.push(cur);
+                                cur = w;
+                            }
+                        }
+                        if (cur) chunks.push(cur);
+                    } else {
+                        // 中文按字符切割
+                        let i = 0;
+                        while (i < line.length) {
+                            chunks.push(line.slice(i, i + CH_MAX));
+                            i += CH_MAX;
+                        }
+                    }
+                }
+                return chunks.length ? chunks : [''];
+            };
+
+            const cChunks = splitToChunks(chinese, false);
+            const eChunks = splitToChunks(english, true);
+
+            const pageCount = Math.max(cChunks.length, eChunks.length, 1);
+            const perPageDuration = segment.duration && segment.duration > 0 ? segment.duration / pageCount : 3;
+
+            const pages = [];
+            for (let i = 0; i < pageCount; i++) {
+                pages.push({
+                    chinese: cChunks[i] || '',
+                    english: eChunks[i] || '',
+                    duration: perPageDuration,
+                });
+            }
+            return pages;
+        }
+        
+        displaySegment(segment) {
+            if (!this.chineseLine || !this.englishLine) {
+                return;
+            }
+            // 只取首行，避免一次显示多行文本
+            const rawChinese = (segment.chinese || '').toString();
+            const rawEnglish = (segment.english || '').toString();
+            const firstChineseLine = rawChinese.split(/\r?\n/)[0].trim();
+            const firstEnglishLine = rawEnglish.split(/\r?\n/)[0].trim();
+
+            // 简单字符截断，避免占用过多宽度
+            const MAX_CHINESE_CHARS = 80;
+            const MAX_ENGLISH_CHARS = 140;
+
+            const chineseText = firstChineseLine.length > MAX_CHINESE_CHARS
+                ? firstChineseLine.slice(0, MAX_CHINESE_CHARS - 1) + '…'
+                : firstChineseLine;
+
+            const englishText = firstEnglishLine.length > MAX_ENGLISH_CHARS
+                ? firstEnglishLine.slice(0, MAX_ENGLISH_CHARS - 1) + '…'
+                : firstEnglishLine;
+
+            // 显示中文（单行）
+            this.chineseLine.textContent = chineseText || '';
+
+            // 显示英文（单行，如果存在）
+            if (englishText) {
+                this.englishLine.textContent = englishText;
+                this.englishLine.style.display = 'block';
+            } else {
+                this.englishLine.style.display = 'none';
+            }
+            
+            console.log(`📝 显示字幕段 ${this.currentIndex}:`, {
+                chinese: segment.chinese,
+                english: segment.english,
+                duration: segment.duration
+            });
+        }
+        
+        hideSubtitles() {
+            if (this.overlay) {
+                this.overlay.classList.remove('visible');
+            }
+            
+            this.clearTimers();
+            this.currentSegments = [];
+            this.currentIndex = 0;
+            this.isShowing = false;
+            
+            // 清空文本内容
+            if (this.chineseLine) this.chineseLine.textContent = '';
+            if (this.englishLine) this.englishLine.textContent = '';
+            
+            console.log('📝 字幕已隐藏');
+        }
+        
+        clearTimers() {
+            this.timers.forEach(timer => clearTimeout(timer));
+            this.timers = [];
+        }
+        
+        toggleSubtitles() {
+            if (this.isShowing) {
+                this.hideSubtitles();
+            } else if (this.currentSegments.length > 0) {
+                this.showSubtitles({ segments: this.currentSegments });
+            }
+        }
+        
+        getCsrfToken() {
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+            return csrfToken ? csrfToken.value : '';
+        }
+    }
+    // ==================== 双语字幕管理器 END ====================
+
+    const live2dManager = new Live2DManager();
+
+    window.live2dManager = live2dManager;
+    console.log('✅ Live2DManager已保存到全局');
+
+    const originalInitialize3DBeauty = DigitalHumanVideoCall.prototype.initialize3DBeauty;
+    DigitalHumanVideoCall.prototype.initialize3DBeauty = async function() {
+        if (this.getDigitalHumanMode() === 'emotion_assets') {
+            if (window.live2dManager) {
+                window.live2dManager.cleanup();
+            }
+            await this.initializeEmotionAssetsAvatar();
+            return;
+        }
+
+        console.log('初始化Live2D数字人...');
+        
+        const container = document.getElementById('digital-human-video');
+        const wrapper = document.getElementById('digitalHumanVideoWrapper');
+        
+        this.destroyEmotionAssetsController();
+        container.innerHTML = '';
+        container.style.background = 'transparent';
+        container.style.backgroundImage = 'url("/emotion_assets/data/background.png")';
+        container.style.backgroundPosition = 'center';
+        container.style.backgroundRepeat = 'no-repeat';
+        container.style.backgroundSize = 'cover';
+        container.style.borderRadius = '15px';
+        container.style.display = 'flex';
+        container.style.alignItems = 'center';
+        container.style.justifyContent = 'center';
+        container.style.position = 'relative';
+        container.style.overflow = 'hidden';
+        
+        const canvas = document.createElement('canvas');
+        canvas.id = 'live2d-canvas';
+        canvas.style.width = '100%';
+        canvas.style.height = '100%';
+        canvas.style.display = 'block';
+        container.appendChild(canvas);
+        
+        const success = await live2dManager.initializeLive2D();
+        
+        if (success) {
+            wrapper.classList.add('call-active');
+            console.log('Live2D数字人界面初始化完成');
+        } else {
+            originalInitialize3DBeauty.call(this);
+        }
+    };
+
+    const originalUpdate3DBeautyState = DigitalHumanVideoCall.prototype.update3DBeautyState;
+    DigitalHumanVideoCall.prototype.update3DBeautyState = function(state, message = '') {
+        if (this.getDigitalHumanMode() === 'emotion_assets') {
+            this.updateEmotionAssetsState(state, message);
+            return;
+        }
+
+        if (state === 'speaking' && live2dManager.model) {
+            live2dManager.speak();
+        }
+        
+        if (originalUpdate3DBeautyState) {
+            originalUpdate3DBeautyState.call(this, state, message);
+        }
+    };
+
+    const originalEndCall = DigitalHumanVideoCall.prototype.endCall;
+    DigitalHumanVideoCall.prototype.endCall = async function() {
+        live2dManager.cleanup();
+        this.destroyEmotionAssetsController();
+        
+        if (originalEndCall) {
+            await originalEndCall.call(this);
+        }
+    };
+
+    console.log('权限检查代码已移除，手机和电脑使用相同逻辑');
+
+
+
+
+
+
+
+
+
+
+
+// ==================== 交互共情鼓励特效管理器 START ====================
+    class EncouragementEffectManager {
+        constructor() {
+            this.effects = [
+                { emoji: "💐", text: "送花", className: "flower-effect", color: "#e91e63", signal: 'flower' },
+                { emoji: "👏", text: "鼓掌", className: "clap-effect", color: "#FF9800", signal: 'clap' },
+                { emoji: "✅", text: "对号", className: "check-effect", color: "#4CAF50", signal: 'check' }
+            ];
+            this.container = null;
+            this.maxConcurrentEffects = 30; // 最大同时存在的特效数量
+            // 已弃用的 responseCount 计数器保留以兼容旧逻辑
+            this.responseCount = 0;
+            this.initialize();
+        }
+        
+        initialize() {
+            console.log('初始化鼓励特效容器...');
+            
+            // 先检查容器是否存在
+            let container = document.getElementById('encouragement-effects');
+            
+            // 如果不存在或者不在digital-human-video中，重新创建
+            const digitalHumanVideo = document.getElementById('digital-human-video');
+            if (!container || !digitalHumanVideo?.contains(container)) {
+                console.log('🔄 需要创建/修复特效容器');
+                
+                // 先清除可能残留的旧容器（在其他位置）
+                if (container && container.parentElement) {
+                    container.parentElement.removeChild(container);
+                }
+                
+                container = document.createElement('div');
+                container.id = 'encouragement-effects';
+                container.className = 'effects-container';
+                
+                // 强制样式 - 确保在最上层
+                Object.assign(container.style, {
+                    position: 'absolute',
+                    top: '0',
+                    left: '0',
+                    width: '100%',
+                    height: '100%',
+                    pointerEvents: 'none',
+                    zIndex: '2147483647', // 最大可能的z-index
+                    overflow: 'visible'
+                });
+                
+                if (digitalHumanVideo) {
+                    // 确保容器在画布前面
+                    digitalHumanVideo.insertBefore(container, digitalHumanVideo.firstChild);
+                    console.log('✅ 鼓励特效容器已创建（在最上层）');
+                } else {
+                    console.warn('❌ digital-human-video容器未找到');
+                }
+            }
+            this.container = container;
+        }
+        
+        // 安全检查辅助方法
+        ensureContainer() {
+            if (!this.container || !document.body.contains(this.container)) {
+                console.log('🛡️ 安全检查：容器丢失，重新初始化');
+                this.initialize();
+            }
+            return this.container;
+        }
+
+        // 根据信号获取对应特效配置
+        getEffectBySignal(signal) {
+            return this.effects.find(e => e.signal === signal) || this.effects[0];
+        }
+        
+        // 随机选择一个特效（保留作为备用方法）
+        getRandomEffect() {
+            return this.effects[Math.floor(Math.random() * this.effects.length)];
+        }
+        
+        // 显示特效，可选传入 signal 以指定类型
+        showEffect(signal = null) {
+            const container = this.ensureContainer();
+            if (!container) {
+                console.error('❌ 特效容器不存在');
+                return;
+            }
+            
+            // 检查当前特效数量是否超过上限
+            const currentEffects = container.querySelectorAll('.encouragement-effect');
+            if (currentEffects.length >= this.maxConcurrentEffects) {
+                console.log('⚠️ 特效数量已达上限，跳过此次显示');
+                return;
+            }
+            
+            const effect = signal ? this.getEffectBySignal(signal) : this.getRandomEffect();
+            console.log('🎨 准备显示特效:', effect);
+            
+            // 创建特效元素
+            const effectEl = document.createElement('div');
+            effectEl.className = `encouragement-effect ${effect.className}`;
+            effectEl.innerHTML = effect.emoji;
+            
+            // 随机水平位置（0%-100%全范围覆盖）
+            const leftPos = Math.random() * 100;
+            effectEl.style.left = `${leftPos}%`;
+            
+            // 随机垂直起始位置（60%-90%之间，从底部开始）
+            const bottomPos = 60 + Math.random() * 30;
+            effectEl.style.bottom = `${bottomPos}%`;
+            
+            // 随机延迟（0-0.8秒）
+            const delay = Math.random() * 0.8;
+            effectEl.style.animationDelay = `${delay}s`;
+            
+            // 添加特效到容器
+            container.appendChild(effectEl);
+            
+            console.log(`🎉 显示鼓励特效: ${effect.text} ${effect.emoji} at ${leftPos.toFixed(1)}%`);
+            
+            // 特效结束后移除元素
+            setTimeout(() => {
+                if (effectEl.parentNode === container) {
+                    effectEl.remove();
+                }
+            }, 2000);
+        }
+        
+        // 批量显示特效（可指定数量和类型）
+        showMultipleEffects(count = 5, signal = null) {
+            this.ensureContainer();
+            
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => this.showEffect(signal), i * 80);
+            }
+        }
+        
+        // ========== 新增：通过API触发特效的方法 ==========
+        async triggerEffectFromAPI(signal, count = 10) {
+            try {
+                console.log(`🔄 调用后端API触发特效: ${signal}`);
+                
+                const response = await fetch('/chat/api/trigger_effect/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': this.getCsrfToken() // 如果需要CSRF token
+                    },
+                    body: JSON.stringify({
+                        signal: signal,
+                        count: count
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success && result.data.trigger_effect) {
+                    const effectConfig = result.data.effect_config;
+                    const effectCount = result.data.count;
+                    
+                    console.log(`🎉 API返回特效配置: ${effectConfig.text} ${effectConfig.emoji}, 数量: ${effectCount}`);
+                    
+                    // 显示特效
+                    this.showMultipleEffects(effectCount);
+                    
+                    return result.data;
+                } else if (result.success && !result.data.trigger_effect) {
+                    console.log(`⏭️ API返回不触发特效: ${result.data.message}`);
+                    return result.data;
+                } else {
+                    console.error('❌ API调用失败:', result.error);
+                    throw new Error(result.error);
+                }
+            } catch (error) {
+                console.error('❌ 触发特效API调用失败:', error);
+                throw error;
+            }
+        }
+        
+        // 获取CSRF token的辅助方法
+        getCsrfToken() {
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+            return csrfToken ? csrfToken.value : '';
+        }
+    }
+// ==================== 交互共情鼓励特效管理器 END ====================
+
+    // ==================== 事件监听方式集成（更安全） ====================
+
+    // 监听数字人开始说话的事件（现在根据后端决策信号触发特效）
+    document.addEventListener('digitalHumanSpeaking', function(event) {
+        const { text, audioDuration } = event.detail || {};
+        console.log('🎤 数字人开始说话事件触发，特效管理器状态:', !!window.encouragementManager);
+        
+        if (!window.encouragementManager) {
+            console.error('❌ 特效管理器未初始化');
+            return;
+        }
+        
+        const signal = window.lastEffectSignal || 'none';
+        console.log('🎯 当前特效信号:', signal);
+        window.lastEffectSignal = null; // 清除，用于下一轮
+        
+        if (signal && signal !== 'none') {
+            const effectCount = 10; // 默认数量，可根据需要调整
+            console.log(`🎉 根据决策信号触发特效: ${signal}`);
+            setTimeout(() => {
+                window.encouragementManager.showMultipleEffects(effectCount, signal);
+            }, 500);
+        } else {
+            console.log('⏭️ 本轮无特效信号');
+        }
+    });
+
+    // ==================== 修改原始方法（最小化修改） ====================
+
+    // 保存原始方法
+    const originalPlayDigitalHumanResponse = DigitalHumanVideoCall.prototype.playDigitalHumanResponse;
+
+    // 覆盖playDigitalHumanResponse方法
+    DigitalHumanVideoCall.prototype.playDigitalHumanResponse = async function(...args) {
+        const text = args[0];
+        const audioDuration = args[2] || 5;
+        
+        // 触发特效事件
+        try {
+            const effectEvent = new CustomEvent('digitalHumanSpeaking', {
+                detail: { text, audioDuration }
+            });
+            document.dispatchEvent(effectEvent);
+        } catch (error) {
+            console.error('触发特效事件失败:', error);
+        }
+        
+        // 调用原始方法
+        return originalPlayDigitalHumanResponse.apply(this, args);
+    };
+
+    // ==================== 全局初始化 ====================
+
+    // 处理后端返回的特效信号（可在接收消息时调用）
+    function handleEffectSignal(signal, count = 10) {
+        if (!signal || signal === 'none') return;
+        if (!window.encouragementManager) return;
+        console.log('🚀 通过handleEffectSignal显示特效:', signal, count);
+        window.encouragementManager.showMultipleEffects(count, signal);
+    }
+    
+    // 确保在DOM加载后初始化
+    function initEncouragementEffects() {
+        try {
+            window.encouragementManager = new EncouragementEffectManager();
+            console.log('✅ 鼓励特效管理器已全局初始化');
+        } catch (error) {
+            console.error('❌ 鼓励特效管理器初始化失败:', error);
+            // 3秒后重试
+            setTimeout(initEncouragementEffects, 3000);
+        }
+    }
+
+    // 如果想让用户也可以通过按钮手动触发特效（用于测试）
+    function testEncouragementEffects() {
+        if (window.encouragementManager) {
+            window.encouragementManager.showMultipleEffects(3);
+            console.log('🧪 测试特效已触发');
+            return '测试特效已触发';
+        } else {
+            console.warn('⚠️ 鼓励特效管理器未初始化');
+            return '鼓励特效管理器未初始化';
+        }
+    }
+
+    // 可选：在控制台暴露测试函数
+    window.testEffects = testEncouragementEffects;
+
+    // ========== 新增：特效测试按钮事件监听 ==========
+    function initEffectTestButtons() {
+        const testButtons = document.querySelectorAll('.effect-test-btn');
+        const resultDiv = document.getElementById('effectTestResult');
+        
+        testButtons.forEach(button => {
+            button.addEventListener('click', async function() {
+                const signal = this.getAttribute('data-signal');
+                const count = 5; // 测试时使用较少的数量
+                
+                try {
+                    if (resultDiv) {
+                        resultDiv.textContent = `正在测试 ${signal} 信号...`;
+                        resultDiv.style.color = '#007bff';
+                    }
+                    
+                    // 调用API触发特效
+                    const result = await window.encouragementManager.triggerEffectFromAPI(signal, count);
+                    
+                    if (resultDiv) {
+                        resultDiv.textContent = `✅ 测试成功: ${result.message}`;
+                        resultDiv.style.color = '#28a745';
+                    }
+                    
+                    console.log('🎉 特效测试结果:', result);
+                    
+                } catch (error) {
+                    console.error('❌ 特效测试失败:', error);
+                    if (resultDiv) {
+                        resultDiv.textContent = `❌ 测试失败: ${error.message}`;
+                        resultDiv.style.color = '#dc3545';
+                    }
+                }
+            });
+        });
+        
+        console.log('✅ 特效测试按钮已初始化');
+    }
+
+    console.log('🎉 鼓励特效模块已加载完毕');
+
+    // ==================== 四层情感状态面板管理 ====================
+    class EmotionStatusManager {
+        constructor() {
+            this.isInitialized = false;
+            this.updateInterval = null;
+            this.emotionStates = {
+                perception: {
+                    emotion: 'neutral',
+                    confidence: 0
+                },
+                understanding: {
+                    intent: 'unknown',
+                    keywords: []
+                },
+                decision: {
+                    strategy: 'neutral',
+                    correction: 'None'
+                },
+                expression: {
+                    mode: 'normal',
+                    avatar: 'neutral'
+                }
+            };
+        }
+
+        /**
+         * 初始化状态管理器
+         */
+        init() {
+            if (this.isInitialized) return;
+
+            console.log('🚀 初始化情感状态管理器');
+
+            // 初始化为空态，后续由后端真实数据覆盖
+            this.updatePerception('neutral', 0);
+            this.updateUnderstanding('unknown', []);
+            this.updateDecision('neutral', 'None');
+            this.updateExpression('normal', 'neutral');
+
+            // 开始定期更新状态
+            this.startPeriodicUpdate();
+
+            this.isInitialized = true;
+        }
+
+        /**
+         * 开始定期更新状态
+         */
+        startPeriodicUpdate() {
+            // Read the latest backend emotion state; do not generate simulated values.
+            this.fetchRealtimeStatus();
+            this.updateInterval = setInterval(() => {
+                this.fetchRealtimeStatus();
+            }, 2000);
+        }
+
+        /**
+         * 停止更新状态
+         */
+        stopPeriodicUpdate() {
+            if (this.updateInterval) {
+                clearInterval(this.updateInterval);
+                this.updateInterval = null;
+            }
+        }
+
+        /**
+         * 更新感知层状态
+         */
+        updatePerception(emotion, confidence) {
+            this.emotionStates.perception = { emotion, confidence };
+
+            // 更新UI
+            const emotionElement = document.getElementById('perception-emotion');
+            const confidenceElement = document.getElementById('perception-confidence');
+
+            if (emotionElement) {
+                emotionElement.textContent = this.formatEmotion(emotion);
+            }
+
+            if (confidenceElement) {
+                confidenceElement.textContent = `${Math.round(confidence * 100)}%`;
+            }
+        }
+
+        /**
+         * 更新理解层状态
+         */
+        updateUnderstanding(intent, keywords, label = null) {
+            this.emotionStates.understanding = { intent, keywords, label };
+
+            // 更新UI
+            const intentElement = document.getElementById('understanding-intent');
+            const keywordsElement = document.getElementById('understanding-keywords');
+
+            if (intentElement) {
+                intentElement.textContent = label || this.formatIntent(intent);
+            }
+
+            if (keywordsElement) {
+                keywordsElement.textContent = keywords.length > 0 ? keywords.join(', ') : '无';
+            }
+        }
+
+        /**
+         * 更新决策层状态
+         */
+        updateDecision(strategy, correction) {
+            this.emotionStates.decision = { strategy, correction };
+
+            // 更新UI
+            const strategyElement = document.getElementById('decision-strategy');
+            const correctionElement = document.getElementById('decision-correction');
+
+            if (strategyElement) {
+                strategyElement.textContent = this.formatStrategy(strategy);
+            }
+
+            if (correctionElement) {
+                correctionElement.textContent = correction;
+            }
+        }
+
+        /**
+         * 更新表达层状态
+         */
+        updateExpression(mode, avatar) {
+            this.emotionStates.expression = { mode, avatar };
+
+            // 更新UI
+            const modeElement = document.getElementById('expression-mode');
+            const avatarElement = document.getElementById('expression-avatar');
+
+            if (modeElement) {
+                modeElement.textContent = this.formatMode(mode);
+            }
+
+            if (avatarElement) {
+                avatarElement.textContent = this.formatAvatar(avatar);
+            }
+
+        }
+
+        updateFromBackend(data) {
+            const state = data && (data.emotion_state || data.emotion_result);
+            if (state) {
+                const emotion = state.emotion || 'neutral';
+                const confidence = Number(state.confidence || 0);
+                this.updatePerception(emotion, confidence);
+            }
+
+            const strategyContext = data && data.strategy_context;
+            const userIntent = strategyContext && strategyContext.user_intent;
+            if (userIntent) {
+                this.updateUnderstanding(
+                    userIntent.intent || 'unknown',
+                    Array.isArray(userIntent.keywords) ? userIntent.keywords : [],
+                    userIntent.intent_label || null
+                );
+            }
+
+            const decision = data && data.decision;
+            if (decision) {
+                this.updateDecision(
+                    decision.strategy || 'neutral',
+                    decision.correction_level || decision.correction || 'None'
+                );
+                this.updateExpression(
+                    decision.ui_effect || 'normal',
+                    decision.avatar_action || 'neutral'
+                );
+            }
+        }
+
+        /**
+         * 格式化情绪显示
+         */
+        formatEmotion(emotion) {
+            const emotionMap = {
+                'happy': '😊 开心',
+                'sad': '😢 悲伤',
+                'neutral': '😐 中性',
+                'surprised': '😲 惊讶',
+                'angry': '😠 愤怒',
+                'fear': '😨 恐惧',
+                'disgust': '🤢 厌恶'
+            };
+            return emotionMap[emotion] || emotion;
+        }
+
+        /**
+         * 格式化意图显示
+         */
+        formatIntent(intent) {
+            const intentMap = {
+                'answer_task': '📝 回答任务',
+                'read_sentence': '🗣️ 朗读练习',
+                'ask_question': '❓ 主动提问',
+                'request_help': '🙏 请求帮助',
+                'retry_practice': '🔁 再次练习',
+                'casual_chat': '💬 自由表达',
+                'off_topic': '🧭 偏离主题',
+                'silence_or_noise': '🎙️ 语音不稳定',
+                'question': '❓ 询问',
+                'statement': '💬 陈述',
+                'request': '🙏 请求',
+                'greeting': '👋 问候',
+                'unknown': '❓ 未知'
+            };
+            return intentMap[intent] || intent;
+        }
+
+        /**
+         * 格式化策略显示
+         */
+        formatStrategy(strategy) {
+            const strategyMap = {
+                'Comfort': '😌 安抚',
+                'Encourage': '👏 鼓励',
+                'Guide': '🧭 引导',
+                'Redirect': '🔄 拉回话题',
+                'Refine': '✍️ 精修',
+                'Challenge': '🚀 挑战',
+                'Correct': '✅ 纠错',
+                'neutral': '😐 中性'
+            };
+            return strategyMap[strategy] || strategy;
+        }
+
+        /**
+         * 格式化模式显示
+         */
+        formatMode(mode) {
+            const modeMap = {
+                'normal': '😐 普通',
+                'celebrate': '🎉 庆祝',
+                'focus': '🔍 聚焦',
+                'healing': '💖 治愈',
+                'warm-glow': '🌅 暖光',
+                'helper-hint': '💡 提示'
+            };
+            return modeMap[mode] || mode;
+        }
+
+        /**
+         * 格式化表情显示
+         */
+        formatAvatar(avatar) {
+            const avatarMap = {
+                'neutral': '😐 中性',
+                'happy': '😊 开心',
+                'sad': '😢 悲伤',
+                'surprised': '😲 惊讶',
+                'speaking': '🗣️ 说话中',
+                'concern': '😟 担忧',
+                'warm_smile': '😊 温暖微笑',
+                'nod': '👔 点头',
+                'applause': '👏 鼓掌'
+            };
+            return avatarMap[avatar] || avatar;
+        }
+
+        /**
+         * 从后端API获取真实状态
+         */
+        async fetchRealtimeStatus() {
+            try {
+                // 这里将来会调用后端API获取真实状态
+                // const response = await fetch('/chat/api/emotion-status/');
+                // const data = await response.json();
+
+                // Read the standardized backend output.
+                const response = await fetch('/chat/api/emotion/latest/', {
+                    method: 'GET',
+                    credentials: 'same-origin'
+                });
+                const data = await response.json();
+                if (data && data.success && data.emotion_state) {
+                    this.updateFromBackend({ emotion_state: data.emotion_state });
+                }
+            } catch (error) {
+                console.error('获取情感状态失败:', error);
+            }
+        }
+    }
+
+    // 创建全局情感状态管理器实例
+    const emotionStatusManager = new EmotionStatusManager();
+
+    // 在DOM加载完成后初始化情感状态面板
+    document.addEventListener('DOMContentLoaded', function() {
+        // 初始化情感状态管理器
+        emotionStatusManager.init();
+
+        // 如果是视频通话激活状态，调整面板显示
+        if (document.body.classList.contains('call-active')) {
+            console.log('📞 通话激活状态，调整情感面板显示');
+        }
+    });
+</script>

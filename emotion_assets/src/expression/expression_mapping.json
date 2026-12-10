@@ -13,6 +13,9 @@
     "first_frame_seek_seconds": 0.03,
     "frame_present_timeout_ms": 260,
     "canvas_fallback_enabled": true,
+    "canvas_chroma_key_enabled": true,
+    "canvas_chroma_key_threshold": 24,
+    "canvas_chroma_key_feather": 24,
     "preload_timeout_ms": 3000
   },
   "strategy_map": {

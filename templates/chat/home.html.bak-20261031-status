@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数智学伴 - 数字智能学习伙伴</title>
+    
+    <!-- 引入CSS文件 -->
+    {% include 'chat/chat_css.html' %}
+</head>
+
+<body>
+    <div class="floating-elements">
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>数智学伴</h1>
+            <p>您的数字智能学习伙伴，随时为您解答问题</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="user-profile-card">
+                    <div class="user-avatar">
+                        <span class="avatar-icon">👤</span>
+                    </div>
+                    <div class="user-info">
+                        <div class="username">{{ user.username }}</div>
+                        <div class="user-role">数智学伴</div>
+                    </div>
+                    <div class="logout-section">
+                        <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="logout-btn" style="background: none; border: none; cursor: pointer;">
+                                <span class="logout-icon">🚪</span>
+                                退出
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="sidebar-header">
+                    <h3>学习对话</h3>
+                    <button class="new-chat-btn" id="newChatBtn">+ 新对话</button>
+                </div>
+
+                <div class="conversation-list" id="conversationList">
+                    {% for conversation in conversations %}
+                    <div class="conversation-item {% if current_conversation and current_conversation.id == conversation.id %}active{% elif not current_conversation and forloop.first %}active{% endif %}" 
+                         data-id="{{ conversation.id }}">
+                        <div class="conversation-header">
+                            <div class="conversation-title" onclick="chatInterface.loadConversation({{ conversation.id }}, event)">
+                                {{ conversation.title }}
+                            </div>
+                            <button class="delete-conversation-btn" onclick="chatInterface.deleteConversation({{ conversation.id }}, this)">
+                                🗑️
+                            </button>
+                        </div>
+                        <div class="conversation-time">{{ conversation.updated_at|date:"m-d H:i" }}</div>
+                    </div>
+                    {% empty %}
+                    <div class="empty-state">
+                        <div class="icon">💬</div>
+                        <p>暂无对话记录</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="chat-interface">
+                <div class="video-call-section" id="videoCallSection">
+                    <div class="video-container">
+                        <div class="video-wrapper" id="digitalHumanVideoWrapper">
+                            <div class="video-label" id="digitalHumanModeLabel">💖 Live2D数字人</div>
+                            <div class="digital-human-mode-switch" aria-label="数字人模式选择">
+                                <button type="button" class="digital-human-mode-btn" data-digital-human-mode="live2d" onclick="setDigitalHumanMode('live2d')">Live2D</button>
+                                <button type="button" class="digital-human-mode-btn active" data-digital-human-mode="emotion_assets" onclick="setDigitalHumanMode('emotion_assets')">自定义数字人</button>
+                            </div>
+                            <div id="digital-human-video" class="video-element">
+                                <img
+                                    class="digital-human-poster"
+                                    src="/emotion_assets/data/poster.png"
+                                    alt="数字人待机画面"
+                                >
+                                <div id="encouragement-effects" class="effects-container"></div>
+                            </div>
+                        </div>
+                        <div class="video-wrapper" id="localVideoWrapper">
+                            <div class="video-label">📹 您</div>
+                            <div class="video-placeholder">
+                                <div class="icon">📹</div>
+                                <div>点击下方按钮开启摄像头</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="call-controls">
+                        <button class="call-btn video-call-btn" id="videoCallBtn" onclick="startDigitalHumanVideoCall()">
+                            <span>📹</span>视频通话
+                        </button>
+                        <button class="call-btn end-call-btn" onclick="endDigitalHumanCall()" style="display: none;" id="endCallBtn">
+                            <span>📞</span>结束通话
+                        </button>
+                    </div>
+                </div>
+
+                <div class="chat-messages" id="chatMessages">
+                    {% if current_conversation and current_messages %}
+                        {% for message in current_messages %}
+                        <div class="message {% if message.message_type == 'user' %}user-message{% else %}assistant-message{% endif %}">
+                            <div class="message-content">{{ message.content }}</div>
+                            {% if message.message_type == 'assistant' and message.audio_url %}
+                            <div class="message-actions">
+                                <button class="play-audio-btn" onclick="chatInterface.playSpecificAudio('{{ message.content }}')">
+                                    🔊 播放
+                                </button>
+                                <button class="copy-btn" onclick="chatInterface.copyToClipboard('{{ message.content }}')">
+                                    📋 复制
+                                </button>
+                            </div>
+                            {% elif message.message_type == 'assistant' %}
+                            <div class="message-actions">
+                                <button class="play-audio-btn" onclick="chatInterface.playSpecificAudio('{{ message.content }}')">
+                                    🔊 播放
+                                </button>
+                                <button class="copy-btn" onclick="chatInterface.copyToClipboard('{{ message.content }}')">
+                                    📋 复制
+                                </button>
+                            </div>
+                            {% endif %}
+                            <div class="message-time">{{ message.timestamp|date:"H:i" }}</div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                    <div class="empty-state">
+                        <div class="icon">🎯</div>
+                        <p>开始与数智学伴对话吧！</p>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="input-area">
+                    <div class="input-container">
+                        <textarea class="message-input" id="messageInput" 
+                                  placeholder="输入您的问题或点击麦克风说话..."
+                                  rows="1"></textarea>
+                    </div>
+                    <div class="input-actions">
+                        <button class="voice-btn" id="voiceBtn" title="语音输入">🎤</button>
+                        <button class="send-btn" id="sendBtn">发送</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入JavaScript文件 -->
+    {% include 'chat/chat_js.html' %}
+</body>
+</html>

@@ -220,6 +220,83 @@ python manage.py runserver_plus 0.0.0.0:8000 --cert-file cert.pem --key-file key
 # nohup python manage.py runserver_plus 0.0.0.0:8000 --cert-file cert.pem --key-file key.pem > /dev/null 2>&1 &
 ```
 
+### AutoDL 服务器部署（当前环境）
+
+AutoDL 实例会自动注入 `AutoDLService6006URL` 环境变量（形如 `https://u1254606-xxxx.nmb1.seetacloud.com:8443`），`settings.py` 会自动解析并写入 `ALLOWED_HOSTS` 与 `CSRF_TRUSTED_ORIGINS`，实例重建后无需改代码。
+
+```bash
+cd /root/MetaPal
+
+# 可选：从模板创建部署环境变量（密钥、媒体盘路径等）
+cp .env.example .env && vim .env
+
+# 首次部署：顺便安装依赖
+INSTALL_DEPS=1 bash scripts/start_autodl.sh
+
+# 日常启动 / 重启（默认监听 0.0.0.0:6006）
+bash scripts/start_autodl.sh
+
+# 停止
+bash scripts/stop_autodl.sh
+```
+
+启动成功后，打开 AutoDL 控制台 →「自定义服务」（端口 **6006**）即可访问。
+
+| 项目 | 说明 |
+|------|------|
+| 端口 | AutoDL 自定义服务只转发 **6006**，服务必须监听 `0.0.0.0:6006` |
+| HTTPS | 公网由 AutoDL 反向代理提供 HTTPS，**不再需要** `cert.pem` / `key.pem` / `runserver_plus` |
+| 录音权限 | 浏览器 `getUserMedia` 只在 HTTPS 或 localhost 下可用，必须用 AutoDL 的自定义服务域名访问 |
+| 静态/媒体文件 | 默认 `DEBUG=1`，由 runserver 直接托管；长期运行建议 `DJANGO_DEBUG=0` + nginx/whitenoise |
+| 媒体目录 | 系统盘只有 30G，可把 TTS 音频放到数据盘：`export METAPAL_MEDIA_ROOT=/root/autodl-tmp/MetaPal/media` |
+| API Key | 建议用环境变量注入：`DJANGO_SECRET_KEY`、`DEEPSEEK_API_KEY`、`ZHIPU_API_KEY`、`XUNFEI_ISE_*` |
+| 主机/CSRF | 可用 `DJANGO_ALLOWED_HOSTS`、`DJANGO_CSRF_TRUSTED_ORIGINS` 完全覆盖（逗号分隔） |
+
+常用覆盖示例：
+
+```bash
+# 关闭 DEBUG（需要额外的静态文件托管方案）
+DJANGO_DEBUG=0 bash scripts/start_autodl.sh
+
+# 媒体文件放到数据盘
+METAPAL_MEDIA_ROOT=/root/autodl-tmp/MetaPal/media bash scripts/start_autodl.sh
+
+# 自定义密钥
+DJANGO_SECRET_KEY='your-secret' DEEPSEEK_API_KEY='sk-xxx' bash scripts/start_autodl.sh
+```
+
+### iframe 嵌入（学伴入口）
+
+Django 默认返回 `X-Frame-Options: DENY`，浏览器会拒绝任何 iframe 加载，包括同源和跨域。
+本项目已改用 `Content-Security-Policy: frame-ancestors`，允许的来源通过环境变量配置：
+
+```bash
+# 默认 *：允许任意父页面嵌入（演示/内网方便，存在点击劫持风险）
+DJANGO_FRAME_ANCESTORS=*
+
+# 生产环境推荐：只允许课堂/学校门户的来源（逗号分隔）
+DJANGO_FRAME_ANCESTORS=https://lms.example.edu.cn,https://portal.example.edu.cn
+
+# 只允许同源嵌入 / 完全禁止嵌入
+DJANGO_FRAME_ANCESTORS=self
+DJANGO_FRAME_ANCESTORS=none
+```
+
+父页面的 iframe 还需要显式允许摄像头和麦克风，否则学伴页面内无法录音/拍照：
+
+```html
+<iframe
+  src="https://u1254606-xxxx.nmb1.seetacloud.com:8443/chat/"
+  allow="camera; microphone; autoplay; fullscreen"
+  allowfullscreen
+></iframe>
+```
+
+> 跨站嵌入时，浏览器可能按第三方 Cookie 策略拦截 Django 的 session/CSRF Cookie，表现为页面能打开但登录态或消息接口失效。若遇到此情况，需要在 HTTPS 下同时设置
+> `SESSION_COOKIE_SAMESITE=None`、`CSRF_COOKIE_SAMESITE=None`（并保持 `SESSION_COOKIE_SECURE` / `CSRF_COOKIE_SECURE` 为 `True`），或把父页面与学伴部署到同一站点下。
+
+> ⚠️ AutoDL 的自定义服务地址是公网地址，任何人都可访问；当前首页会自动登录默认账号，公开展示前请确认访问控制。
+
 ---
 
 ## 九、日常开发者工作流程

@@ -74,78 +74,40 @@
             <div class="chat-interface">
                 <div class="video-call-section" id="videoCallSection">
                     <div class="video-container">
+                        <div class="video-wrapper" id="digitalHumanVideoWrapper">
+                            <div class="video-label" id="digitalHumanModeLabel">💖 Live2D数字人</div>
+                            <div class="digital-human-mode-switch" aria-label="数字人模式选择">
+                                <button type="button" class="digital-human-mode-btn" data-digital-human-mode="live2d" onclick="setDigitalHumanMode('live2d')">Live2D</button>
+                                <button type="button" class="digital-human-mode-btn active" data-digital-human-mode="emotion_assets" onclick="setDigitalHumanMode('emotion_assets')">自定义数字人</button>
+                            </div>
+                            <div id="digital-human-video" class="video-element">
+                                <img
+                                    class="digital-human-poster"
+                                    src="/emotion_assets/data/poster.png"
+                                    alt="数字人待机画面"
+                                >
+                                <div id="encouragement-effects" class="effects-container"></div>
+                            </div>
+                        </div>
                         <div class="video-wrapper" id="localVideoWrapper">
                             <div class="video-label">📹 您</div>
                             <div class="video-placeholder">
                                 <div class="icon">📹</div>
-                                <div>等待视频连接</div>
-                            </div>
-                        </div>
-                        <div class="video-wrapper" id="digitalHumanVideoWrapper">
-                            <div class="video-label" id="digitalHumanModeLabel">💖 Live2D数字人</div>
-                            <div class="digital-human-mode-switch" aria-label="数字人模式选择">
-                                <button type="button" class="digital-human-mode-btn active" data-digital-human-mode="live2d" onclick="setDigitalHumanMode('live2d')">Live2D</button>
-                                <button type="button" class="digital-human-mode-btn" data-digital-human-mode="emotion_assets" onclick="setDigitalHumanMode('emotion_assets')">自定义数字人</button>
-                            </div>
-                            <div id="digital-human-video" class="video-element">
-                                <div class="video-placeholder">
-                                    <div class="icon">💻</div>
-                                    <div>等待Live2D数字人连接</div>
-                                </div>
-                                <!-- ==================== 新增：鼓励特效容器 ==================== -->
-                                <div id="encouragement-effects" class="effects-container"></div>
+                                <div>点击下方按钮开启摄像头</div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- ==================== 新增：四层情感状态面板 ==================== -->
-                    <div class="emotion-status-panel">
-                        <div class="emotion-card perception">
-                            <h3>Perception Layer</h3>
-                            <div class="status-content">
-                                <p>情绪状态: <span id="perception-emotion">检测中...</span></p>
-                                <p>置信度: <span id="perception-confidence">0%</span></p>
-                            </div>
-                        </div>
-
-                        <div class="emotion-card understanding">
-                            <h3>Understanding Layer</h3>
-                            <div class="status-content">
-                                <p>用户意图: <span id="understanding-intent">分析中...</span></p>
-                                <p>关键词: <span id="understanding-keywords">无</span></p>
-                            </div>
-                        </div>
-
-                        <div class="emotion-card decision">
-                            <h3>Decision Layer</h3>
-                            <div class="status-content">
-                                <p>教学策略: <span id="decision-strategy">待定...</span></p>
-                                <p>纠错级别: <span id="decision-correction">无</span></p>
-                            </div>
-                        </div>
-
-                        <div class="emotion-card expression">
-                            <h3>Expression Layer</h3>
-                            <div class="status-content">
-                                <p>表达方式: <span id="expression-mode">准备中...</span></p>
-                                <p>数字人表情: <span id="expression-avatar">中性</span></p>
-                            </div>
-                        </div>
-                    </div>
-
+                    <div id="callStatus" role="status" aria-live="polite" style="display:none;position:absolute;z-index:9999;top:12px;left:12px;max-width:45%;padding:6px 10px;background:rgba(0,0,0,.72);color:white;border-radius:9px;font-size:13px;line-height:1.4;text-align:left;overflow-wrap:anywhere;pointer-events:none">正在连接...</div>
                     <div class="call-controls">
-                        <button class="call-btn video-call-btn" onclick="startDigitalHumanVideoCall()">
+                        <button class="call-btn video-call-btn" id="videoCallBtn" onclick="startDigitalHumanVideoCall()">
                             <span>📹</span>视频通话
                         </button>
-                        <button class="call-btn voice-call-btn" onclick="startDigitalHumanVoiceCall()">
-                            <span>🎤</span>语音通话
-                        </button>
+
                         <button class="call-btn end-call-btn" onclick="endDigitalHumanCall()" style="display: none;" id="endCallBtn">
                             <span>📞</span>结束通话
                         </button>
                     </div>
-                    
-                    <div class="call-status" id="callStatus">准备连接Live2D数字人音视频通话...</div>
                 </div>
 
                 <div class="chat-messages" id="chatMessages">
@@ -181,18 +143,6 @@
                         <p>开始与数智学伴对话吧！</p>
                     </div>
                     {% endif %}
-                </div>
-                
-                <div class="quick-actions">
-                    <a href="/demo/" style="text-decoration: none;">
-                        <!--<button class="quick-btn" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-weight: 600;">
-                            🎓 中文学习演示
-                        </button>-->
-                    </a>
-                    <button class="quick-btn" onclick="chatInterface.quickAction('你好')">👋 打招呼</button>
-                    <button class="quick-btn" onclick="chatInterface.quickAction('现在几点')">🕒 询问时间</button>
-                    <button class="quick-btn" onclick="chatInterface.quickAction('讲个笑话')">😄 讲个笑话</button>
-                    <button class="quick-btn" onclick="chatInterface.quickAction('你会做什么')">🎯 功能说明</button>
                 </div>
                 
                 <div class="input-area">
